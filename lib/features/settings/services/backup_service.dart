@@ -163,6 +163,11 @@ class BackupService {
         await _resetFailureState();
         return destination;
       }
+      // file_picker 13.4 deprecates this for pickDirectory(), which returns a
+      // content:// tree URI on Android. LocalDestination needs a filesystem
+      // path, and Android reaches this picker too, so switching means moving
+      // Android to a SAF destination first — a behaviour change of its own.
+      // ignore: deprecated_member_use
       final selected = await FilePicker.getDirectoryPath();
       if (selected == null) return null;
       final destination = LocalDestination(selected);
@@ -354,7 +359,10 @@ class BackupService {
         }
       }
     } finally {
-      encoder.close();
+      // archive 4: close() is async and writes the central directory and
+      // flushes the file; reading the zip before it completes would yield a
+      // truncated backup.
+      await encoder.close();
     }
 
     final tempZip = File(tempZipPath);
@@ -428,7 +436,7 @@ class BackupService {
     try {
       for (final entry in archive) {
         if (!entry.isFile) continue;
-        final data = entry.content as List<int>;
+        final data = entry.content;
         final outPath = p.join(dbFolder.path, entry.name);
         final tmp = File('$outPath.restore_tmp');
         await tmp.writeAsBytes(data, flush: true);

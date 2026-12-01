@@ -5660,10 +5660,11 @@ class $$MedicationsTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (infusionLogRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Medication,
                           $MedicationsTable,
-                          InfusionLogData
+                          InfusionLogData,
+                          $InfusionLogTable
                         >(
                           currentTable: table,
                           referencedTable: $$MedicationsTableReferences
@@ -5674,17 +5675,16 @@ class $$MedicationsTableTableManager
                                 table,
                                 p0,
                               ).infusionLogRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.medicationId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'medication_id',
                           typedResults: items,
                         ),
                       if (medicationAccessoriesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Medication,
                           $MedicationsTable,
-                          MedicationAccessory
+                          MedicationAccessory,
+                          $MedicationAccessoriesTable
                         >(
                           currentTable: table,
                           referencedTable: $$MedicationsTableReferences
@@ -5695,17 +5695,16 @@ class $$MedicationsTableTableManager
                                 table,
                                 p0,
                               ).medicationAccessoriesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.medicationId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'medication_id',
                           typedResults: items,
                         ),
                       if (infusionSchedulesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Medication,
                           $MedicationsTable,
-                          InfusionSchedule
+                          InfusionSchedule,
+                          $InfusionSchedulesTable
                         >(
                           currentTable: table,
                           referencedTable: $$MedicationsTableReferences
@@ -5716,17 +5715,16 @@ class $$MedicationsTableTableManager
                                 table,
                                 p0,
                               ).infusionSchedulesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.medicationId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'medication_id',
                           typedResults: items,
                         ),
                       if (plannedInfusionsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Medication,
                           $MedicationsTable,
-                          PlannedInfusion
+                          PlannedInfusion,
+                          $PlannedInfusionsTable
                         >(
                           currentTable: table,
                           referencedTable: $$MedicationsTableReferences
@@ -5737,17 +5735,16 @@ class $$MedicationsTableTableManager
                                 table,
                                 p0,
                               ).plannedInfusionsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.medicationId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'medication_id',
                           typedResults: items,
                         ),
                       if (pendingOrdersRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Medication,
                           $MedicationsTable,
-                          PendingOrder
+                          PendingOrder,
+                          $PendingOrdersTable
                         >(
                           currentTable: table,
                           referencedTable: $$MedicationsTableReferences
@@ -5758,17 +5755,16 @@ class $$MedicationsTableTableManager
                                 table,
                                 p0,
                               ).pendingOrdersRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.medicationId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'medication_id',
                           typedResults: items,
                         ),
                       if (pendingOrderItemsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Medication,
                           $MedicationsTable,
-                          PendingOrderItem
+                          PendingOrderItem,
+                          $PendingOrderItemsTable
                         >(
                           currentTable: table,
                           referencedTable: $$MedicationsTableReferences
@@ -5779,10 +5775,8 @@ class $$MedicationsTableTableManager
                                 table,
                                 p0,
                               ).pendingOrderItemsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.medicationId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'medication_id',
                           typedResults: items,
                         ),
                     ];
@@ -6181,10 +6175,11 @@ class $$AccessoriesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (medicationAccessoriesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Accessory,
                           $AccessoriesTable,
-                          MedicationAccessory
+                          MedicationAccessory,
+                          $MedicationAccessoriesTable
                         >(
                           currentTable: table,
                           referencedTable: $$AccessoriesTableReferences
@@ -6195,17 +6190,16 @@ class $$AccessoriesTableTableManager
                                 table,
                                 p0,
                               ).medicationAccessoriesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.accessoryId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'accessory_id',
                           typedResults: items,
                         ),
                       if (pendingOrderItemsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Accessory,
                           $AccessoriesTable,
-                          PendingOrderItem
+                          PendingOrderItem,
+                          $PendingOrderItemsTable
                         >(
                           currentTable: table,
                           referencedTable: $$AccessoriesTableReferences
@@ -6216,10 +6210,8 @@ class $$AccessoriesTableTableManager
                                 table,
                                 p0,
                               ).pendingOrderItemsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.accessoryId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'accessory_id',
                           typedResults: items,
                         ),
                     ];
@@ -7513,10 +7505,11 @@ class $$InfusionSchedulesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (plannedInfusionsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           InfusionSchedule,
                           $InfusionSchedulesTable,
-                          PlannedInfusion
+                          PlannedInfusion,
+                          $PlannedInfusionsTable
                         >(
                           currentTable: table,
                           referencedTable: $$InfusionSchedulesTableReferences
@@ -7527,10 +7520,8 @@ class $$InfusionSchedulesTableTableManager
                                 table,
                                 p0,
                               ).plannedInfusionsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.scheduleId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'schedule_id',
                           typedResults: items,
                         ),
                     ];
@@ -8430,10 +8421,11 @@ class $$PendingOrdersTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (pendingOrderItemsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           PendingOrder,
                           $PendingOrdersTable,
-                          PendingOrderItem
+                          PendingOrderItem,
+                          $PendingOrderItemsTable
                         >(
                           currentTable: table,
                           referencedTable: $$PendingOrdersTableReferences
@@ -8444,10 +8436,8 @@ class $$PendingOrdersTableTableManager
                                 table,
                                 p0,
                               ).pendingOrderItemsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.orderId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'order_id',
                           typedResults: items,
                         ),
                     ];
