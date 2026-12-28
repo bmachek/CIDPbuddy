@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../providers/inventory_provider.dart';
+import 'package:cidpbuddy/core/utils/number_text.dart';
 import 'package:cidpbuddy/core/database/database.dart';
 import 'package:cidpbuddy/core/services/medication_service.dart';
 import 'package:cidpbuddy/core/theme/app_colors.dart';
@@ -271,7 +272,7 @@ class InventoryPage extends StatelessWidget {
                             ),
                             subtitle: Text(
                               context.l10n.stockValue(
-                                acc.stock.toStringAsFixed(0),
+                                quantityLabel(context, acc.stock),
                                 acc.unit,
                               ),
                               style: TextStyle(
@@ -601,7 +602,7 @@ class InventoryPage extends StatelessWidget {
                     ),
                     Text(
                       context.l10n.stockValue(
-                        acc.stock.toStringAsFixed(0),
+                        quantityLabel(context, acc.stock),
                         acc.unit,
                       ),
                       style: TextStyle(
@@ -637,14 +638,12 @@ class InventoryPage extends StatelessWidget {
     final formKey = GlobalKey<FormState>();
     final nameController = TextEditingController(text: acc.name);
     final unitController = TextEditingController(text: acc.unit);
-    final stockController = TextEditingController(
-      text: acc.stock.toStringAsFixed(1),
-    );
+    final stockController = TextEditingController(text: numberText(acc.stock));
     final pkgSizeController = TextEditingController(
-      text: acc.packageSize.toStringAsFixed(1),
+      text: numberText(acc.packageSize),
     );
     final minStockController = TextEditingController(
-      text: acc.minStock.toStringAsFixed(1),
+      text: numberText(acc.minStock),
     );
     final messenger = ScaffoldMessenger.of(context);
 

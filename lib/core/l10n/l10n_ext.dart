@@ -66,3 +66,7 @@ class AppDateFormat {
   static String dateIn(String localeTag, DateTime value) =>
       DateFormat.yMd(localeTag).format(value);
 }
+
+/// An amount for display: `2,5` / `2.5`, without decimals when there are none.
+String quantityLabel(BuildContext context, num value) =>
+    NumberFormat.decimalPattern(context.localeTag).format(value);

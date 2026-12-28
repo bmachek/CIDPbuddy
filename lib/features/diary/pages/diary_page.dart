@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:provider/provider.dart';
+import '../services/label_photos.dart';
 import '../providers/diary_provider.dart';
 import '../../../core/database/database.dart';
 import 'add_infusion_page.dart';
@@ -537,15 +538,7 @@ class DiaryPage extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 12.0),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(16),
-                          child: Image.file(
-                            File(log.photoPath!),
-                            height: 120,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                            semanticLabel: context.l10n.actionPhotoOfLabel,
-                            errorBuilder: (context, error, stackTrace) =>
-                                const SizedBox.shrink(),
-                          ),
+                          child: _LabelPhoto(stored: log.photoPath!),
                         ),
                       ),
                   ],
@@ -862,10 +855,8 @@ class DiaryPage extends StatelessWidget {
 
   Widget _buildOrderHistoryCard(BuildContext context, PendingOrder order) {
     final db = Provider.of<AppDatabase>(context, listen: false);
-    final dateStr = AppDateFormat.longDate(
-      context,
-      order.deliveryDate ?? DateTime.now(),
-    );
+    // Neither is known for orders confirmed before the app recorded it.
+    final date = order.deliveryDate ?? order.confirmedAt;
     final quantityFormat = NumberFormat.decimalPattern(context.localeTag);
 
     return FutureBuilder<List<PendingOrderItem>>(
@@ -895,13 +886,15 @@ class DiaryPage extends StatelessWidget {
                 context.l10n.diaryOrderReceived,
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-              subtitle: Text(
-                dateStr,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
+              subtitle: date == null
+                  ? null
+                  : Text(
+                      AppDateFormat.longDate(context, date),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
             ),
             if (items.isNotEmpty)
               Padding(
@@ -1003,6 +996,47 @@ class DiaryPage extends StatelessWidget {
         ),
         const Divider(),
       ],
+    );
+  }
+}
+
+/// A label photo, looked up by the file name stored with the log.
+class _LabelPhoto extends StatefulWidget {
+  const _LabelPhoto({required this.stored});
+
+  final String stored;
+
+  @override
+  State<_LabelPhoto> createState() => _LabelPhotoState();
+}
+
+class _LabelPhotoState extends State<_LabelPhoto> {
+  late Future<File> _file = LabelPhotos.resolve(widget.stored);
+
+  @override
+  void didUpdateWidget(covariant _LabelPhoto oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.stored != widget.stored) {
+      _file = LabelPhotos.resolve(widget.stored);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<File>(
+      future: _file,
+      builder: (context, snapshot) {
+        final file = snapshot.data;
+        if (file == null) return const SizedBox.shrink();
+        return Image.file(
+          file,
+          height: 120,
+          width: double.infinity,
+          fit: BoxFit.cover,
+          semanticLabel: context.l10n.actionPhotoOfLabel,
+          errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+        );
+      },
     );
   }
 }

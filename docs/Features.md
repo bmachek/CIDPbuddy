@@ -16,6 +16,7 @@ The timer (`premedication_timer_modal.dart`) runs through `BackgroundService` an
 - Every minute: 3 × `bell.mp3`
 - On expiry: `ping.mp3`
 - A foreground notification shows the remaining time in real time
+- Duration and whether it is suggested at all come from `PremedTimerSettings`, shared by the timer and the settings page
 
 ---
 
@@ -117,6 +118,9 @@ Manages all local notifications via `flutter_local_notifications`:
 notifications for the next 7 days (`notificationLookAhead` in `scheduler_service.dart`). That
 keeps the number of concurrently registered alarms small — Android caps exact alarms per app.
 The `BackgroundService` 24 h sync advances the window daily.
+
+**Quiet hours** (22:00–06:00 by default) silence the follow-up reminders. The first reminder always
+comes at the intake time the patient chose.
 
 Notification text is localized without a `BuildContext`: the service resolves the stored language through `LocaleProvider.l10nForBackground()`, so alarms fired from a background isolate use the same language as the UI. Android notification *channel* names are translated too; because a channel's name can only be updated by re-creating it with the same ID, a language change takes effect on the next app start.
 

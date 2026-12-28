@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:drift/drift.dart' hide Column, Table;
+import 'package:cidpbuddy/core/utils/number_text.dart';
 import 'package:cidpbuddy/core/services/medication_service.dart';
 import 'package:cidpbuddy/core/database/database.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
@@ -41,18 +42,23 @@ class _ShoppingWizardDialogState extends State<ShoppingWizardDialog> {
   bool _isSaving = false;
   DateTime? _medReachDate;
 
+  /// Which medication [_results] was calculated for.
+  int? _resultsMedId;
+
+  /// Whether the supplies of the edited order that do not belong to its
+  /// medication have been added to the list.
+  bool _orderExtrasLoaded = false;
+
   @override
   void initState() {
     super.initState();
     if (widget.orderToEdit != null) {
       _deliveryDate = widget.orderToEdit!.deliveryDate;
-      _qtyController.text = widget.orderToEdit!.medicationQty.toStringAsFixed(
-        0,
-      );
+      _qtyController.text = numberText(widget.orderToEdit!.medicationQty);
     } else {
       _selectedMed = widget.initialMedication;
       if (_selectedMed != null) {
-        _qtyController.text = _selectedMed!.packageSize.toStringAsFixed(0);
+        _qtyController.text = numberText(_selectedMed!.packageSize);
       }
     }
   }
@@ -170,8 +176,9 @@ class _ShoppingWizardDialogState extends State<ShoppingWizardDialog> {
                               meds.where((m) => m.id == val).firstOrNull ??
                               _selectedMed;
                           if (_selectedMed != null) {
-                            _qtyController.text = _selectedMed!.packageSize
-                                .toStringAsFixed(0);
+                            _qtyController.text = numberText(
+                              _selectedMed!.packageSize,
+                            );
                           }
                         }
                       });
@@ -393,7 +400,7 @@ class _ShoppingWizardDialogState extends State<ShoppingWizardDialog> {
                 title: Text(acc.name),
                 subtitle: Text(
                   context.l10n.stockValue(
-                    acc.stock.toStringAsFixed(0),
+                    quantityLabel(context, acc.stock),
                     acc.unit,
                   ),
                 ),
@@ -563,6 +570,7 @@ class _ShoppingWizardDialogState extends State<ShoppingWizardDialog> {
             onChanged: (val) {
               final qty = _parseNumber(val) ?? 0;
               setState(() {
+                item.isEdited = true;
                 item.updateReach(item.dailyUsage, qty);
               });
             },
@@ -600,15 +608,15 @@ class _ShoppingWizardDialogState extends State<ShoppingWizardDialog> {
     );
   }
 
+  List<_ShoppingItem> get _manualAdditions =>
+      _results?.where((it) => it.isManualAddition).toList() ?? [];
+
   void _calculateBOM(AppDatabase db) async {
     if (!mounted) return;
-    // Keep manual additions if they exist
-    final manualAdditions =
-        _results?.where((it) => it.isManualAddition).toList() ?? [];
-
     if (_selectedMed == null) {
       setState(() {
-        _results = manualAdditions;
+        _results = _manualAdditions;
+        _resultsMedId = null;
       });
       return;
     }
@@ -630,6 +638,11 @@ class _ShoppingWizardDialogState extends State<ShoppingWizardDialog> {
     if (widget.orderToEdit != null) {
       existingItems = await db.getPendingOrderItems(widget.orderToEdit!.id);
     }
+    // Opened but not changed: show the order as it was placed. A supply missing
+    // from it was left out on purpose, not forgotten.
+    final isOrderAsPlaced =
+        widget.orderToEdit?.medicationId == selectedMed.id &&
+        widget.orderToEdit?.medicationQty == orderQty;
 
     final links = await db.getAccessoriesForMedication(selectedMed.id);
     List<_ShoppingItem> items = [];
@@ -660,7 +673,7 @@ class _ShoppingWizardDialogState extends State<ShoppingWizardDialog> {
         if (shortfall > 0 || link.isMandatory) {
           isSystemRecommended = true;
         }
-      } else {
+      } else if (!isOrderAsPlaced) {
         if (shortfall > 0) {
           isSystemRecommended = true;
           if (acc.packageSize > 0) {
@@ -697,17 +710,59 @@ class _ShoppingWizardDialogState extends State<ShoppingWizardDialog> {
       items.add(item);
     }
 
-    // Add manual additions that were not part of the medication links
-    for (var manual in manualAdditions) {
-      if (!items.any((it) => it.id == manual.id)) {
-        items.add(manual);
+    // Supplies of the order that are not linked to the medication were added by
+    // hand. Saving writes the list below, so whatever is not on it is lost.
+    final orderExtras = <_ShoppingItem>[];
+    if (!_orderExtrasLoaded) {
+      for (final existing in existingItems) {
+        final accId = existing.accessoryId;
+        if (accId == null || items.any((it) => it.id == accId)) continue;
+        final acc = await (db.select(
+          db.accessories,
+        )..where((t) => t.id.equals(accId))).getSingleOrNull();
+        if (acc == null) continue;
+        orderExtras.add(
+          _ShoppingItem(
+            acc.id,
+            acc.name,
+            existing.quantity,
+            acc.unit,
+            acc.stock,
+            false,
+            false,
+            acc.packageSize,
+            0,
+            true,
+          ),
+        );
       }
     }
 
     // The user may have switched medication (or closed the dialog) while the
     // queries above ran; only the result for the current selection counts.
     if (!mounted || !identical(_selectedMed, selectedMed)) return;
+
+    // Read now, not before the queries: the patient may have typed meanwhile.
+    // Amounts they set themselves survive a changed medication quantity.
+    if (_resultsMedId == selectedMed.id) {
+      for (final edited in _results!.where((it) => it.isEdited)) {
+        final item = items.where((it) => it.id == edited.id).firstOrNull;
+        if (item == null) continue;
+        item.isEdited = true;
+        item.controller.text = edited.controller.text;
+        item.updateReach(
+          item.dailyUsage,
+          _parseNumber(edited.controller.text) ?? 0,
+        );
+      }
+    }
+    for (final extra in [..._manualAdditions, ...orderExtras]) {
+      if (!items.any((it) => it.id == extra.id)) items.add(extra);
+    }
+
     setState(() {
+      _orderExtrasLoaded = true;
+      _resultsMedId = selectedMed.id;
       _medReachDate = reachDate;
       _results = items;
     });
@@ -823,6 +878,9 @@ class _ShoppingItem {
   final TextEditingController controller;
   DateTime? reachDate;
 
+  /// The patient typed the amount; do not replace it with a suggestion.
+  bool isEdited = false;
+
   _ShoppingItem(
     this.id,
     this.name,
@@ -834,7 +892,7 @@ class _ShoppingItem {
     this.packageSize,
     this.dailyUsage, [
     this.isManualAddition = false,
-  ]) : controller = TextEditingController(text: neededCount.toStringAsFixed(0));
+  ]) : controller = TextEditingController(text: numberText(neededCount));
 
   bool get isActuallySelected {
     final val = _parseNumber(controller.text) ?? 0;

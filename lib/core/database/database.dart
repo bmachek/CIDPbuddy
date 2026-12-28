@@ -204,7 +204,12 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 3) {
         await m.addColumn(medications, medications.type);
-        await m.addColumn(infusionSchedules, infusionSchedules.intakeTimes);
+        // `createTable` always creates the *current* shape of a table, so a
+        // column may only be added to tables that existed before this upgrade
+        // — coming from version 1, the step above already created it.
+        if (from >= 2) {
+          await m.addColumn(infusionSchedules, infusionSchedules.intakeTimes);
+        }
       }
       if (to >= 4 && from < 4) {
         await m.addColumn(infusionLog, infusionLog.bodyWeight);
@@ -248,7 +253,11 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(accessories, accessories.minStock);
       }
       if (to >= 14 && from < 14) {
-        await m.addColumn(pendingOrders, pendingOrders.confirmedAt);
+        // Before version 5 the table did not exist, and the version 5 step has
+        // just created it with this column in place (see the note above).
+        if (from >= 5) {
+          await m.addColumn(pendingOrders, pendingOrders.confirmedAt);
+        }
         // Orders that carry a delivery date: that date *is* when they arrived.
         await customStatement(
           'UPDATE pending_orders SET confirmed_at = delivery_date '
@@ -268,6 +277,11 @@ class AppDatabase extends _$AppDatabase {
       }
     },
   );
+
+  /// Writes a consistent copy of the database to [path], which must not exist
+  /// yet. Safe while other connections are writing.
+  Future<void> writeSnapshot(String path) =>
+      customStatement('VACUUM INTO ?', [path]);
 
   // Medications
   Future<List<Medication>> getAllActiveMedications() =>
@@ -446,6 +460,52 @@ class AppDatabase extends _$AppDatabase {
           }
           return results;
         });
+  }
+
+  /// Plans an intake for [scheduleId] at [date] unless that slot is already
+  /// taken. The check and the insert are one SQL statement, so two syncs that
+  /// overlap — app and background isolate each have their own connection —
+  /// cannot both create the slot.
+  Future<void> insertPlannedSlotIfMissing({
+    required int scheduleId,
+    required DateTime date,
+    required int medicationId,
+    required double dosage,
+  }) => customUpdate(
+    'INSERT INTO planned_infusions '
+    '(date, medication_id, dosage, schedule_id, is_completed) '
+    'SELECT ?1, ?2, ?3, ?4, 0 WHERE NOT EXISTS ('
+    '  SELECT 1 FROM planned_infusions WHERE schedule_id = ?4 AND date = ?1'
+    ')',
+    variables: [
+      Variable.withDateTime(date),
+      Variable.withInt(medicationId),
+      Variable.withReal(dosage),
+      Variable.withInt(scheduleId),
+    ],
+    updates: {plannedInfusions},
+    updateKind: UpdateKind.insert,
+  );
+
+  /// Removes open intakes that occupy the same slot of the same schedule as
+  /// another one — left behind by overlapping syncs in earlier builds. A
+  /// confirmed intake always wins over an open one, otherwise the oldest row
+  /// stays. Returns the removed ids so their reminders can be cancelled.
+  Future<List<int>> dedupePlannedSlots() async {
+    final rows = await customSelect(
+      'SELECT p.id FROM planned_infusions p '
+      'WHERE p.is_completed = 0 AND p.schedule_id IS NOT NULL AND EXISTS ('
+      '  SELECT 1 FROM planned_infusions q '
+      '  WHERE q.schedule_id = p.schedule_id AND q.date = p.date '
+      '  AND q.id <> p.id AND (q.is_completed = 1 OR q.id < p.id)'
+      ')',
+      readsFrom: {plannedInfusions},
+    ).get();
+    final ids = rows.map((r) => r.read<int>('id')).toList();
+    if (ids.isNotEmpty) {
+      await (delete(plannedInfusions)..where((t) => t.id.isIn(ids))).go();
+    }
+    return ids;
   }
 
   Future<int> insertPlannedInfusion(PlannedInfusionsCompanion entry) =>

@@ -63,12 +63,13 @@ class BackgroundService {
     final l10n = await LocaleProvider.l10nForBackground();
 
     if (service is AndroidServiceInstance) {
+      // Heals devices on which an earlier build stored background mode.
+      // Not awaited: the plugin never answers if the switch fails, and the
+      // rest of this isolate must start regardless.
+      unawaited(service.setAsForegroundService());
+
       service.on('setAsForeground').listen((event) {
         service.setAsForegroundService();
-      });
-
-      service.on('setAsBackground').listen((event) {
-        service.setAsBackgroundService();
       });
     }
 
@@ -103,8 +104,16 @@ class BackgroundService {
       await notifService.cancelPremedicationTimer();
       broadcastState();
 
+      // The service stays in foreground mode. Leaving it is remembered across
+      // restarts, and BootReceiver.kt always uses startForegroundService():
+      // Android kills an app whose service then never enters the foreground.
       if (service is AndroidServiceInstance) {
-        await service.setAsBackgroundService();
+        unawaited(
+          service.setForegroundNotificationInfo(
+            title: 'CIDP Buddy',
+            content: l10n.backgroundServiceRunning,
+          ),
+        );
       }
     }
 
@@ -161,6 +170,11 @@ class BackgroundService {
               debugPrint('Background Minute Signal Error: $e');
             }
           }
+
+          // The bell takes three seconds. If the timer was paused or reset in
+          // the meantime, showing the progress again would leave a stuck
+          // notification behind.
+          if (!isRunning || !t.isActive) return;
 
           broadcastState();
 

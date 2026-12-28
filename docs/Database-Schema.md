@@ -166,6 +166,11 @@ The last migration (13 → 14) is the only one with real data migration: it crea
 and for orders with no delivery date estimates the latest delivery date of an older order as a
 lower bound.
 
+`createTable` always creates the *current* shape of a table. A later `addColumn` for that table must
+therefore be limited to upgrades from versions that already had it (`if (from >= 5) …`).
+`test/database/migration_test.dart` opens a database of every earlier version; add the new step to its
+`_undo` map.
+
 Whenever the schema changes:
 
 1. Increase the `schemaVersion` getter in `AppDatabase` (and add any new tables to `@DriftDatabase(tables: [...])`)

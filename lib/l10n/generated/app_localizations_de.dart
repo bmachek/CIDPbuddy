@@ -1281,7 +1281,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String settingsQuietHoursHint(String start, String end) {
-    return 'Keine Erinnerungen von $start bis $end';
+    return 'Keine Nachfass-Erinnerungen von $start bis $end';
   }
 
   @override
@@ -1409,7 +1409,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Daten erfolgreich wiederhergestellt. App wird neu gestartet…';
 
   @override
-  String get restoreRestartManually => 'Bitte starte die App manuell neu.';
+  String get restoreRestartManually =>
+      'Beende die App vollständig und öffne sie erneut. Bis dahin kann nichts geladen oder gespeichert werden.';
 
   @override
   String get legalLiabilityTitle => 'Haftungsausschluss';
@@ -1736,4 +1737,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get loading => 'Wird geladen…';
+
+  @override
+  String get restoreRestartTitle => 'Neustart nötig';
+
+  @override
+  String get symptomNotRated => 'Nicht bewertet';
+
+  @override
+  String symptomClearRating(String symptom) {
+    return 'Bewertung entfernen: $symptom';
+  }
+
+  @override
+  String get scanNoBatchNumber =>
+      'In diesem Code wurde keine Chargennummer gefunden. Bitte gib sie von Hand ein.';
+
+  @override
+  String get statisticsTotalIntakes => 'Einnahmen gesamt';
 }

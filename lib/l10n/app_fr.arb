@@ -368,7 +368,7 @@
   "settingsHourlyReminderHint": "Rappeler à l'heure pile",
   "settingsQuietHours": "Heures silencieuses",
   "settingsQuietHoursTitle": "Définir les heures silencieuses",
-  "settingsQuietHoursHint": "Aucun rappel de {start} à {end}",
+  "settingsQuietHoursHint": "Aucun rappel de suivi de {start} à {end}",
   "settingsQuietHoursStart": "Début",
   "settingsQuietHoursEnd": "Fin",
   "settingsSectionSystem": "Système et fiabilité",
@@ -404,7 +404,7 @@
   "restoreOverwriteWarning": "ATTENTION : toutes les données actuelles seront écrasées définitivement !",
   "restoreFailed": "Échec de la restauration.",
   "restoreSucceeded": "Données restaurées. Redémarrage de l'application…",
-  "restoreRestartManually": "Veuillez redémarrer l'application manuellement.",
+  "restoreRestartManually": "Fermez complètement l'application, puis rouvrez-la. D'ici là, rien ne peut être chargé ni enregistré.",
   "legalLiabilityTitle": "Clause de non-responsabilité",
   "legalLiabilitySubtitle": "Pas un dispositif médical, pas un avis médical",
   "legalBatchDocumentationTitle": "Documentation des lots",
@@ -497,5 +497,10 @@
   "savedSupply": "Consommable enregistré",
   "reenrolledMedication": "{name} est de nouveau actif",
   "restoringPleaseWait": "Restauration de la sauvegarde, veuillez patienter…",
-  "loading": "Chargement…"
+  "loading": "Chargement…",
+  "restoreRestartTitle": "Redémarrage nécessaire",
+  "symptomNotRated": "Non évalué",
+  "symptomClearRating": "Supprimer l'évaluation : {symptom}",
+  "scanNoBatchNumber": "Aucun numéro de lot trouvé dans ce code. Veuillez le saisir.",
+  "statisticsTotalIntakes": "Total des prises"
 }

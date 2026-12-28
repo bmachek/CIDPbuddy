@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:cidpbuddy/core/utils/number_text.dart';
 import 'package:cidpbuddy/core/services/scheduler_service.dart';
 import 'package:cidpbuddy/core/theme/app_colors.dart';
 import 'package:cidpbuddy/features/reminders/services/notification_service.dart';
@@ -605,7 +606,7 @@ class MedicationDetailsPage extends StatelessWidget {
               ),
               subtitle: Text(
                 context.l10n.medDetailsRequirement(
-                  link.defaultQuantity.toStringAsFixed(0),
+                  quantityLabel(context, link.defaultQuantity),
                   acc.unit,
                 ),
                 style: TextStyle(color: colorScheme.onSurfaceVariant),
@@ -706,11 +707,9 @@ class MedicationDetailsPage extends StatelessWidget {
     final formKey = GlobalKey<FormState>();
     final nameController = TextEditingController(text: acc.name);
     final unitController = TextEditingController(text: acc.unit);
-    final stockController = TextEditingController(
-      text: acc.stock.toStringAsFixed(1),
-    );
+    final stockController = TextEditingController(text: numberText(acc.stock));
     final pkgSizeController = TextEditingController(
-      text: acc.packageSize.toStringAsFixed(1),
+      text: numberText(acc.packageSize),
     );
     final messenger = ScaffoldMessenger.of(context);
 
@@ -1060,7 +1059,7 @@ class MedicationDetailsPage extends StatelessWidget {
     final pznController = TextEditingController(text: med.pzn ?? '');
     final unitController = TextEditingController(text: med.unit);
     final pkgSizeController = TextEditingController(
-      text: med.packageSize.toStringAsFixed(1),
+      text: numberText(med.packageSize),
     );
     final messenger = ScaffoldMessenger.of(context);
 
@@ -1637,11 +1636,11 @@ class MedicationDetailsPage extends StatelessWidget {
   ) {
     final formKey = GlobalKey<FormState>();
     final qtyController = TextEditingController(
-      text: link.defaultQuantity.toStringAsFixed(1),
+      text: numberText(link.defaultQuantity),
     );
     bool isMandatory = link.isMandatory;
     final pkgSizeController = TextEditingController(
-      text: acc.packageSize.toStringAsFixed(1),
+      text: numberText(acc.packageSize),
     );
     final messenger = ScaffoldMessenger.of(context);
 
@@ -1768,10 +1767,10 @@ class _StockManagementCardState extends State<_StockManagementCard> {
   void initState() {
     super.initState();
     _stockController = TextEditingController(
-      text: widget.medication.stock.toStringAsFixed(0),
+      text: numberText(widget.medication.stock),
     );
     _minStockController = TextEditingController(
-      text: widget.medication.minStock.toStringAsFixed(0),
+      text: numberText(widget.medication.minStock),
     );
   }
 
@@ -1779,11 +1778,11 @@ class _StockManagementCardState extends State<_StockManagementCard> {
   void didUpdateWidget(_StockManagementCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.medication.stock != widget.medication.stock && !_isSaving) {
-      _stockController.text = widget.medication.stock.toStringAsFixed(0);
+      _stockController.text = numberText(widget.medication.stock);
     }
     if (oldWidget.medication.minStock != widget.medication.minStock &&
         !_isSaving) {
-      _minStockController.text = widget.medication.minStock.toStringAsFixed(0);
+      _minStockController.text = numberText(widget.medication.minStock);
     }
   }
 

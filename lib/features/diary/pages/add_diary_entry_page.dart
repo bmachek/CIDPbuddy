@@ -25,18 +25,20 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
   final _weightController = TextEditingController();
   final _notesController = TextEditingController();
 
-  double _strength = 5;
-  double _sensory = 5;
-  double _fatigue = 5;
-  double _pain = 5;
-  double _balance = 5;
+  // Null until the patient rates the symptom: a score nobody gave must not end
+  // up in the record.
+  double? _strength;
+  double? _sensory;
+  double? _fatigue;
+  double? _pain;
+  double? _balance;
   bool _isSaving = false;
 
   /// Snapshot of the form as it was opened, so leaving the page can warn
   /// about unsaved edits — and only about real ones.
   late final DateTime _initialDate;
   late final List<String> _initialTexts;
-  late final List<double> _initialScores;
+  late final List<double?> _initialScores;
 
   List<TextEditingController> get _controllers => [
     _systolicController,
@@ -47,7 +49,7 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
     _notesController,
   ];
 
-  List<double> get _scores => [_strength, _sensory, _fatigue, _pain, _balance];
+  List<double?> get _scores => [_strength, _sensory, _fatigue, _pain, _balance];
 
   bool get _isDirty {
     if (_selectedDate != _initialDate) return true;
@@ -85,11 +87,11 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
       _tempController.text = _numberText(e.temperature);
       _weightController.text = _numberText(e.weight);
       _notesController.text = e.notes ?? '';
-      _strength = e.strengthScore?.toDouble() ?? 5.0;
-      _sensory = e.sensoryScore?.toDouble() ?? 5.0;
-      _fatigue = e.fatigueScore?.toDouble() ?? 5.0;
-      _pain = e.painScore?.toDouble() ?? 5.0;
-      _balance = e.balanceScore?.toDouble() ?? 5.0;
+      _strength = e.strengthScore?.toDouble();
+      _sensory = e.sensoryScore?.toDouble();
+      _fatigue = e.fatigueScore?.toDouble();
+      _pain = e.painScore?.toDouble();
+      _balance = e.balanceScore?.toDouble();
     }
     _initialDate = _selectedDate;
     _initialTexts = _controllers.map((c) => c.text).toList();
@@ -421,44 +423,73 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
 
   Widget _buildSymptomSlider(
     String label,
-    double value,
-    ValueChanged<double> onChanged,
+    double? value,
+    ValueChanged<double?> onChanged,
     Color color,
   ) {
     const min = 1.0;
     const max = 10.0;
-    final score = value.round();
+    // Where an unrated slider rests, and what the first tap on a button sets.
+    const middle = 5.0;
+    final score = value?.round();
     final numberFormat = NumberFormat.decimalPattern(context.localeTag);
     final l10n = context.l10n;
-    final canDecrease = value > min;
-    final canIncrease = value < max;
+    final scheme = Theme.of(context).colorScheme;
+    final lower = value == null ? middle : value - 1;
+    final higher = value == null ? middle : value + 1;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 16, bottom: 4),
-          child: MergeSemantics(
+          padding: const EdgeInsets.only(top: 8),
+          child: ConstrainedBox(
+            // The height of the clear button, so rating a symptom does not
+            // make everything below it jump.
+            constraints: const BoxConstraints(minHeight: 48),
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: Theme.of(context).colorScheme.onSurface,
+                  child: MergeSemantics(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            label,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: scheme.onSurface,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        if (score == null)
+                          Expanded(
+                            child: Text(
+                              l10n.symptomNotRated,
+                              textAlign: TextAlign.end,
+                              style: TextStyle(color: scheme.onSurfaceVariant),
+                            ),
+                          )
+                        else
+                          Text(
+                            numberFormat.format(score),
+                            style: TextStyle(
+                              color: scheme.onSurface,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Text(
-                  numberFormat.format(score),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                if (score != null)
+                  IconButton(
+                    tooltip: l10n.symptomClearRating(label),
+                    icon: const Icon(Icons.close_rounded, size: 20),
+                    onPressed: () => onChanged(null),
                   ),
-                ),
               ],
             ),
           ),
@@ -470,31 +501,32 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
             IconButton(
               tooltip: l10n.symptomScoreLabel(
                 label,
-                (score - 1).clamp(min.toInt(), max.toInt()),
+                lower.clamp(min, max).round(),
               ),
               icon: const Icon(Icons.remove_circle_outline_rounded),
-              onPressed: canDecrease ? () => onChanged(value - 1) : null,
+              onPressed: lower >= min ? () => onChanged(lower) : null,
             ),
             Expanded(
               child: Slider(
-                value: value,
+                value: value ?? middle,
                 min: min,
                 max: max,
                 divisions: 9,
-                activeColor: color,
-                label: numberFormat.format(score),
-                semanticFormatterCallback: (v) =>
-                    l10n.symptomScoreLabel(label, v.round()),
+                activeColor: score == null ? scheme.outline : color,
+                label: numberFormat.format(score ?? middle.round()),
+                semanticFormatterCallback: (v) => score == null
+                    ? l10n.symptomNotRated
+                    : l10n.symptomScoreLabel(label, v.round()),
                 onChanged: onChanged,
               ),
             ),
             IconButton(
               tooltip: l10n.symptomScoreLabel(
                 label,
-                (score + 1).clamp(min.toInt(), max.toInt()),
+                higher.clamp(min, max).round(),
               ),
               icon: const Icon(Icons.add_circle_outline_rounded),
-              onPressed: canIncrease ? () => onChanged(value + 1) : null,
+              onPressed: higher <= max ? () => onChanged(higher) : null,
             ),
           ],
         ),
@@ -516,11 +548,11 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
       temperature: drift.Value(_parseNumber(_tempController.text)),
       weight: drift.Value(_parseNumber(_weightController.text)),
       notes: drift.Value(_notesController.text),
-      strengthScore: drift.Value(_strength.round()),
-      sensoryScore: drift.Value(_sensory.round()),
-      fatigueScore: drift.Value(_fatigue.round()),
-      painScore: drift.Value(_pain.round()),
-      balanceScore: drift.Value(_balance.round()),
+      strengthScore: drift.Value(_strength?.round()),
+      sensoryScore: drift.Value(_sensory?.round()),
+      fatigueScore: drift.Value(_fatigue?.round()),
+      painScore: drift.Value(_pain?.round()),
+      balanceScore: drift.Value(_balance?.round()),
     );
 
     // Captured before the page closes: the confirmation must land on the
