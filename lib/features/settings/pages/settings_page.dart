@@ -1,12 +1,16 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:intl/intl.dart';
 import 'package:restart_app/restart_app.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/backup_service.dart';
 import '../services/backup_worker.dart';
+import '../../diary/services/premed_timer_settings.dart';
+import '../../../core/services/scheduler_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/constants/build_config.dart';
@@ -310,7 +314,7 @@ class _SettingsPageState extends State<SettingsPage> {
           _buildSectionHeader(l10n.settingsSectionHyqviaTimer),
           FutureBuilder<bool>(
             future: SharedPreferences.getInstance().then(
-              (p) => p.getBool('hyqvia_timer_enabled') ?? true,
+              PremedTimerSettings.isSuggested,
             ),
             builder: (context, snapshot) {
               if (snapshot.hasError) return _loadErrorTile(context);
@@ -323,7 +327,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 onChanged: loaded
                     ? (val) async {
                         final prefs = await SharedPreferences.getInstance();
-                        await prefs.setBool('hyqvia_timer_enabled', val);
+                        await PremedTimerSettings.setSuggested(prefs, val);
                         if (!mounted) return;
                         setState(() {});
                       }
@@ -334,12 +338,13 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           FutureBuilder<int>(
             future: SharedPreferences.getInstance().then(
-              (p) => p.getInt('hyqvia_timer_duration') ?? 10,
+              PremedTimerSettings.minutes,
             ),
             builder: (context, snapshot) {
               if (snapshot.hasError) return _loadErrorTile(context);
               final loaded = snapshot.hasData;
-              final duration = snapshot.data ?? 10;
+              final duration =
+                  snapshot.data ?? PremedTimerSettings.defaultMinutes;
               return ListTile(
                 enabled: loaded,
                 leading: const Icon(Icons.timer_outlined),
@@ -719,10 +724,9 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _pickDestination() async {
-    final dest = await backupService.pickLocalBackupDirectory();
-
-    if (!mounted) return;
-    if (dest == null) {
+    final result = await backupService.pickBackupDirectory();
+    if (!mounted || result.cancelled) return;
+    if (result.destination == null) {
       _showErrorSnack(context.l10n.settingsDestinationConnectFailed);
     } else {
       // Ensure WorkManager registration matches new state.
@@ -746,6 +750,12 @@ class _SettingsPageState extends State<SettingsPage> {
     }
     if (!mounted) return;
     setState(() {});
+    // Alarms for the next days are already registered with the old values.
+    unawaited(
+      SchedulerService(Provider.of<AppDatabase>(context, listen: false))
+          .syncPlannedInfusions()
+          .catchError((e) => debugPrint('Settings: reminder sync failed: $e')),
+    );
   }
 
   void _showSnoozeIntervalPicker(BuildContext context, int current) {
@@ -923,7 +933,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         onSelected: (selected) async {
                           if (!selected) return;
                           final prefs = await SharedPreferences.getInstance();
-                          await prefs.setInt('hyqvia_timer_duration', m);
+                          await PremedTimerSettings.setMinutes(prefs, m);
                           if (sheetContext.mounted) Navigator.pop(sheetContext);
                           if (!mounted) return;
                           setState(() {});
@@ -1189,21 +1199,16 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<BackupDestination?> _pickRestoreSource() async {
     // On iOS the folder holding the backups is picked in the Files app.
-    // Routing this through pickLocalBackupDirectory would quietly point the
+    // Routing this through pickBackupDirectory would quietly point the
     // destination at the app's own folder instead — the one place the backups
     // being restored are guaranteed not to be.
-    if (Platform.isIOS) {
-      final result = await backupService.pickBookmarkBackupDirectory();
-      if (!result.cancelled && result.destination == null && mounted) {
-        _showErrorSnack(context.l10n.restoreFolderConnectFailed);
-      }
-      return result.destination;
-    }
-    final dest = await backupService.pickLocalBackupDirectory();
-    if (dest == null && mounted) {
+    final result = Platform.isIOS
+        ? await backupService.pickBookmarkBackupDirectory()
+        : await backupService.pickBackupDirectory();
+    if (!result.cancelled && result.destination == null && mounted) {
       _showErrorSnack(context.l10n.restoreFolderConnectFailed);
     }
-    return dest;
+    return result.destination;
   }
 
   Future<void> _pickAndRestoreZipDirectly() async {
@@ -1220,7 +1225,7 @@ class _SettingsPageState extends State<SettingsPage> {
       context.l10n.restoreConfirmFile(name),
     );
     if (!confirmed || !mounted) return;
-    await _runRestore(() => backupService.restoreFromZipPath(path));
+    await _runRestore(() => backupService.prepareRestoreFromPath(path));
   }
 
   Future<void> _confirmZippedRestore(BackupFile backup) async {
@@ -1231,7 +1236,7 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
     if (!confirmed || !mounted) return;
-    await _runRestore(() => backupService.restoreFromZippedBackup(backup));
+    await _runRestore(() => backupService.prepareRestore(backup));
   }
 
   /// The "really overwrite everything?" dialog. Returns true when the patient
@@ -1282,22 +1287,33 @@ class _SettingsPageState extends State<SettingsPage> {
     return confirmed == true;
   }
 
-  /// Closes the database, runs [restore] behind a blocking progress dialog
-  /// and restarts the app on success.
-  Future<void> _runRestore(Future<bool> Function() restore) async {
+  /// Prepares the restore behind a blocking progress dialog and only then
+  /// swaps the data. A backup that cannot be read leaves the app as it was;
+  /// once the database has been closed, the app has to start again either way.
+  Future<void> _runRestore(Future<StagedRestore?> Function() prepare) async {
     _showRestoreProgress();
-    await AppDatabase().close();
-    final success = await restore();
-    if (!mounted) return;
-    Navigator.pop(context); // the progress dialog
-    if (success) {
-      await _restartAfterRestore();
-    } else {
+    final staged = await prepare();
+    if (staged == null) {
+      if (!mounted) return;
+      Navigator.pop(context); // the progress dialog
       _showErrorSnack(
         context.l10n.restoreFailed,
         duration: const Duration(seconds: 10),
       );
+      return;
     }
+
+    if (Platform.isAndroid) {
+      // The service has its own connection to the file that is about to be
+      // replaced. It starts again with the app.
+      FlutterBackgroundService().invoke('stopService');
+      await Future.delayed(const Duration(milliseconds: 500));
+    }
+    await AppDatabase().close();
+    final success = await backupService.commitRestore(staged);
+    if (!mounted) return;
+    Navigator.pop(context); // the progress dialog
+    await _restartAfterRestore(success: success);
   }
 
   /// A progress dialog the patient cannot dismiss: the database is closed
@@ -1334,26 +1350,40 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  /// Restarts the app after a successful restore. The DB connection was closed
-  /// during restore, so a full process restart is needed to reopen it cleanly.
-  /// On platforms where a native restart isn't available we fall back to a hint
-  /// asking the user to restart manually.
-  Future<void> _restartAfterRestore() async {
-    _showSuccessSnack(
-      context.l10n.restoreSucceeded,
-      duration: const Duration(seconds: 2),
-    );
+  /// Restarts the app after a restore. The database connection was closed, so
+  /// nothing can be loaded or saved before that — which is why the fallback, on
+  /// platforms that cannot restart an app, is a dialog that stays open.
+  Future<void> _restartAfterRestore({required bool success}) async {
+    final l10n = context.l10n;
+    final outcome = success ? l10n.restoreSucceeded : l10n.restoreFailed;
+    if (success) {
+      _showSuccessSnack(outcome, duration: const Duration(seconds: 2));
+    } else {
+      _showErrorSnack(outcome, duration: const Duration(seconds: 2));
+    }
     // Give the snackbar a moment to show before the process is killed.
     await Future.delayed(const Duration(seconds: 2));
-    try {
-      await Restart.restartApp();
-    } catch (_) {
-      if (!mounted) return;
-      _showSuccessSnack(
-        context.l10n.restoreRestartManually,
-        duration: const Duration(seconds: 10),
-      );
-    }
+    // The whole process on Android: relaunching only the activity would keep
+    // other isolates and their connection to the replaced database alive.
+    final result = await Restart.restartApp(
+      mode: Platform.isAndroid
+          ? RestartMode.process
+          : RestartMode.platformDefault,
+    );
+    if (result.success || !mounted) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          title: Text(dialogContext.l10n.restoreRestartTitle),
+          content: SingleChildScrollView(
+            child: Text(dialogContext.l10n.restoreRestartManually),
+          ),
+        ),
+      ),
+    );
   }
 
   void _showErrorSnack(

@@ -368,7 +368,7 @@
   "settingsHourlyReminderHint": "Erinnern zur vollen Stunde",
   "settingsQuietHours": "Nachtruhe",
   "settingsQuietHoursTitle": "Nachtruhe einstellen",
-  "settingsQuietHoursHint": "Keine Erinnerungen von {start} bis {end}",
+  "settingsQuietHoursHint": "Keine Nachfass-Erinnerungen von {start} bis {end}",
   "settingsQuietHoursStart": "Beginn",
   "settingsQuietHoursEnd": "Ende",
   "settingsSectionSystem": "System & Zuverlässigkeit",
@@ -404,7 +404,7 @@
   "restoreOverwriteWarning": "ACHTUNG: Alle aktuellen Daten werden unwiderruflich überschrieben!",
   "restoreFailed": "Fehler bei der Wiederherstellung.",
   "restoreSucceeded": "Daten erfolgreich wiederhergestellt. App wird neu gestartet…",
-  "restoreRestartManually": "Bitte starte die App manuell neu.",
+  "restoreRestartManually": "Beende die App vollständig und öffne sie erneut. Bis dahin kann nichts geladen oder gespeichert werden.",
   "legalLiabilityTitle": "Haftungsausschluss",
   "legalLiabilitySubtitle": "Kein Medizinprodukt, keine medizinische Beratung",
   "legalBatchDocumentationTitle": "Chargendokumentation",
@@ -497,5 +497,10 @@
   "savedSupply": "Verbrauchsmaterial gespeichert",
   "reenrolledMedication": "{name} ist wieder aktiv",
   "restoringPleaseWait": "Backup wird wiederhergestellt, bitte warten…",
-  "loading": "Wird geladen…"
+  "loading": "Wird geladen…",
+  "restoreRestartTitle": "Neustart nötig",
+  "symptomNotRated": "Nicht bewertet",
+  "symptomClearRating": "Bewertung entfernen: {symptom}",
+  "scanNoBatchNumber": "In diesem Code wurde keine Chargennummer gefunden. Bitte gib sie von Hand ein.",
+  "statisticsTotalIntakes": "Einnahmen gesamt"
 }

@@ -36,6 +36,9 @@ flutter build apk --release --build-name=X.X.X --build-number=N
 ### Tests
 
 - `test/widget_test.dart` — localization setup (locale coverage, lookup per language, placeholder substitution, widget rendering).
+- `test/database/migration_test.dart` — opens a database of every earlier schema version. **A new migration step must be added to its `_undo` map.**
+- `test/services/` — backup/restore round trip and failure cases, overlapping syncs, quiet hours, reminder ids.
+- `test/features/` — batch number parsing, timer settings, and form behaviour that once lost or invented data.
 - `test/ui/l10n_consistency_test.dart` — cross-checks the five ARB files: placeholders per translation, empty strings, orphan keys, ICU `other` branches, translations left identical to English.
 - `test/ui/accessibility_test.dart` — every screen in `test/support/page_catalog.dart`, light and dark, against Flutter's `androidTapTargetGuideline`, `labeledTapTargetGuideline` and `textContrastGuideline`.
 - `test/ui/layout_robustness_test.dart` — every screen at phone width in all five languages, on a 320 dp phone, at text scale 1.3 and on a dark tablet; fails on any `RenderFlex overflowed` or build exception, listing the culprit widget with file:line.

@@ -368,7 +368,7 @@
   "settingsHourlyReminderHint": "Ricorda allo scoccare dell'ora",
   "settingsQuietHours": "Ore di silenzio",
   "settingsQuietHoursTitle": "Imposta le ore di silenzio",
-  "settingsQuietHoursHint": "Nessun promemoria dalle {start} alle {end}",
+  "settingsQuietHoursHint": "Nessun sollecito dalle {start} alle {end}",
   "settingsQuietHoursStart": "Inizio",
   "settingsQuietHoursEnd": "Fine",
   "settingsSectionSystem": "Sistema e affidabilità",
@@ -404,7 +404,7 @@
   "restoreOverwriteWarning": "ATTENZIONE: tutti i dati attuali verranno sovrascritti in modo irreversibile!",
   "restoreFailed": "Ripristino non riuscito.",
   "restoreSucceeded": "Dati ripristinati. Riavvio dell'app…",
-  "restoreRestartManually": "Riavvia l'app manualmente.",
+  "restoreRestartManually": "Chiudi completamente l'app e riaprila. Fino ad allora non è possibile caricare né salvare nulla.",
   "legalLiabilityTitle": "Esclusione di responsabilità",
   "legalLiabilitySubtitle": "Non è un dispositivo medico, non è un consiglio medico",
   "legalBatchDocumentationTitle": "Documentazione dei lotti",
@@ -497,5 +497,10 @@
   "savedSupply": "Materiale di consumo salvato",
   "reenrolledMedication": "{name} è di nuovo attivo",
   "restoringPleaseWait": "Ripristino del backup in corso, attendere…",
-  "loading": "Caricamento…"
+  "loading": "Caricamento…",
+  "restoreRestartTitle": "Riavvio necessario",
+  "symptomNotRated": "Non valutato",
+  "symptomClearRating": "Rimuovi valutazione: {symptom}",
+  "scanNoBatchNumber": "Nessun numero di lotto trovato in questo codice. Inseriscilo a mano.",
+  "statisticsTotalIntakes": "Assunzioni totali"
 }

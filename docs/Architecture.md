@@ -123,6 +123,9 @@ Access to Flutter plugins from the background isolate is guaranteed by `DartPlug
 | `weekly` | Specific weekdays (selectedWeekdays: `'1,3,5'`) |
 | `weekdays` | Mon–Fri |
 
+Syncs never overlap: within an isolate they are queued, across isolates
+`AppDatabase.insertPlannedSlotIfMissing` checks and inserts a slot in one SQL statement.
+
 `checkMissedTreatments()` looks back 7 days for unconfirmed/unskipped treatments and raises notifications.
 
 ## Navigation

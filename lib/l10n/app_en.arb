@@ -1836,9 +1836,9 @@
   "@settingsQuietHoursTitle": {
     "description": "Title of the quiet hours picker"
   },
-  "settingsQuietHoursHint": "No reminders from {start} to {end}",
+  "settingsQuietHoursHint": "No follow-up reminders from {start} to {end}",
   "@settingsQuietHoursHint": {
-    "description": "Shows the configured quiet window",
+    "description": "Shows the configured quiet window; it silences the repeated reminders, not the first one at the intake time",
     "placeholders": {
       "start": {
         "type": "String",
@@ -2019,9 +2019,9 @@
   "@restoreSucceeded": {
     "description": "Snackbar after a successful restore; the app restarts right after"
   },
-  "restoreRestartManually": "Please restart the app manually.",
+  "restoreRestartManually": "Close the app completely and open it again. Until then, nothing can be loaded or saved.",
   "@restoreRestartManually": {
-    "description": "Fallback when the app could not restart itself"
+    "description": "Body of the restart dialog when the app could not restart itself after a restore"
   },
   "legalLiabilityTitle": "Disclaimer",
   "@legalLiabilityTitle": {
@@ -2497,5 +2497,30 @@
   "loading": "Loading…",
   "@loading": {
     "description": "Generic semantics label for a progress spinner"
+  },
+  "restoreRestartTitle": "Restart needed",
+  "@restoreRestartTitle": {
+    "description": "Title of the dialog that stays open after a restore when the app cannot restart itself"
+  },
+  "symptomNotRated": "Not rated",
+  "@symptomNotRated": {
+    "description": "Shown instead of a score for a symptom the user has not rated in this diary entry"
+  },
+  "symptomClearRating": "Remove rating: {symptom}",
+  "@symptomClearRating": {
+    "description": "Tooltip of the button that resets a symptom to not rated; symptom is the already-localized symptom name",
+    "placeholders": {
+      "symptom": {
+        "type": "String"
+      }
+    }
+  },
+  "scanNoBatchNumber": "No batch number found in this code. Please type it in.",
+  "@scanNoBatchNumber": {
+    "description": "Snackbar after scanning a code on a medicine pack that holds no recognizable batch number"
+  },
+  "statisticsTotalIntakes": "Total intakes",
+  "@statisticsTotalIntakes": {
+    "description": "Summary row label for tablets: number of intakes recorded, used instead of statisticsTotalInfusions"
   }
 }

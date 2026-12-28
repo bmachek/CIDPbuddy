@@ -58,6 +58,13 @@ class NotificationService {
       android: androidSettings,
       iOS: darwinSettings,
       macOS: darwinSettings,
+      // `initialize` throws when the entry for the current platform is missing.
+      linux: LinuxInitializationSettings(defaultActionName: l10n.appTitle),
+      windows: WindowsInitializationSettings(
+        appName: l10n.appTitle,
+        appUserModelId: 'de.fokuspunk.cidpbuddy',
+        guid: '6f0d0a53-6c0e-4b0b-9c3e-2f7f5b1d8a41',
+      ),
     );
 
     await _notificationsPlugin.initialize(
@@ -159,19 +166,19 @@ class NotificationService {
           debugPrint(
             'NotificationService: Location "$timeZoneName" not found, falling back to UTC: $e',
           );
-          tz.setLocalLocation(tz.getLocation('UTC'));
+          tz.setLocalLocation(tz.UTC);
         }
       } catch (e) {
         debugPrint(
           'NotificationService: Error getting local timezone: $e. Falling back to UTC.',
         );
-        tz.setLocalLocation(tz.getLocation('UTC'));
+        tz.setLocalLocation(tz.UTC);
       }
     } else {
       // In background isolate, just default to UTC or keep existing
       // We don't need to query FlutterTimezone here as it might lead to plugin isolate errors
       try {
-        tz.setLocalLocation(tz.getLocation('UTC'));
+        tz.setLocalLocation(tz.UTC);
       } catch (_) {}
     }
 
@@ -371,8 +378,14 @@ class NotificationService {
     // Always cancel the whole block first so a re-schedule cleans up stale entries.
     await cancelTreatmentReminders(treatment.id);
 
-    // 1. Initial notification at the treatment time.
-    if (treatment.date.isAfter(now) && !isQuiet(treatment.date)) {
+    // 1. Initial notification at the treatment time. Quiet hours do not apply:
+    // the patient chose this time, and suppressing it here meant a 22:00 tablet
+    // was never announced at all. Exactly midnight is the exception — that is
+    // what schedules without an intake time are stored as.
+    final hasIntakeTime =
+        treatment.date.hour != 0 || treatment.date.minute != 0;
+    if (treatment.date.isAfter(now) &&
+        (hasIntakeTime || !isQuiet(treatment.date))) {
       await scheduleNotification(
         id: baseId,
         title: l10n.reminderDueTitle,
@@ -484,7 +497,9 @@ class NotificationService {
   }
 
   int _getBaseId(int treatmentId) {
-    // Ensure treatment IDs don't collide with timer IDs (which are 999+)
+    // Fixed ids (888, 5555, 6666, 7777, 8888, 9998, 9999) lie inside this range
+    // but never collide: their last two digits are not in
+    // [_treatmentReminderOffsets]. Keep it that way when adding one.
     return treatmentId * 100;
   }
 
@@ -528,12 +543,8 @@ class NotificationService {
   }
 
   Future<void> cancelPremedicationTimer() async {
-    // Cancel IDs in the timer range
-    for (int i = 1; i <= 60; i++) {
-      for (int repeat = 0; repeat < 3; repeat++) {
-        await _notificationsPlugin.cancel(id: 999 + (i * 10) + repeat);
-      }
-    }
+    // Only these two ids belong to the timer. Do not cancel ranges here: every
+    // id from 1000 up can be a treatment reminder (treatment id * 100 + offset).
     await cancelTimerProgress();
     await cancelTimerCompletionNotification();
   }

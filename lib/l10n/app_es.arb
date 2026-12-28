@@ -368,7 +368,7 @@
   "settingsHourlyReminderHint": "Recordar en punto",
   "settingsQuietHours": "Horas de silencio",
   "settingsQuietHoursTitle": "Configurar horas de silencio",
-  "settingsQuietHoursHint": "Sin recordatorios de {start} a {end}",
+  "settingsQuietHoursHint": "Sin recordatorios de seguimiento de {start} a {end}",
   "settingsQuietHoursStart": "Inicio",
   "settingsQuietHoursEnd": "Fin",
   "settingsSectionSystem": "Sistema y fiabilidad",
@@ -404,7 +404,7 @@
   "restoreOverwriteWarning": "ATENCIÓN: todos los datos actuales se sobrescribirán de forma irreversible.",
   "restoreFailed": "Error al restaurar.",
   "restoreSucceeded": "Datos restaurados. Reiniciando la aplicación…",
-  "restoreRestartManually": "Reinicia la aplicación manualmente.",
+  "restoreRestartManually": "Cierra la aplicación por completo y vuelve a abrirla. Hasta entonces no se puede cargar ni guardar nada.",
   "legalLiabilityTitle": "Aviso de responsabilidad",
   "legalLiabilitySubtitle": "No es un producto sanitario ni consejo médico",
   "legalBatchDocumentationTitle": "Documentación de lotes",
@@ -497,5 +497,10 @@
   "savedSupply": "Material fungible guardado",
   "reenrolledMedication": "{name} vuelve a estar activo",
   "restoringPleaseWait": "Restaurando la copia de seguridad, espera…",
-  "loading": "Cargando…"
+  "loading": "Cargando…",
+  "restoreRestartTitle": "Reinicio necesario",
+  "symptomNotRated": "Sin valorar",
+  "symptomClearRating": "Quitar valoración: {symptom}",
+  "scanNoBatchNumber": "No se encontró ningún número de lote en este código. Introdúcelo a mano.",
+  "statisticsTotalIntakes": "Tomas totales"
 }

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 import 'package:archive/archive_io.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:file_picker/file_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
@@ -12,7 +13,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../reminders/services/notification_service.dart';
 import 'backup_destination.dart';
 import '../../../core/l10n/locale_provider.dart';
-import '../../../core/l10n/l10n_ext.dart';
+import '../../../core/database/connection/restore_files.dart';
+import '../../../core/database/database.dart';
+import '../../diary/services/label_photos.dart';
 
 export 'backup_destination.dart'
     show
@@ -44,8 +47,33 @@ class BackupResult {
   final bool success;
   final String? error;
   final String? fileName;
-  BackupResult.ok(this.fileName) : success = true, error = null;
-  BackupResult.fail(this.error) : success = false, fileName = null;
+
+  /// Nothing was done because nothing was due (automatic backups are off, or a
+  /// recent one exists). Not a success, but nothing to retry or warn about.
+  final bool skipped;
+
+  BackupResult.ok(this.fileName)
+    : success = true,
+      error = null,
+      skipped = false;
+  BackupResult.fail(this.error)
+    : success = false,
+      fileName = null,
+      skipped = false;
+  BackupResult.skipped(this.error)
+    : success = false,
+      fileName = null,
+      skipped = true;
+}
+
+/// A backup that was read, checked and unpacked, but not put in place yet.
+/// Produced by [BackupService.prepareRestore]; the current data is untouched
+/// until [BackupService.commitRestore].
+class StagedRestore {
+  const StagedRestore._(this.stagingDir, this.targetDir);
+
+  final Directory stagingDir;
+  final Directory targetDir;
 }
 
 /// Snapshot of the current backup configuration + state for UI display.
@@ -123,29 +151,31 @@ class BackupService {
 
   // ---------------------------------------------------- Destination picking
 
-  /// Picks an Android SAF tree (cloud or local) — preferred path on Android.
-  Future<BackupDestination?> pickSafBackupDirectory() async {
-    if (!Platform.isAndroid) return null;
+  /// Picks an Android SAF tree (cloud or local). Unlike a plain path, the grant
+  /// covers files written by an earlier installation, so backups can still be
+  /// listed after a reinstall — and it is the only way to reach cloud folders.
+  Future<DestinationPickResult> _pickSafBackupDirectory() async {
     try {
       final util = SafUtil();
       final dir = await util.pickDirectory(
         writePermission: true,
         persistablePermission: true,
       );
-      if (dir == null) return null;
+      if (dir == null) return const DestinationPickResult.cancelled();
       final destination = SafDestination(dir.uri, displayName: dir.name);
       // Verify before persisting — confirms the grant is actually usable.
       final err = await destination.verifyAccess();
-      if (err != null) return null;
+      if (err != null) return const DestinationPickResult.failed();
       await destination.persist();
       await _resetFailureState();
-      return destination;
+      return DestinationPickResult.picked(destination);
     } catch (e) {
-      return null;
+      return const DestinationPickResult.failed();
     }
   }
 
-  /// Plain filesystem directory — used on desktop or as Android fallback.
+  /// Picks where backups go: a SAF tree on Android, a plain directory on
+  /// desktop.
   ///
   /// On iOS this does NOT open a folder picker: `file_picker`'s directory
   /// picker there can't grant durable write access (see
@@ -153,31 +183,27 @@ class BackupService {
   /// the app-internal backup folder. This still lets the "Ordner erneut
   /// wählen" retry button recover from a deleted/corrupted internal folder.
   /// The durable iOS pick is [pickBookmarkBackupDirectory].
-  Future<BackupDestination?> pickLocalBackupDirectory() async {
+  Future<DestinationPickResult> pickBackupDirectory() async {
+    if (Platform.isAndroid) return _pickSafBackupDirectory();
     try {
+      final BackupDestination destination;
       if (Platform.isIOS) {
-        final destination = await BackupDestination.provisionAppInternal();
-        final err = await destination.verifyAccess();
-        if (err != null) return null;
-        await destination.persist();
-        await _resetFailureState();
-        return destination;
+        destination = await BackupDestination.provisionAppInternal();
+      } else {
+        // file_picker 13.4 deprecates this for pickDirectory(). Only desktop
+        // gets here, where a plain path is exactly what LocalDestination needs.
+        // ignore: deprecated_member_use
+        final selected = await FilePicker.getDirectoryPath();
+        if (selected == null) return const DestinationPickResult.cancelled();
+        destination = LocalDestination(selected);
       }
-      // file_picker 13.4 deprecates this for pickDirectory(), which returns a
-      // content:// tree URI on Android. LocalDestination needs a filesystem
-      // path, and Android reaches this picker too, so switching means moving
-      // Android to a SAF destination first — a behaviour change of its own.
-      // ignore: deprecated_member_use
-      final selected = await FilePicker.getDirectoryPath();
-      if (selected == null) return null;
-      final destination = LocalDestination(selected);
       final err = await destination.verifyAccess();
-      if (err != null) return null;
+      if (err != null) return const DestinationPickResult.failed();
       await destination.persist();
       await _resetFailureState();
-      return destination;
+      return DestinationPickResult.picked(destination);
     } catch (e) {
-      return null;
+      return const DestinationPickResult.failed();
     }
   }
 
@@ -205,7 +231,7 @@ class BackupService {
 
   /// Shares the most recent backup file via the OS share sheet — the manual
   /// way to get a copy out of the app-internal folder on iOS (see
-  /// [pickLocalBackupDirectory]) into Files/iCloud Drive/AirDrop/etc. Once a
+  /// [pickBackupDirectory]) into Files/iCloud Drive/AirDrop/etc. Once a
   /// folder has been picked with [pickBookmarkBackupDirectory] the backups
   /// are already out there, and this is only a convenience.
   ///
@@ -256,24 +282,26 @@ class BackupService {
     // worker alike, so the locale comes from storage rather than a context.
     final l10n = await LocaleProvider.l10nForBackground();
     final prefs = await SharedPreferences.getInstance();
+
+    // Automatic runs are triggered after every data change, whether or not the
+    // patient uses backups — so check that first, before anything can count
+    // as a failure.
+    if (!manual) {
+      if (!(prefs.getBool(kAutoBackupEnabled) ?? false)) {
+        return BackupResult.skipped(l10n.backupAutoDisabled);
+      }
+      final lastSuccess = _readDate(prefs, kLastBackupTime);
+      if (lastSuccess != null &&
+          DateTime.now().difference(lastSuccess) < _autoMinInterval) {
+        return BackupResult.skipped(l10n.backupSkippedRecent);
+      }
+    }
+
     await prefs.setString(_kLastAttempt, DateTime.now().toIso8601String());
 
     final dest = await BackupDestination.load();
     if (dest == null) {
       return _recordFailure(prefs, l10n.backupNoDestination);
-    }
-
-    if (!manual && !(prefs.getBool(kAutoBackupEnabled) ?? false)) {
-      return BackupResult.fail(l10n.backupAutoDisabled);
-    }
-
-    // Skip if a recent success exists, but only for automatic runs.
-    if (!manual) {
-      final lastSuccess = _readDate(prefs, kLastBackupTime);
-      if (lastSuccess != null &&
-          DateTime.now().difference(lastSuccess) < _autoMinInterval) {
-        return BackupResult.fail(l10n.backupSkippedRecent);
-      }
     }
 
     final verifyError = await dest.verifyAccess();
@@ -324,55 +352,44 @@ class BackupService {
     return 'cidpbuddy_backup_$ts.zip';
   }
 
-  /// Builds the backup archive in memory. Includes the SQLite DB plus any
-  /// `charge_*` photos in the documents dir.
+  /// Builds the backup archive in memory: a snapshot of the database plus the
+  /// label photos (`charge_*`) from the documents dir.
   Future<Uint8List> _buildZipInMemory() async {
-    final dbFolder = await getApplicationDocumentsDirectory();
-    final dbFile = File(p.join(dbFolder.path, 'igkeeper.sqlite'));
-    if (!await dbFile.exists()) {
-      throw StateError('Source database not found.');
-    }
-
-    final tempDir = await getTemporaryDirectory();
-    final tempZipPath = p.join(
-      tempDir.path,
-      'cidp_backup_${DateTime.now().microsecondsSinceEpoch}.zip',
+    final docs = await getApplicationDocumentsDirectory();
+    final tempDir = await (await getTemporaryDirectory()).createTemp(
+      'cidp_backup_',
     );
-
-    final encoder = ZipFileEncoder();
-    encoder.create(tempZipPath);
     try {
-      await encoder.addFile(dbFile);
-      // sqlite3 sidecar files — copy them too if present so the backup is
-      // a complete snapshot even when WAL hasn't been checkpointed.
-      for (final suffix in const ['-wal', '-shm']) {
-        final side = File(p.join(dbFolder.path, 'igkeeper.sqlite$suffix'));
-        if (await side.exists()) {
-          await encoder.addFile(side);
+      // Never copy the live file: another isolate may be half-way through a
+      // write, and the damage would only show when the backup is needed.
+      // VACUUM INTO writes a consistent copy from inside SQLite.
+      final snapshot = File(p.join(tempDir.path, _dbFileName));
+      await AppDatabase().writeSnapshot(snapshot.path);
+
+      final zip = File(p.join(tempDir.path, 'backup.zip'));
+      final encoder = ZipFileEncoder();
+      encoder.create(zip.path);
+      try {
+        await encoder.addFile(snapshot);
+        for (final f in (await docs.list().toList()).whereType<File>()) {
+          if (LabelPhotos.isPhotoName(p.basename(f.path))) {
+            await encoder.addFile(f);
+          }
         }
+      } finally {
+        // archive 4: close() is async and writes the central directory and
+        // flushes the file; reading the zip before it completes would yield a
+        // truncated backup.
+        await encoder.close();
       }
-      final entries = await dbFolder.list().toList();
-      for (final f in entries.whereType<File>()) {
-        final name = p.basename(f.path);
-        if (name.startsWith('charge_')) {
-          await encoder.addFile(f);
-        }
-      }
+      return await zip.readAsBytes();
     } finally {
-      // archive 4: close() is async and writes the central directory and
-      // flushes the file; reading the zip before it completes would yield a
-      // truncated backup.
-      await encoder.close();
+      try {
+        await tempDir.delete(recursive: true);
+      } catch (_) {
+        /* best-effort */
+      }
     }
-
-    final tempZip = File(tempZipPath);
-    final bytes = await tempZip.readAsBytes();
-    try {
-      await tempZip.delete();
-    } catch (_) {
-      /* best-effort */
-    }
-    return bytes;
   }
 
   Future<void> _pruneOldBackups(BackupDestination dest) async {
@@ -400,104 +417,134 @@ class BackupService {
     }
   }
 
-  /// Restores the given backup atomically: the destination DB file is replaced
-  /// only after a successful, fully written `.tmp` copy.
-  Future<bool> restoreFromZippedBackup(BackupFile backup) async {
+  static const String _dbFileName = 'igkeeper.sqlite';
+  static const List<String> _dbSideFiles = [
+    '$_dbFileName-wal',
+    '$_dbFileName-shm',
+    '$_dbFileName-journal',
+  ];
+
+  /// Reads a backup from the configured destination and unpacks it next to the
+  /// current data. Returns null when it cannot be read or is not a backup.
+  Future<StagedRestore?> prepareRestore(BackupFile backup) async {
     try {
       final dest = await BackupDestination.load();
-      if (dest == null) return false;
-      final bytes = await dest.readBackup(backup);
-      if (bytes.isEmpty) return false;
-      return await _restoreFromZipBytes(bytes);
+      if (dest == null) return null;
+      return await stageRestore(await dest.readBackup(backup));
     } catch (e) {
-      return false;
+      return null;
     }
   }
 
-  /// Restores from a locally-accessible ZIP file path (e.g. picked via
-  /// FilePicker). Useful when the configured backup destination doesn't list
-  /// the file — the user can point directly at any igkeeper backup ZIP.
-  Future<bool> restoreFromZipPath(String filePath) async {
+  /// Like [prepareRestore], for a ZIP file path picked by hand. Useful when the
+  /// configured backup destination doesn't list the file.
+  Future<StagedRestore?> prepareRestoreFromPath(String filePath) async {
     try {
-      final bytes = await File(filePath).readAsBytes();
-      if (bytes.isEmpty) return false;
-      return await _restoreFromZipBytes(bytes);
+      return await stageRestore(await File(filePath).readAsBytes());
     } catch (e) {
-      return false;
+      return null;
     }
   }
 
-  Future<bool> _restoreFromZipBytes(Uint8List bytes) async {
+  /// Checks and unpacks a backup ZIP without touching the current data, so the
+  /// database can stay open until it is certain there is something to restore.
+  @visibleForTesting
+  Future<StagedRestore?> stageRestore(Uint8List bytes) async {
     final archive = ZipDecoder().decodeBytes(bytes);
-    final dbFolder = await getApplicationDocumentsDirectory();
-    bool dbRestored = false;
+    final docs = await getApplicationDocumentsDirectory();
 
-    final staged = <File>[];
+    // Only names a backup really contains. The ZIP may come from anywhere, and
+    // an entry like `../shared_prefs/…` must not be followed out of the folder.
+    final files = [
+      for (final entry in archive)
+        if (entry.isFile &&
+            (entry.name == _dbFileName ||
+                _dbSideFiles.contains(entry.name) ||
+                LabelPhotos.isPhotoName(entry.name)))
+          entry,
+    ];
+    final db = files.where((f) => f.name == _dbFileName).firstOrNull;
+    if (db == null || !_isSqlite(db.content)) return null;
+
+    // Inside the documents folder: renaming is only atomic within one volume.
+    final staging = Directory(p.join(docs.path, '.restore_staging'));
+    if (await staging.exists()) await staging.delete(recursive: true);
+    await staging.create(recursive: true);
     try {
-      for (final entry in archive) {
-        if (!entry.isFile) continue;
-        final data = entry.content;
-        final outPath = p.join(dbFolder.path, entry.name);
-        final tmp = File('$outPath.restore_tmp');
-        await tmp.writeAsBytes(data, flush: true);
-        staged.add(tmp);
-      }
-      for (final tmp in staged) {
-        final finalPath = tmp.path.substring(
-          0,
-          tmp.path.length - '.restore_tmp'.length,
-        );
-        final finalFile = File(finalPath);
-        if (await finalFile.exists()) await finalFile.delete();
-        await tmp.rename(finalPath);
-        if (p.basename(finalPath) == 'igkeeper.sqlite') dbRestored = true;
+      for (final entry in files) {
+        await File(
+          p.join(staging.path, entry.name),
+        ).writeAsBytes(entry.content, flush: true);
       }
     } catch (e) {
-      for (final tmp in staged) {
-        try {
-          if (await tmp.exists()) await tmp.delete();
-        } catch (_) {}
-      }
+      await staging.delete(recursive: true);
       rethrow;
     }
-
-    return dbRestored;
+    return StagedRestore._(staging, docs);
   }
 
-  /// Legacy "share the raw .sqlite" feature — kept for export-via-share.
-  Future<void> exportDatabase() async {
-    final dbFolder = await getApplicationDocumentsDirectory();
-    final dbFile = File(p.join(dbFolder.path, 'igkeeper.sqlite'));
-    if (!await dbFile.exists()) return;
-
-    final tempDir = await getTemporaryDirectory();
-    final backupPath = p.join(tempDir.path, 'igkeeper_backup.sqlite');
-    final tempFile = await dbFile.copy(backupPath);
-
-    final l10n = await LocaleProvider.l10nForBackground();
-    final locale = await LocaleProvider.resolveForBackground();
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [XFile(tempFile.path)],
-        subject: l10n.shareBackupSubject,
-        text: l10n.shareBackupText(
-          AppDateFormat.dateIn(locale.toLanguageTag(), DateTime.now()),
-        ),
-      ),
-    );
+  static bool _isSqlite(List<int> bytes) {
+    const magic = 'SQLite format 3\u0000';
+    return bytes.length >= 100 &&
+        String.fromCharCodes(bytes.take(magic.length)) == magic;
   }
 
-  /// Legacy single-file import via FilePicker (e.g. from older exports).
-  Future<bool> importDatabase() async {
-    final pickedPath = (await FilePicker.pickFile())?.path;
-    if (pickedPath == null) return false;
-    final pickedFile = File(pickedPath);
-    final dbFolder = await getApplicationDocumentsDirectory();
-    final dbFile = File(p.join(dbFolder.path, 'igkeeper.sqlite'));
-    final tmp = File('${dbFile.path}.restore_tmp');
-    await pickedFile.copy(tmp.path);
-    if (await dbFile.exists()) await dbFile.delete();
-    await tmp.rename(dbFile.path);
+  /// Puts a prepared backup in place. The database must be closed. Returns
+  /// false — with the previous database back in place — if that fails.
+  Future<bool> commitRestore(StagedRestore staged) async {
+    File target(String name) => File(p.join(staged.targetDir.path, name));
+    File aside(String name) => target('$name$restoreAsideSuffix');
+
+    // Move the current database aside, including its side files: a leftover
+    // journal belongs to the old database and would corrupt the new one.
+    final movedAside = <String>[];
+    final placed = <String>[];
+    try {
+      for (final name in [_dbFileName, ..._dbSideFiles]) {
+        if (await target(name).exists()) {
+          await target(name).rename(aside(name).path);
+          movedAside.add(name);
+        }
+      }
+      // The database last: until it is there, everything can be undone.
+      final files =
+          (await staged.stagingDir.list().toList()).whereType<File>().toList()
+            ..sort((a, b) {
+              int rank(File f) => p.basename(f.path) == _dbFileName ? 1 : 0;
+              return rank(a).compareTo(rank(b));
+            });
+      for (final file in files) {
+        final name = p.basename(file.path);
+        await file.rename(target(name).path);
+        placed.add(name);
+      }
+    } catch (e) {
+      for (final name in [_dbFileName, ..._dbSideFiles]) {
+        try {
+          if (movedAside.contains(name)) {
+            await aside(name).rename(target(name).path);
+          } else if (placed.contains(name)) {
+            await target(name).delete();
+          }
+        } catch (_) {
+          /* keep going: the other files still need to go back */
+        }
+      }
+      return false;
+    }
+
+    for (final name in movedAside) {
+      try {
+        await aside(name).delete();
+      } catch (_) {
+        /* best-effort */
+      }
+    }
+    try {
+      await staged.stagingDir.delete(recursive: true);
+    } catch (_) {
+      /* best-effort */
+    }
     return true;
   }
 

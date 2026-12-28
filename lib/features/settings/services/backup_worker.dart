@@ -32,7 +32,8 @@ void backupCallbackDispatcher() {
 
       final result = await BackupService().runBackup();
       // Returning false signals WorkManager to apply backoff and retry.
-      return result.success;
+      // A skipped run is done: retrying would only skip again.
+      return result.success || result.skipped;
     } catch (e) {
       return false;
     }

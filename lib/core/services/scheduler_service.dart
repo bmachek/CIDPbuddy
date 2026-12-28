@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:drift/drift.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../database/database.dart';
 import '../../features/reminders/services/notification_service.dart';
 import '../l10n/l10n_ext.dart';
@@ -11,16 +12,58 @@ class SchedulerService {
 
   SchedulerService(this.db);
 
+  /// The sync that is running and the one waiting for it. Static because the
+  /// pages and the app start each create their own [SchedulerService].
+  static Future<void>? _running;
+  static Future<void>? _queued;
+
   /// Synchronizes planned infusions from active schedules.
+  ///
+  /// Runs never overlap within an isolate: a call made while a sync is running
+  /// waits for it and then syncs again, because it may have been triggered by
+  /// a change the running one no longer sees. Further calls share that queued
+  /// run. (Across isolates, [AppDatabase.insertPlannedSlotIfMissing] is what
+  /// keeps slots unique.)
+  Future<void> syncPlannedInfusions() {
+    final queued = _queued;
+    if (queued != null) return queued;
+    final running = _running;
+    if (running == null) return _startSync();
+
+    final next = running.then((_) {}, onError: (_) {}).then((_) {
+      _queued = null;
+      return _startSync();
+    });
+    _queued = next;
+    return next;
+  }
+
+  Future<void> _startSync() {
+    late final Future<void> run;
+    run = _syncPlannedInfusions().whenComplete(() {
+      if (identical(_running, run)) _running = null;
+    });
+    _running = run;
+    return run;
+  }
+
   /// Generates missing entries for the next 90 days.
   /// Notifications are scheduled only for the next 7 days to avoid Android's
   /// alarm limits, and further capped on iOS to stay under its pending-request ceiling.
-  Future<void> syncPlannedInfusions() async {
+  Future<void> _syncPlannedInfusions() async {
+    // Every isolate caches the preferences. The background service lives for
+    // days, so without this it would re-schedule reminders with the quiet
+    // hours and intervals from when it was started.
+    await (await SharedPreferences.getInstance()).reload();
+
     // Self-heal: drop exact-duplicate active schedules from the old double-tap
     // bug and cancel their now-removed reminders. Without this, every duplicate
     // keeps generating its own valid planned infusions and alarms, so a single
     // medication can fire dozens of reminders at the same time.
-    final removedReminderIds = await db.dedupeActiveSchedules();
+    final removedReminderIds = [
+      ...await db.dedupeActiveSchedules(),
+      ...await db.dedupePlannedSlots(),
+    ];
     for (final id in removedReminderIds) {
       try {
         await NotificationService().cancelTreatmentReminders(id);
@@ -65,29 +108,12 @@ class SchedulerService {
           // Remember it for this run too, so a repeated intake time cannot
           // insert the same slot twice.
           existingSet.add(key);
-          final id = await db.insertPlannedInfusion(
-            PlannedInfusionsCompanion.insert(
-              date: date,
-              medicationId: schedule.medicationId,
-              dosage: schedule.dosage,
-              scheduleId: Value(schedule.id),
-            ),
+          await db.insertPlannedSlotIfMissing(
+            scheduleId: schedule.id,
+            date: date,
+            medicationId: schedule.medicationId,
+            dosage: schedule.dosage,
           );
-
-          // Schedule notifications for this specific treatment if it's within the notification window
-          if (date.isAfter(now) && date.isBefore(notificationLookAhead)) {
-            final treatment = PlannedInfusion(
-              id: id,
-              date: date,
-              medicationId: schedule.medicationId,
-              dosage: schedule.dosage,
-              scheduleId: schedule.id,
-              isCompleted: false,
-              notes: null,
-              bodyWeight: null,
-            );
-            await NotificationService().scheduleTreatmentReminders(treatment);
-          }
         }
       }
     }

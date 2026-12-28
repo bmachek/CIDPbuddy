@@ -6,10 +6,16 @@ import 'package:image_picker/image_picker.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
+import 'dart:async';
 import 'dart:io';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/diary_provider.dart';
 import '../../inventory/providers/inventory_provider.dart';
 import 'package:cidpbuddy/core/database/database.dart';
+import 'package:cidpbuddy/core/utils/number_text.dart';
+import '../services/batch_number_parser.dart';
+import '../services/label_photos.dart';
+import '../services/premed_timer_settings.dart';
 import '../widgets/premedication_timer_modal.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
 import 'package:cidpbuddy/core/theme/app_colors.dart';
@@ -42,6 +48,9 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
   bool _isProcessingOcr = false;
   bool _isSaving = false;
 
+  /// Whether the timer should be offered at all, from the settings page.
+  bool _timerSuggested = true;
+
   /// Snapshot of the form as opened, so leaving warns only about real edits.
   late final String _initialState;
 
@@ -56,15 +65,6 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
     _notesController,
     _weightController,
   ];
-
-  /// Text-field representation of a stored number: `4` rather than `4.0`.
-  static String _numberText(num? value) {
-    if (value == null) return '';
-    if (value is int || value == value.roundToDouble()) {
-      return value.toInt().toString();
-    }
-    return value.toString();
-  }
 
   /// Accepts both decimal separators; the keyboard depends on the locale.
   static double? _parseNumber(String text) =>
@@ -85,14 +85,21 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
     _dosageController = TextEditingController(
       text: widget.initialDosage == null
           ? '1'
-          : _numberText(widget.initialDosage),
+          : numberText(widget.initialDosage),
     );
     _selectedDate = widget.initialDate ?? DateTime.now();
     _initialState = _snapshot();
+    unawaited(_loadTimerSuggestion());
     // PopScope.canPop is read in build, so typing must trigger a rebuild.
     for (final c in _controllers) {
       c.addListener(_onFieldChanged);
     }
+  }
+
+  Future<void> _loadTimerSuggestion() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _timerSuggested = PremedTimerSettings.isSuggested(prefs));
   }
 
   void _onFieldChanged() {
@@ -584,7 +591,7 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
   }
 
   void _openScanner() async {
-    final result = await showModalBottomSheet<String>(
+    final codes = await showModalBottomSheet<List<String>>(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -633,10 +640,11 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
                   ),
                   child: MobileScanner(
                     onDetect: (capture) {
-                      final List<Barcode> barcodes = capture.barcodes;
-                      if (barcodes.isNotEmpty) {
-                        Navigator.pop(context, barcodes.first.rawValue);
-                      }
+                      final codes = capture.barcodes
+                          .map((b) => b.rawValue)
+                          .nonNulls
+                          .toList();
+                      if (codes.isNotEmpty) Navigator.pop(context, codes);
                     },
                   ),
                 ),
@@ -647,14 +655,19 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
       ),
     );
 
-    if (result != null && mounted) {
-      setState(() {
-        _batchController.text = result;
-      });
+    if (codes == null || !mounted) return;
+    final batch = codes.map(BatchNumberParser.fromCode).nonNulls.firstOrNull;
+    if (batch == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.scanNoBatchNumber)));
+      return;
     }
+    setState(() => _batchController.text = batch);
   }
 
-  bool get _shouldShowTimer => _selectedMed?.useTimer == true;
+  bool get _shouldShowTimer =>
+      _timerSuggested && _selectedMed?.useTimer == true;
 
   Future<void> _selectDate() async {
     final date = await showDatePicker(
@@ -705,7 +718,9 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
         notes: _notesController.text,
         bodyWeight: _parseNumber(_weightController.text),
         date: _selectedDate,
-        photoPath: _capturedPhotoPath,
+        photoPath: _capturedPhotoPath == null
+            ? null
+            : LabelPhotos.storedName(_capturedPhotoPath!),
       );
     } catch (e) {
       // Re-enable the button so the user can retry instead of being stuck —
@@ -744,10 +759,7 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
 
     // Save permanently to app directory
     final directory = await getApplicationDocumentsDirectory();
-    final path = p.join(
-      directory.path,
-      'charge_${DateTime.now().millisecondsSinceEpoch}.jpg',
-    );
+    final path = p.join(directory.path, LabelPhotos.newName());
     await File(image.path).copy(path);
     if (!mounted) return;
 
@@ -766,35 +778,13 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
         inputImage,
       );
 
-      // Simple logic for batch number: first sequence of uppercase letters/numbers
-      String? foundBatch;
-      final patterns = [
-        RegExp(r'LOT\s*[:\-\s]\s*([A-Z0-9]+)', caseSensitive: false),
-        RegExp(r'CH.-B\s*[:\-\s]\s*([A-Z0-9]+)', caseSensitive: false),
-        RegExp(r'Batch\s*[:\-\s]\s*([A-Z0-9]+)', caseSensitive: false),
-        RegExp(
-          r'([A-Z0-9]{6,12})',
-        ), // Alphanumeric candidates (common for Takeda/CSL)
-      ];
-
-      for (final block in recognizedText.blocks) {
-        for (final line in block.lines) {
-          for (final pattern in patterns) {
-            final match = pattern.firstMatch(line.text);
-            if (match != null) {
-              foundBatch = match.groupCount >= 1
-                  ? match.group(1)
-                  : match.group(0);
-              break;
-            }
-          }
-          if (foundBatch != null) break;
-        }
-        if (foundBatch != null) break;
-      }
+      final foundBatch = BatchNumberParser.fromLabel([
+        for (final block in recognizedText.blocks)
+          for (final line in block.lines) line.text,
+      ]);
 
       if (foundBatch != null && mounted) {
-        setState(() => _batchController.text = foundBatch!);
+        setState(() => _batchController.text = foundBatch);
       }
       textRecognizer.close();
     } catch (e) {

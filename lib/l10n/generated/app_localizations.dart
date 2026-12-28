@@ -2317,10 +2317,10 @@ abstract class AppLocalizations {
   /// **'Set quiet hours'**
   String get settingsQuietHoursTitle;
 
-  /// Shows the configured quiet window
+  /// Shows the configured quiet window; it silences the repeated reminders, not the first one at the intake time
   ///
   /// In en, this message translates to:
-  /// **'No reminders from {start} to {end}'**
+  /// **'No follow-up reminders from {start} to {end}'**
   String settingsQuietHoursHint(String start, String end);
 
   /// Label for when the quiet window begins
@@ -2533,10 +2533,10 @@ abstract class AppLocalizations {
   /// **'Data restored successfully. Restarting the app…'**
   String get restoreSucceeded;
 
-  /// Fallback when the app could not restart itself
+  /// Body of the restart dialog when the app could not restart itself after a restore
   ///
   /// In en, this message translates to:
-  /// **'Please restart the app manually.'**
+  /// **'Close the app completely and open it again. Until then, nothing can be loaded or saved.'**
   String get restoreRestartManually;
 
   /// Title of the liability disclaimer
@@ -3096,6 +3096,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading…'**
   String get loading;
+
+  /// Title of the dialog that stays open after a restore when the app cannot restart itself
+  ///
+  /// In en, this message translates to:
+  /// **'Restart needed'**
+  String get restoreRestartTitle;
+
+  /// Shown instead of a score for a symptom the user has not rated in this diary entry
+  ///
+  /// In en, this message translates to:
+  /// **'Not rated'**
+  String get symptomNotRated;
+
+  /// Tooltip of the button that resets a symptom to not rated; symptom is the already-localized symptom name
+  ///
+  /// In en, this message translates to:
+  /// **'Remove rating: {symptom}'**
+  String symptomClearRating(String symptom);
+
+  /// Snackbar after scanning a code on a medicine pack that holds no recognizable batch number
+  ///
+  /// In en, this message translates to:
+  /// **'No batch number found in this code. Please type it in.'**
+  String get scanNoBatchNumber;
+
+  /// Summary row label for tablets: number of intakes recorded, used instead of statisticsTotalInfusions
+  ///
+  /// In en, this message translates to:
+  /// **'Total intakes'**
+  String get statisticsTotalIntakes;
 }
 
 class _AppLocalizationsDelegate

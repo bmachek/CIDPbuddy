@@ -46,7 +46,12 @@ void main() async {
     final db = AppDatabase();
     // Notifications must be initialized before runApp so cold-launches from a
     // notification tap can route correctly. Everything else is deferred.
-    await NotificationService().init();
+    // A failure must not keep the patient out of their data.
+    try {
+      await NotificationService().init();
+    } catch (e, stack) {
+      debugPrint('Notification init failed: $e\n$stack');
+    }
 
     runApp(
       MultiProvider(

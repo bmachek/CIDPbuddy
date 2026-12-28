@@ -1201,7 +1201,7 @@ class _NotificationCenter extends StatefulWidget {
 }
 
 class _NotificationCenterState extends State<_NotificationCenter> {
-  late Future<List<Medication>> _lowStockFuture;
+  late Future<(List<Medication>, List<Accessory>)> _lowStockFuture;
 
   @override
   void initState() {
@@ -1209,16 +1209,22 @@ class _NotificationCenterState extends State<_NotificationCenter> {
     _lowStockFuture = _loadLowStock();
   }
 
-  Future<List<Medication>> _loadLowStock() => Provider.of<MedicationService>(
-    context,
-    listen: false,
-  ).getLowStockMedications();
+  /// The same rules as the stock notification, so both always agree.
+  Future<(List<Medication>, List<Accessory>)> _loadLowStock() async {
+    final service = Provider.of<MedicationService>(context, listen: false);
+    return (
+      await service.getLowStockMedications(),
+      await service.getLowStockAccessories(),
+    );
+  }
 
   @override
   void didUpdateWidget(covariant _NotificationCenter oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Drift rows compare by value, so this only re-queries on real changes.
     if (!listEquals(oldWidget.medications, widget.medications) ||
+        !listEquals(oldWidget.accessories, widget.accessories) ||
+        !listEquals(oldWidget.links, widget.links) ||
         !listEquals(oldWidget.pendingItems, widget.pendingItems)) {
       _lowStockFuture = _loadLowStock();
     }
@@ -1226,50 +1232,20 @@ class _NotificationCenterState extends State<_NotificationCenter> {
 
   @override
   Widget build(BuildContext context) {
-    final pendingMedIds = widget.pendingItems
-        .map((o) => o.medicationId)
-        .whereType<int>()
-        .toSet();
-    final pendingAccIds = widget.pendingItems
-        .map((o) => o.accessoryId)
-        .whereType<int>()
-        .toSet();
-
     return FutureBuilder<SharedPreferences>(
       future: widget.prefsFuture,
       builder: (context, prefsSnapshot) {
         final autoBackupEnabled =
             prefsSnapshot.data?.getBool('auto_backup_enabled') ?? false;
 
-        return FutureBuilder<List<Medication>>(
+        return FutureBuilder<(List<Medication>, List<Accessory>)>(
           future: _lowStockFuture,
           builder: (context, lowStockSnapshot) {
-            final lowMeds = lowStockSnapshot.data ?? const <Medication>[];
-
-            // Filter out items that already have a pending order
-            final filteredLowMeds = lowMeds
-                .where((m) => !pendingMedIds.contains(m.id))
-                .toList();
-
-            final lowAccs = widget.accessories.where((a) {
-              if (pendingAccIds.contains(a.id)) return false;
-
-              // Check if this accessory has any link with consumption > 0
-              final hasPositiveConsumption = widget.links
-                  .where((l) => l.accessoryId == a.id)
-                  .any((l) => l.defaultQuantity > 0);
-
-              if (!hasPositiveConsumption) {
-                // For items with 0 consumption (or not linked), only warn at stock 0
-                return a.stock <= 0;
-              } else {
-                // For items with consumption, warn at stock < 5 (standard threshold)
-                return a.stock < 5;
-              }
-            }).toList();
-
-            final isStockProblem =
-                filteredLowMeds.isNotEmpty || lowAccs.isNotEmpty;
+            // Items with an open order are already left out by the service.
+            final (lowMeds, lowAccs) =
+                lowStockSnapshot.data ??
+                (const <Medication>[], const <Accessory>[]);
+            final isStockProblem = lowMeds.isNotEmpty || lowAccs.isNotEmpty;
 
             return Column(
               children: [
@@ -1278,7 +1254,7 @@ class _NotificationCenterState extends State<_NotificationCenter> {
                 if (prefsSnapshot.hasData && !autoBackupEnabled)
                   _buildBackupHint(context),
                 if (isStockProblem)
-                  _buildLowStockHint(context, filteredLowMeds, lowAccs)
+                  _buildLowStockHint(context, lowMeds, lowAccs)
                 else if (widget.pendingItems.isNotEmpty)
                   _buildOrdersOnTheWay(context),
               ],

@@ -6,6 +6,7 @@ import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
 import 'package:cidpbuddy/core/services/background_service.dart';
+import 'package:cidpbuddy/features/diary/services/premed_timer_settings.dart';
 
 class PremedicationTimerModal extends StatefulWidget {
   const PremedicationTimerModal({super.key});
@@ -35,7 +36,7 @@ class _PremedicationTimerModalState extends State<PremedicationTimerModal> {
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
-    final ml = prefs.getInt('hyqvia_timer_ml') ?? 15;
+    final ml = PremedTimerSettings.volumeMl(prefs);
     setState(() {
       _totalSeconds = (ml - 1) * 60;
       _secondsRemaining = _totalSeconds;
@@ -69,7 +70,7 @@ class _PremedicationTimerModalState extends State<PremedicationTimerModal> {
 
   Future<void> _saveSettings(int ml) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('hyqvia_timer_ml', ml);
+    await PremedTimerSettings.setVolumeMl(prefs, ml);
   }
 
   void _startTimer() {

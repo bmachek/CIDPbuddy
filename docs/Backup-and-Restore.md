@@ -10,7 +10,7 @@ Exactly **one** destination is active at any time. It is stored in `SharedPrefer
 
 | Destination | `DestinationKind` | Platform | Description |
 |-------------|-------------------|----------|-------------|
-| Folder | `local` | All | A directory in the file system. On iOS the app-internal `Documents/Backups` folder, used until a folder is picked |
+| Folder | `local` | Desktop, iOS | A directory in the file system. Folders picked on Android by earlier versions keep working. On iOS the app-internal `Documents/Backups` folder, used until a folder is picked |
 | SAF folder | `saf` | Android | A folder picked through the Storage Access Framework, e.g. on the SD card or inside a cloud provider |
 | Picked folder | `bookmark` | iOS | A folder picked in the Files app — iCloud Drive, Nextcloud, Dropbox, a connected drive — addressed through a security-scoped bookmark |
 
@@ -51,7 +51,7 @@ DB change
   → auto-backup disabled? → abort
   → last successful backup < 6 hours ago? → skip
   → verifyAccess() on the destination (write/read/delete a token file)
-  → build a ZIP of the SQLite file
+  → build a ZIP of a database snapshot and the label photos
   → write it to the configured destination
   → keep the 5 newest, delete older ones
 ```
@@ -107,10 +107,14 @@ Backup error messages are localized: `BackupService` and the `BackupDestination`
 
 1. Settings → pick a backup destination → show backups
 2. Select a backup from the list → restore
-3. The ZIP is read and unpacked
-4. The local DB file (`igkeeper.sqlite`) is replaced — including the WAL/SHM side files, if the archive contains them
-5. The `AppDatabase` singleton is rebuilt
-6. The app shows the restored data
+3. `prepareRestore()` reads the ZIP, checks that it holds a SQLite database and unpacks it into a
+   staging folder. Only the names a backup really contains are accepted (`igkeeper.sqlite`, its
+   side files, `charge_*` photos). If this fails, nothing has changed and the app keeps running
+4. The database is closed (on Android the background service is stopped first — it holds its own connection)
+5. `commitRestore()` moves the current files aside (`*.before_restore`), moves the staged ones in and
+   puts the old ones back if that fails. If the app dies in between, `openConnection()` does so on the next start
+6. The app restarts — the whole process on Android. Where it cannot restart itself (iOS), a dialog
+   that stays open asks the patient to do it, because nothing can be saved until then
 
-> **Important:** because `AppDatabase` is a singleton, the connection must be rebuilt in a
-> controlled way during restore to avoid leaking connections.
+A backup holds a snapshot written with `VACUUM INTO`, never a copy of the live file: another isolate
+may be in the middle of a write.
