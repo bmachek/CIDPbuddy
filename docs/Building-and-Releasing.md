@@ -126,8 +126,11 @@ An APK signed that way cannot be uploaded to the Play Store and cannot be instal
 update previously signed with the release key. When in doubt, check:
 
 ```bash
-keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk
+$ANDROID_HOME/build-tools/<version>/apksigner verify --print-certs \
+  build/app/outputs/flutter-apk/app-release.apk
 ```
+
+`keytool -jarfile` does not work here: it cannot read the signature format current APKs use.
 
 #### CI/CD signing via GitHub Actions secrets
 

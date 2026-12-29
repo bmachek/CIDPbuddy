@@ -47,7 +47,11 @@ The tag drives the version: `v1.9.7` → build name `1.9.7`, build number from t
 
 The iOS job is present but disabled (`if: false`) until the App Store Connect secrets are restored. See [Building & releasing](Building-and-Releasing) for the full release procedure and the required secrets.
 
-> **Signing:** the workflow does not create `android/key.properties`, so `android/app/build.gradle.kts` falls back to the **debug** signing config. Release APKs built by CI are therefore debug-signed. To publish upgradable, properly signed builds, add the keystore as repository secrets and write `key.properties` before the build step.
+**Notes:** if `.github/release-notes/v<version>.md` exists, it goes on top of the generated list of pull requests.
+
+**Trial run:** starting the workflow by hand (*Actions → Release → Run workflow*) builds and signs the APK the same way and stores it with the run for 14 days, without publishing anything. Use it to try a release on a phone before tagging it.
+
+> **Signing:** the job needs the keystore secrets and fails without them; it also refuses an APK that carries the debug certificate. Releases up to `v1.9.7` were signed with a throwaway debug key, so nothing can be installed over them: their users have to back up, uninstall and restore once.
 
 ### CodeQL
 

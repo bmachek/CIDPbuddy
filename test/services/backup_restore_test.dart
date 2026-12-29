@@ -115,6 +115,45 @@ void main() {
     expect(row.data.values.single, restored.schemaVersion);
   });
 
+  // Release 1.9.7 (schema 13) cannot be updated in place, so its users move
+  // over with a backup.
+  test('a backup from release 1.9.7 restores into this version', () async {
+    final copy = File(p.join(root.path, 'old.sqlite'));
+    final old = AppDatabase.forTesting(NativeDatabase(copy));
+    await addMed(old, 'Hizentra');
+    await old
+        .into(old.infusionLog)
+        .insert(
+          InfusionLogCompanion.insert(
+            medicationId: 1,
+            date: DateTime(2026, 6, 1),
+            dosage: 4,
+            photoPath: const Value('/data/app_flutter/charge_1.jpg'),
+          ),
+        );
+    await old.customStatement('DROP TABLE planning_zones');
+    await old.customStatement(
+      'ALTER TABLE pending_orders DROP COLUMN confirmed_at',
+    );
+    await old.customStatement('PRAGMA user_version = 13');
+    await old.close();
+
+    final staged = await service.stageRestore(
+      zip({
+        'igkeeper.sqlite': copy.readAsBytesSync(),
+        'charge_1.jpg': utf8.encode('photo'),
+      }),
+    );
+    expect(await service.commitRestore(staged!), isTrue);
+
+    final db = open();
+    expect(await medNames(db), ['Hizentra']);
+    expect((await db.select(db.infusionLog).get()).single.dosage, 4);
+    expect(await db.select(db.pendingOrders).get(), isEmpty);
+    expect(await db.select(db.planningZones).get(), isEmpty);
+    expect(await doc('charge_1.jpg').readAsString(), 'photo');
+  });
+
   test('a ZIP that is not a backup is refused', () async {
     expect(
       await service.stageRestore(
