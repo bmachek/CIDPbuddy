@@ -89,6 +89,7 @@ Beyond the analyzer, CI fails on: an `IconButton` without `tooltip:`, an empty `
 - Dates/numbers are locale-aware via `AppDateFormat` — never hard-code patterns like `dd.MM.yyyy`
 - Background isolates (notifications, backup, scheduler) use `LocaleProvider.l10nForBackground()` since they have no `BuildContext`
 - Premium gradient backgrounds; glassmorphic bottom nav (`BackdropFilter`)
+- Form fields and buttons get their look from the theme (`AppTheme`): do not set borders, fills, shapes or brand colours on a single one. Section headings are `SectionHeading`, fields that open a date or time picker `PickerField` (`lib/core/widgets/`)
 - Status colours (success, warning, inactive) live in `AppStatusColors`, a `ThemeExtension` with light and dark variants; the light error colour is red 700 so error text passes WCAG AA
 - `BackgroundService.isSupportedPlatform` gates everything that touches `flutter_background_service` — it exists on Android and iOS only, and the app also builds for desktop and web
 

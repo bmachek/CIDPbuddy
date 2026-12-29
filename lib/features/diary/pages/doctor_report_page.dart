@@ -9,7 +9,6 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:cidpbuddy/core/database/database.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
-import 'package:cidpbuddy/core/theme/app_colors.dart';
 import 'package:cidpbuddy/features/diary/providers/diary_provider.dart';
 import 'package:cidpbuddy/features/diary/services/doctor_report.dart';
 import 'package:cidpbuddy/features/diary/services/doctor_report_pdf.dart';
@@ -154,7 +153,6 @@ class _DoctorReportPageState extends State<DoctorReportPage> {
           labelText: l10n.reportPatient,
           helperText: l10n.reportPatientHint,
           helperMaxLines: 3,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
         ),
       ),
       const SizedBox(height: 8),
@@ -180,9 +178,6 @@ class _DoctorReportPageState extends State<DoctorReportPage> {
       const SizedBox(height: 8),
       OutlinedButton.icon(
         onPressed: canCreate ? () => _run(report, _save) : null,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppStatusColors.of(context).accentText,
-        ),
         icon: const Icon(Icons.download_rounded),
         label: Text(l10n.reportSave),
       ),

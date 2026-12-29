@@ -187,11 +187,6 @@ class _ShoppingWizardDialogState extends State<ShoppingWizardDialog> {
                     decoration: InputDecoration(
                       labelText: context.l10n.medicationFallbackName,
                       prefixIcon: const Icon(Icons.medication_rounded),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      filled: true,
-                      fillColor: colorScheme.surface,
                     ),
                   );
                 },
@@ -205,11 +200,6 @@ class _ShoppingWizardDialogState extends State<ShoppingWizardDialog> {
                       _selectedMed?.unit ?? context.l10n.unitBottle,
                     ),
                     prefixIcon: const Icon(Icons.shopping_basket_rounded),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    filled: true,
-                    fillColor: colorScheme.surface,
                     helperText: _getMedReachText(),
                     helperStyle: TextStyle(
                       color: status.success,
@@ -362,14 +352,6 @@ class _ShoppingWizardDialogState extends State<ShoppingWizardDialog> {
           onPressed: _selectedMed == null || _isSaving
               ? null
               : () => _saveOrder(db),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: colorScheme.primary,
-            foregroundColor: colorScheme.onPrimary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          ),
           child: Text(
             widget.orderToEdit == null
                 ? context.l10n.shoppingWizardSaveOrder
@@ -559,11 +541,6 @@ class _ShoppingWizardDialogState extends State<ShoppingWizardDialog> {
             ),
             decoration: InputDecoration(
               labelText: context.l10n.shoppingWizardOrderQuantity(item.unit),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              filled: true,
-              fillColor: colorScheme.surface,
             ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: _numberInputFormatters,

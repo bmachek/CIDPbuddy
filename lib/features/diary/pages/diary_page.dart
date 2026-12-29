@@ -686,7 +686,6 @@ class DiaryPage extends StatelessWidget {
                     controller: batchController,
                     decoration: InputDecoration(
                       labelText: context.l10n.fieldBatchNumberShort,
-                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -694,7 +693,6 @@ class DiaryPage extends StatelessWidget {
                     controller: weightController,
                     decoration: InputDecoration(
                       labelText: context.l10n.fieldBodyWeight,
-                      border: const OutlineInputBorder(),
                     ),
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
@@ -722,7 +720,6 @@ class DiaryPage extends StatelessWidget {
                     controller: notesController,
                     decoration: InputDecoration(
                       labelText: context.l10n.fieldNotes,
-                      border: const OutlineInputBorder(),
                     ),
                     maxLines: 3,
                   ),
@@ -969,31 +966,37 @@ class DiaryPage extends StatelessWidget {
     BuildContext context,
     MedicationEvent event,
   ) {
-    final dateStr = AppDateFormat.longDate(context, event.date);
     final isDiscontinued = event.type == MedicationEventType.discontinued;
-    final status = AppStatusColors.of(context);
-    final accent = isDiscontinued ? status.inactive : status.success;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
+    // One small line: a note between the entries, not an entry of its own.
     return Column(
       children: [
-        ListTile(
-          contentPadding: const EdgeInsets.symmetric(vertical: 8),
-          leading: CircleAvatar(
-            backgroundColor: accent.withValues(alpha: 0.1),
-            child: Icon(
-              isDiscontinued
-                  ? Icons.do_not_disturb_on_outlined
-                  : Icons.add_moderator_outlined,
-              color: accent,
-            ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 40,
+                child: Icon(
+                  isDiscontinued
+                      ? Icons.do_not_disturb_on_outlined
+                      : Icons.add_moderator_outlined,
+                  size: 18,
+                  color: muted,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  '${AppDateFormat.date(context, event.date)} · '
+                  '${isDiscontinued ? context.l10n.diaryEventDiscontinued(event.medication.name) : context.l10n.diaryEventPrescribed(event.medication.name)}',
+                  style: TextStyle(fontSize: 13, color: muted),
+                ),
+              ),
+            ],
           ),
-          title: Text(
-            isDiscontinued
-                ? context.l10n.diaryEventDiscontinued(event.medication.name)
-                : context.l10n.diaryEventPrescribed(event.medication.name),
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          subtitle: Text(dateStr),
         ),
         const Divider(),
       ],

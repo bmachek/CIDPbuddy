@@ -12,6 +12,7 @@ import 'package:cidpbuddy/core/theme/app_colors.dart';
 import 'package:cidpbuddy/features/diary/providers/diary_provider.dart';
 import 'package:cidpbuddy/features/diary/services/symptoms.dart';
 import 'package:cidpbuddy/features/diary/services/wearing_off.dart';
+import 'package:cidpbuddy/core/widgets/section_heading.dart';
 
 typedef _Data = ({
   List<InfusionLogData> logs,
@@ -143,7 +144,6 @@ class _WearingOffPageState extends State<WearingOffPage> {
           decoration: InputDecoration(
             labelText: l10n.medicationFallbackName,
             prefixIcon: const Icon(Icons.medication_rounded),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
           ),
           items: [
             for (final m in medications)
@@ -174,13 +174,7 @@ class _WearingOffPageState extends State<WearingOffPage> {
         _buildDirection(context, diary, name),
       ],
       const SizedBox(height: 32),
-      Text(
-        l10n.wearingOffChartTitle(name),
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: AppStatusColors.of(context).accentText,
-        ),
-      ),
+      SectionHeading(l10n.wearingOffChartTitle(name)),
       if (today != null && length != null) ...[
         const SizedBox(height: 8),
         Text(l10n.wearingOffToday(today, length.round()), style: muted),

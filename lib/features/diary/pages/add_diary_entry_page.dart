@@ -5,7 +5,8 @@ import 'package:provider/provider.dart';
 import 'package:drift/drift.dart' as drift;
 import '../../../core/database/database.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
-import 'package:cidpbuddy/core/theme/app_colors.dart';
+import 'package:cidpbuddy/core/widgets/section_heading.dart';
+import 'package:cidpbuddy/core/widgets/picker_field.dart';
 
 class AddDiaryEntryPage extends StatefulWidget {
   final DiaryEntry? initialEntry;
@@ -156,7 +157,6 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
                 ? context.l10n.diaryEntryTitleNew
                 : context.l10n.diaryEntryTitleEdit,
           ),
-          centerTitle: true,
         ),
         body: SafeArea(
           child: Form(
@@ -166,41 +166,15 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildSectionHeader(context.l10n.sectionDateTime),
+                  SectionHeading(context.l10n.sectionDateTime),
                   const SizedBox(height: 12),
-                  InkWell(
+                  PickerField(
+                    value: AppDateFormat.dateTime(context, _selectedDate),
+                    icon: Icons.calendar_today_rounded,
                     onTap: _pickDateTime,
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: Theme.of(
-                            context,
-                          ).dividerColor.withValues(alpha: 0.2),
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              AppDateFormat.dateTime(context, _selectedDate),
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                                color: Theme.of(context).colorScheme.onSurface,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          const Icon(Icons.calendar_today_rounded, size: 20),
-                        ],
-                      ),
-                    ),
                   ),
                   const SizedBox(height: 32),
-                  _buildSectionHeader(context.l10n.sectionVitals),
+                  SectionHeading(context.l10n.sectionVitals),
                   const SizedBox(height: 16),
                   Text(
                     context.l10n.bloodPressureCaption,
@@ -258,7 +232,7 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
                     Icons.monitor_weight_rounded,
                   ),
                   const SizedBox(height: 32),
-                  _buildSectionHeader(context.l10n.sectionSymptoms),
+                  SectionHeading(context.l10n.sectionSymptoms),
                   const SizedBox(height: 8),
                   _buildSymptomRating(
                     context.l10n.symptomStrength,
@@ -286,24 +260,12 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
                     (val) => setState(() => _balance = val),
                   ),
                   const SizedBox(height: 32),
-                  _buildSectionHeader(context.l10n.sectionNotes),
+                  SectionHeading(context.l10n.sectionNotes),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _notesController,
                     decoration: InputDecoration(
                       hintText: context.l10n.diaryNotesHint,
-                      filled: true,
-                      fillColor: Theme.of(
-                        context,
-                      ).colorScheme.primary.withValues(alpha: 0.04),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.primary.withValues(alpha: 0.08),
-                        ),
-                      ),
                     ),
                     maxLines: 4,
                   ),
@@ -311,13 +273,7 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
                   ElevatedButton(
                     onPressed: _isSaving ? null : () => _saveEntry(db),
                     style: ElevatedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(60),
-                      backgroundColor: Theme.of(context).colorScheme.primary,
-                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(22),
-                      ),
-                      elevation: 0,
+                      minimumSize: const Size.fromHeight(52),
                     ),
                     child: Text(
                       context.l10n.diaryEntrySave,
@@ -362,18 +318,6 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
     });
   }
 
-  Widget _buildSectionHeader(String title) {
-    return Text(
-      title.toUpperCase(),
-      style: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 1.2,
-        color: AppStatusColors.of(context).accentText,
-      ),
-    );
-  }
-
   /// An optional vital sign. Empty is fine; anything else must be a number
   /// above zero, otherwise the value would be dropped silently on save.
   String? _validateOptionalNumber(String? text) {
@@ -397,24 +341,6 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
           icon,
           size: 20,
           color: Theme.of(context).colorScheme.primary,
-        ),
-        filled: true,
-        fillColor: Theme.of(
-          context,
-        ).colorScheme.primary.withValues(alpha: 0.04),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(
-            color: Theme.of(
-              context,
-            ).colorScheme.primary.withValues(alpha: 0.05),
-          ),
         ),
       ),
       keyboardType: const TextInputType.numberWithOptions(decimal: true),

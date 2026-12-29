@@ -7,6 +7,7 @@ import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
 import 'package:cidpbuddy/core/theme/app_colors.dart';
 import 'package:cidpbuddy/features/diary/providers/diary_provider.dart';
 import 'package:cidpbuddy/features/diary/services/batch_search.dart';
+import 'package:cidpbuddy/core/widgets/section_heading.dart';
 
 typedef _Data = ({List<InfusionLogData> logs, List<Medication> medications});
 
@@ -107,7 +108,6 @@ class _RecallSearchPageState extends State<RecallSearchPage> {
                   icon: const Icon(Icons.close_rounded),
                   onPressed: _input.clear,
                 ),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
         ),
       ),
     );
@@ -258,13 +258,7 @@ class _RecallSearchPageState extends State<RecallSearchPage> {
     final batches = BatchSearch.recorded(data.logs);
     return [
       const SizedBox(height: 32),
-      Text(
-        l10n.recallAll,
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: AppStatusColors.of(context).accentText,
-        ),
-      ),
+      SectionHeading(l10n.recallAll),
       const SizedBox(height: 8),
       if (batches.isEmpty) Text(l10n.recallEmpty),
       for (final (:batch, :logs) in batches)

@@ -18,7 +18,8 @@ import '../services/label_photos.dart';
 import '../services/premed_timer_settings.dart';
 import '../widgets/premedication_timer_modal.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
-import 'package:cidpbuddy/core/theme/app_colors.dart';
+import 'package:cidpbuddy/core/widgets/section_heading.dart';
+import 'package:cidpbuddy/core/widgets/picker_field.dart';
 
 class AddInfusionPage extends StatefulWidget {
   final int? initialMedicationId;
@@ -144,18 +145,11 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
     String? hintText,
     String? suffixText,
   }) {
-    final primary = Theme.of(context).colorScheme.primary;
     return InputDecoration(
       labelText: labelText,
       hintText: hintText,
       suffixText: suffixText,
       prefixIcon: Icon(icon),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: primary.withValues(alpha: 0.1)),
-      ),
-      filled: true,
-      fillColor: primary.withValues(alpha: 0.04),
     );
   }
 
@@ -163,7 +157,6 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
   Widget build(BuildContext context) {
     final invProvider = Provider.of<InventoryProvider>(context);
     final diaryProvider = Provider.of<DiaryProvider>(context, listen: false);
-    final colorScheme = Theme.of(context).colorScheme;
 
     return PopScope(
       canPop: !_isDirty,
@@ -173,24 +166,14 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
         if (discard && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(context.l10n.addInfusionTitle),
-          centerTitle: true,
-        ),
+        appBar: AppBar(title: Text(context.l10n.addInfusionTitle)),
         body: SafeArea(
           child: Form(
             key: _formKey,
             child: ListView(
               padding: const EdgeInsets.all(24),
               children: [
-                Text(
-                  context.l10n.addInfusionDetailsHeading,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: AppStatusColors.of(context).accentText,
-                  ),
-                ),
+                SectionHeading(context.l10n.addInfusionDetailsHeading),
                 const SizedBox(height: 16),
                 StreamBuilder<List<Medication>>(
                   stream: invProvider.medicationsStream,
@@ -281,56 +264,11 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
                   },
                 ),
                 const SizedBox(height: 16),
-                InkWell(
+                PickerField(
+                  label: context.l10n.addInfusionWhen,
+                  value: AppDateFormat.dateTime(context, _selectedDate),
+                  icon: Icons.calendar_today_rounded,
                   onTap: _selectDate,
-                  borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primary.withValues(alpha: 0.04),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: colorScheme.primary.withValues(alpha: 0.08),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.calendar_today_rounded,
-                          size: 20,
-                          color: colorScheme.primary,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                context.l10n.addInfusionWhen,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                              Text(
-                                AppDateFormat.dateTime(context, _selectedDate),
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: colorScheme.onSurface,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        const Icon(Icons.edit_rounded, size: 18),
-                      ],
-                    ),
-                  ),
                 ),
                 if (_selectedMed?.trackBatchNumber ?? true) ...[
                   const SizedBox(height: 20),
@@ -469,13 +407,7 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
                 // that use one (e.g. Hyqvia); there is no separate control.
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(60),
-                    backgroundColor: colorScheme.primary,
-                    foregroundColor: colorScheme.onPrimary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    elevation: 0,
+                    minimumSize: const Size.fromHeight(52),
                   ),
                   onPressed: _isSaving ? null : () => _save(diaryProvider),
                   child: Row(

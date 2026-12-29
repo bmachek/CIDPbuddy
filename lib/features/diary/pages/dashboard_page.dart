@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
 import 'package:cidpbuddy/core/theme/app_colors.dart';
 import 'package:cidpbuddy/main_screen.dart';
+import 'package:cidpbuddy/core/widgets/section_heading.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -298,15 +299,7 @@ class _DashboardPageState extends State<DashboardPage> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
-                context.l10n.dashboardPendingDeliveries,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.5,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
+              child: SectionHeading(context.l10n.dashboardPendingDeliveries),
             ),
             ...orders.map(
               (order) => _buildOrderCard(
@@ -577,10 +570,6 @@ class _DashboardPageState extends State<DashboardPage> {
           onPressed: onPressed,
           style: ElevatedButton.styleFrom(
             minimumSize: const Size.fromHeight(48),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            elevation: 0,
             // Not the accent colour: that is red for a missed intake, and
             // confirming it must not look like deleting.
             backgroundColor: isMainAction ? scheme.primary : scheme.surface,
@@ -952,7 +941,6 @@ class _DashboardPageState extends State<DashboardPage> {
                       autovalidateMode: AutovalidateMode.onUserInteraction,
                       decoration: InputDecoration(
                         labelText: context.l10n.medicationFallbackName,
-                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -997,7 +985,6 @@ class _DashboardPageState extends State<DashboardPage> {
                       controller: dosageController,
                       decoration: InputDecoration(
                         labelText: context.l10n.fieldPlannedDose,
-                        border: const OutlineInputBorder(),
                       ),
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
@@ -1110,9 +1097,8 @@ class _DashboardPageState extends State<DashboardPage> {
         title: Text(
           title,
           style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.2,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
@@ -1143,9 +1129,9 @@ class _DashboardPageState extends State<DashboardPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
-              AppDateFormat.weekdayLongDate(context, date).toUpperCase(),
+              AppDateFormat.weekdayLongDate(context, date),
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),

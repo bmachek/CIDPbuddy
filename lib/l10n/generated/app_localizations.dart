@@ -617,7 +617,7 @@ abstract class AppLocalizations {
   /// All-caps label above the symptom mini bars on a diary card
   ///
   /// In en, this message translates to:
-  /// **'VITALS & SYMPTOMS:'**
+  /// **'Vitals & symptoms:'**
   String get diaryVitalsAndSymptomsLabel;
 
   /// Title of the confirmation dialog for deleting an infusion log
@@ -899,13 +899,13 @@ abstract class AppLocalizations {
   /// Collapsible section header for treatments planned further out; all caps
   ///
   /// In en, this message translates to:
-  /// **'PLANNED LATER ({count})'**
+  /// **'Planned later ({count})'**
   String dashboardSectionLater(int count);
 
   /// Collapsible section header for past appointments; all caps
   ///
   /// In en, this message translates to:
-  /// **'PAST APPOINTMENTS ({count})'**
+  /// **'Past appointments ({count})'**
   String dashboardSectionPast(int count);
 
   /// Warning card title shown when automatic backup is off
@@ -941,7 +941,7 @@ abstract class AppLocalizations {
   /// Section header above open orders; all caps
   ///
   /// In en, this message translates to:
-  /// **'PENDING DELIVERIES'**
+  /// **'Pending deliveries'**
   String get dashboardPendingDeliveries;
 
   /// Shows an order's expected delivery date
@@ -1102,13 +1102,13 @@ abstract class AppLocalizations {
   /// Section header above the medication list; all caps
   ///
   /// In en, this message translates to:
-  /// **'MEDICATIONS'**
+  /// **'Medications'**
   String get inventorySectionMedications;
 
   /// Section header for supplies that are not linked to any medication; all caps
   ///
   /// In en, this message translates to:
-  /// **'STANDALONE SUPPLIES'**
+  /// **'Other supplies'**
   String get inventorySectionStandaloneSupplies;
 
   /// Empty state when no medications have been added

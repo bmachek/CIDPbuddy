@@ -12,6 +12,7 @@ import 'package:cidpbuddy/core/database/database.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:cidpbuddy/features/diary/pages/add_schedule_page.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
+import 'package:cidpbuddy/core/widgets/section_heading.dart';
 
 /// Digits and one decimal separator; the German keyboard produces a comma, so
 /// both `.` and `,` are accepted and everything else is dropped as typed.
@@ -45,10 +46,7 @@ Widget _numberField(
 }) {
   return TextFormField(
     controller: controller,
-    decoration: InputDecoration(
-      labelText: labelText,
-      border: const OutlineInputBorder(),
-    ),
+    decoration: InputDecoration(labelText: labelText),
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     inputFormatters: _numberInputFormatters,
     autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -261,17 +259,11 @@ class MedicationDetailsPage extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
-                    _buildSectionHeader(
-                      context,
-                      context.l10n.medDetailsSectionStock,
-                    ),
+                    SectionHeading(context.l10n.medDetailsSectionStock),
                     const SizedBox(height: 12),
                     _StockManagementCard(medication: medication),
                     const SizedBox(height: 32),
-                    _buildSectionHeader(
-                      context,
-                      context.l10n.medDetailsSectionSupplies,
-                    ),
+                    SectionHeading(context.l10n.medDetailsSectionSupplies),
                     Text(
                       context.l10n.medDetailsSuppliesHint,
                       style: TextStyle(
@@ -318,13 +310,6 @@ class MedicationDetailsPage extends StatelessWidget {
                         context.l10n.medDetailsLink,
                         textAlign: TextAlign.center,
                       ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: status.accentText,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton.icon(
@@ -335,22 +320,10 @@ class MedicationDetailsPage extends StatelessWidget {
                         context.l10n.medDetailsCreateAndLink,
                         textAlign: TextAlign.center,
                       ),
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        backgroundColor: colorScheme.primary,
-                        foregroundColor: colorScheme.onPrimary,
-                        elevation: 0,
-                      ),
                     ),
                     const SizedBox(height: 32),
                     if (medication.type != MedicationType.pill) ...[
-                      _buildSectionHeader(
-                        context,
-                        context.l10n.medDetailsSectionWorkflow,
-                      ),
+                      SectionHeading(context.l10n.medDetailsSectionWorkflow),
                       Text(
                         context.l10n.medDetailsWorkflowHint,
                         style: TextStyle(
@@ -367,10 +340,7 @@ class MedicationDetailsPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 32),
                     ],
-                    _buildSectionHeader(
-                      context,
-                      context.l10n.planningTabSchedules,
-                    ),
+                    SectionHeading(context.l10n.planningTabSchedules),
                     Text(
                       context.l10n.medDetailsSchedulesHint,
                       style: TextStyle(
@@ -428,14 +398,6 @@ class MedicationDetailsPage extends StatelessWidget {
                         context.l10n.medDetailsCreateSchedule,
                         textAlign: TextAlign.center,
                       ),
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        backgroundColor: colorScheme.primary,
-                        foregroundColor: colorScheme.onPrimary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
                     ),
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
@@ -446,22 +408,12 @@ class MedicationDetailsPage extends StatelessWidget {
                         context.l10n.medDetailsPlanOneOff,
                         textAlign: TextAlign.center,
                       ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: status.accentText,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
                     ),
                     const SizedBox(height: 48),
-                    _buildSectionHeader(
-                      context,
-                      context.l10n.medDetailsSectionSystemActions,
-                    ),
+                    SectionHeading(context.l10n.medDetailsSectionSystemActions),
                     const SizedBox(height: 12),
                     if (medication.discontinuedAt == null)
-                      ElevatedButton.icon(
+                      OutlinedButton.icon(
                         onPressed: () => _confirmDiscontinueMedication(
                           context,
                           invProvider,
@@ -472,20 +424,9 @@ class MedicationDetailsPage extends StatelessWidget {
                           context.l10n.medDetailsDiscontinueMedication,
                           textAlign: TextAlign.center,
                         ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: colorScheme.surface,
-                          foregroundColor: status.accentText,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          side: BorderSide(
-                            color: colorScheme.primary.withValues(alpha: 0.1),
-                          ),
-                        ),
                       )
                     else
-                      ElevatedButton.icon(
+                      OutlinedButton.icon(
                         onPressed: () => _confirmReenrollMedication(
                           context,
                           invProvider,
@@ -496,16 +437,8 @@ class MedicationDetailsPage extends StatelessWidget {
                           context.l10n.medDetailsReenroll,
                           textAlign: TextAlign.center,
                         ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: colorScheme.surface,
+                        style: OutlinedButton.styleFrom(
                           foregroundColor: status.success,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          side: BorderSide(
-                            color: colorScheme.tertiary.withValues(alpha: 0.1),
-                          ),
                         ),
                       ),
                     const SizedBox(height: 12),
@@ -522,12 +455,6 @@ class MedicationDetailsPage extends StatelessWidget {
                       ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: colorScheme.error,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        side: BorderSide(
-                          color: colorScheme.error.withValues(alpha: 0.2),
-                        ),
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -550,18 +477,6 @@ class MedicationDetailsPage extends StatelessWidget {
       ),
     ],
   );
-
-  Widget _buildSectionHeader(BuildContext context, String title) {
-    return Text(
-      title,
-      style: TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 1.2,
-        color: AppStatusColors.of(context).accentText,
-      ),
-    );
-  }
 
   Widget _buildCenteredNote(BuildContext context, String text) {
     return Padding(
@@ -730,7 +645,6 @@ class MedicationDetailsPage extends StatelessWidget {
                   controller: nameController,
                   decoration: InputDecoration(
                     labelText: dialogContext.l10n.fieldName,
-                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) => value == null || value.trim().isEmpty
                       ? dialogContext.l10n.validationRequired
@@ -741,7 +655,6 @@ class MedicationDetailsPage extends StatelessWidget {
                   controller: unitController,
                   decoration: InputDecoration(
                     labelText: dialogContext.l10n.fieldUnit,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -850,7 +763,6 @@ class MedicationDetailsPage extends StatelessWidget {
                         : null,
                     decoration: InputDecoration(
                       labelText: dialogContext.l10n.medDetailsPickSupply,
-                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -948,7 +860,6 @@ class MedicationDetailsPage extends StatelessWidget {
                     controller: nameController,
                     decoration: InputDecoration(
                       labelText: dialogContext.l10n.fieldSupplyName,
-                      border: const OutlineInputBorder(),
                     ),
                     autofocus: true,
                     validator: (value) => value == null || value.trim().isEmpty
@@ -960,7 +871,6 @@ class MedicationDetailsPage extends StatelessWidget {
                     controller: unitController,
                     decoration: InputDecoration(
                       labelText: dialogContext.l10n.fieldUnitWithExample,
-                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -1080,7 +990,6 @@ class MedicationDetailsPage extends StatelessWidget {
                   controller: nameController,
                   decoration: InputDecoration(
                     labelText: dialogContext.l10n.fieldName,
-                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) => value == null || value.trim().isEmpty
                       ? dialogContext.l10n.validationRequired
@@ -1091,7 +1000,6 @@ class MedicationDetailsPage extends StatelessWidget {
                   controller: dosageController,
                   decoration: InputDecoration(
                     labelText: dialogContext.l10n.fieldStrengthWithExample,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -1100,7 +1008,6 @@ class MedicationDetailsPage extends StatelessWidget {
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: dialogContext.l10n.fieldPzn,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -1108,7 +1015,6 @@ class MedicationDetailsPage extends StatelessWidget {
                   controller: unitController,
                   decoration: InputDecoration(
                     labelText: dialogContext.l10n.fieldUnitWithBottleExample,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -1234,10 +1140,6 @@ class MedicationDetailsPage extends StatelessWidget {
               navigator.pop(); // Close dialog
               navigator.pop(); // Go back to inventory
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(dialogContext).colorScheme.primary,
-              foregroundColor: Theme.of(dialogContext).colorScheme.onPrimary,
-            ),
             child: Text(dialogContext.l10n.medDetailsDiscontinue),
           ),
         ],
@@ -1805,7 +1707,6 @@ class _StockManagementCardState extends State<_StockManagementCard> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     return Form(
       key: _formKey,
       child: Column(
@@ -1816,11 +1717,6 @@ class _StockManagementCardState extends State<_StockManagementCard> {
             decoration: InputDecoration(
               labelText: context.l10n.fieldCurrentStockShort,
               suffixText: widget.medication.unit,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              filled: true,
-              fillColor: colorScheme.primary.withValues(alpha: 0.05),
             ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: _numberInputFormatters,
@@ -1833,11 +1729,6 @@ class _StockManagementCardState extends State<_StockManagementCard> {
             decoration: InputDecoration(
               labelText: context.l10n.fieldMinStockDays,
               hintText: context.l10n.fieldMinStockDaysHint,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              filled: true,
-              fillColor: colorScheme.primary.withValues(alpha: 0.05),
             ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: _numberInputFormatters,
@@ -1859,12 +1750,7 @@ class _StockManagementCardState extends State<_StockManagementCard> {
               textAlign: TextAlign.center,
             ),
             style: ElevatedButton.styleFrom(
-              minimumSize: const Size.fromHeight(56),
-              backgroundColor: colorScheme.primary,
-              foregroundColor: colorScheme.onPrimary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
+              minimumSize: const Size.fromHeight(52),
             ),
           ),
         ],

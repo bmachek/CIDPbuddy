@@ -13,6 +13,7 @@ import 'travel_page.dart';
 import 'discontinued_medications_page.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
+import 'package:cidpbuddy/core/widgets/section_heading.dart';
 
 /// Digits and one decimal separator; the German keyboard produces a comma, so
 /// both `.` and `,` are accepted and everything else is dropped as typed.
@@ -134,16 +135,7 @@ class InventoryPage extends StatelessWidget {
             child: Icon(icon, color: color, size: 20),
           ),
           const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1.2,
-              ),
-            ),
-          ),
+          Expanded(child: SectionHeading(label)),
         ],
       ),
     );
@@ -703,10 +695,7 @@ class InventoryPage extends StatelessWidget {
     }) {
       return TextFormField(
         controller: controller,
-        decoration: InputDecoration(
-          labelText: labelText,
-          border: const OutlineInputBorder(),
-        ),
+        decoration: InputDecoration(labelText: labelText),
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: _numberInputFormatters,
         autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -732,7 +721,6 @@ class InventoryPage extends StatelessWidget {
                   controller: nameController,
                   decoration: InputDecoration(
                     labelText: dialogContext.l10n.fieldName,
-                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) => value == null || value.trim().isEmpty
                       ? dialogContext.l10n.validationRequired
@@ -743,7 +731,6 @@ class InventoryPage extends StatelessWidget {
                   controller: unitController,
                   decoration: InputDecoration(
                     labelText: dialogContext.l10n.fieldUnit,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
