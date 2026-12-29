@@ -1872,4 +1872,138 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get wearingOffDisclaimer =>
       'Es una vista de tus propios registros, no un diagnóstico médico. No cambies la dosis ni el intervalo por tu cuenta; háblalo con tu neurólogo.';
+
+  @override
+  String get reportTitle => 'Informe para el médico';
+
+  @override
+  String get reportIntro =>
+      'Crea a partir de tu diario un PDF para tu próxima cita: medicación, infusiones con números de lote, síntomas y constantes vitales.';
+
+  @override
+  String reportLastMonths(int count) {
+    return '$count meses';
+  }
+
+  @override
+  String reportContents(String doses, String entries) {
+    return 'Dosis registradas: $doses · Entradas del diario: $entries';
+  }
+
+  @override
+  String get reportEmpty => 'No se registró nada en este período.';
+
+  @override
+  String get reportPatient => 'Nombre y fecha de nacimiento (opcional)';
+
+  @override
+  String get reportPatientHint =>
+      'Aparece en cada página. La app no lo guarda.';
+
+  @override
+  String get reportIncludeNotes => 'Incluir notas';
+
+  @override
+  String get reportIncludeNotesHint =>
+      'Todas las notas de infusiones y del diario en este período';
+
+  @override
+  String get reportShare => 'Compartir PDF';
+
+  @override
+  String get reportSave => 'Guardar PDF';
+
+  @override
+  String get reportSaved => 'Informe guardado';
+
+  @override
+  String get reportFailed => 'No se pudo crear o enviar el informe.';
+
+  @override
+  String get reportPrivacy =>
+      'El informe se crea en este dispositivo. Contiene datos de salud: compártelo solo con personas de confianza.';
+
+  @override
+  String reportCreatedOn(String date) {
+    return 'Creado el $date';
+  }
+
+  @override
+  String get reportSource =>
+      'A partir de registros propios en CIDPbuddy, no es un diagnóstico médico';
+
+  @override
+  String reportPage(int page, int total) {
+    return 'Página $page de $total';
+  }
+
+  @override
+  String get reportMedications => 'Medicación';
+
+  @override
+  String get reportSchedule => 'Pauta';
+
+  @override
+  String get reportDoses => 'Tomas';
+
+  @override
+  String get reportTotalDose => 'Dosis total';
+
+  @override
+  String reportDiscontinuedOn(String date) {
+    return 'Suspendido el $date';
+  }
+
+  @override
+  String get reportSymptoms => 'Síntomas: promedios mensuales (1–10)';
+
+  @override
+  String reportSymptomsCaption(int count) {
+    return 'Autoevaluación. Entradas del diario en el período: $count';
+  }
+
+  @override
+  String get reportTenMeans => '10 significa';
+
+  @override
+  String get reportScaleUnknown => 'sin especificar';
+
+  @override
+  String get reportCycles => 'Síntomas entre infusiones';
+
+  @override
+  String reportCyclesCaption(int count) {
+    return 'Compara el último tercio de cada ciclo con los días anteriores. Hasta $count ciclos recientes, también anteriores al período.';
+  }
+
+  @override
+  String reportInterval(String medication, int days) {
+    return '$medication: normalmente $days días entre infusiones.';
+  }
+
+  @override
+  String reportNoStatement(String symptom) {
+    return '$symptom: información insuficiente para una conclusión.';
+  }
+
+  @override
+  String get reportVitals => 'Constantes vitales';
+
+  @override
+  String get reportReadings => 'Mediciones';
+
+  @override
+  String get reportAverage => 'Promedio';
+
+  @override
+  String get reportRange => 'Mínimo – máximo';
+
+  @override
+  String get reportLatest => 'Última';
+
+  @override
+  String get reportInfusions => 'Infusiones';
+
+  @override
+  String get reportDose => 'Dosis';
 }

@@ -3287,6 +3287,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is a look at your own entries, not a medical finding. Do not change your dose or interval on your own; talk to your neurologist about it.'**
   String get wearingOffDisclaimer;
+
+  /// Title of the page that creates a PDF for a doctor's appointment, tooltip of the button leading there, and title of the PDF
+  ///
+  /// In en, this message translates to:
+  /// **'Report for the doctor'**
+  String get reportTitle;
+
+  /// Explains the report page
+  ///
+  /// In en, this message translates to:
+  /// **'Creates a PDF from your diary for your next appointment: medication, infusions with batch numbers, symptoms and vital signs.'**
+  String get reportIntro;
+
+  /// Choice of the report period; count is 3, 6 or 12
+  ///
+  /// In en, this message translates to:
+  /// **'{count} months'**
+  String reportLastMonths(int count);
+
+  /// What the chosen period contains; both numbers are already formatted
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded doses: {doses} · Diary entries: {entries}'**
+  String reportContents(String doses, String entries);
+
+  /// Shown instead of reportContents when the period contains nothing
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was recorded in this period.'**
+  String get reportEmpty;
+
+  /// Label of the text field for the patient's name on the report
+  ///
+  /// In en, this message translates to:
+  /// **'Name and date of birth (optional)'**
+  String get reportPatient;
+
+  /// Helper text below reportPatient
+  ///
+  /// In en, this message translates to:
+  /// **'Printed on every page. The app does not store it.'**
+  String get reportPatientHint;
+
+  /// Switch: whether the user's notes are part of the report
+  ///
+  /// In en, this message translates to:
+  /// **'Include notes'**
+  String get reportIncludeNotes;
+
+  /// Explains reportIncludeNotes
+  ///
+  /// In en, this message translates to:
+  /// **'All notes from infusions and diary entries in this period'**
+  String get reportIncludeNotesHint;
+
+  /// Button: create the PDF and open the share sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF'**
+  String get reportShare;
+
+  /// Button: create the PDF and save it as a file
+  ///
+  /// In en, this message translates to:
+  /// **'Save PDF'**
+  String get reportSave;
+
+  /// Confirmation after saving the PDF
+  ///
+  /// In en, this message translates to:
+  /// **'Report saved'**
+  String get reportSaved;
+
+  /// Error when creating, sharing or saving the PDF failed
+  ///
+  /// In en, this message translates to:
+  /// **'The report could not be created or passed on.'**
+  String get reportFailed;
+
+  /// Privacy note on the report page
+  ///
+  /// In en, this message translates to:
+  /// **'The report is created on this device. It contains health data, so only share it with people you trust.'**
+  String get reportPrivacy;
+
+  /// PDF footer; date is already formatted
+  ///
+  /// In en, this message translates to:
+  /// **'Created on {date}'**
+  String reportCreatedOn(String date);
+
+  /// PDF footer: where the data comes from
+  ///
+  /// In en, this message translates to:
+  /// **'From the patient’s own entries in CIDPbuddy, not a medical finding'**
+  String get reportSource;
+
+  /// PDF footer: page number
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total}'**
+  String reportPage(int page, int total);
+
+  /// PDF section heading: list of medications
+  ///
+  /// In en, this message translates to:
+  /// **'Medication'**
+  String get reportMedications;
+
+  /// PDF column: treatment schedule
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get reportSchedule;
+
+  /// PDF column: number of doses recorded in the period
+  ///
+  /// In en, this message translates to:
+  /// **'Doses'**
+  String get reportDoses;
+
+  /// PDF column: sum of all doses in the period
+  ///
+  /// In en, this message translates to:
+  /// **'Total dose'**
+  String get reportTotalDose;
+
+  /// PDF: shown instead of a schedule; date is already formatted
+  ///
+  /// In en, this message translates to:
+  /// **'Discontinued on {date}'**
+  String reportDiscontinuedOn(String date);
+
+  /// PDF section heading: table of symptom averages per month, scores from 1 to 10
+  ///
+  /// In en, this message translates to:
+  /// **'Symptoms: monthly averages (1–10)'**
+  String get reportSymptoms;
+
+  /// PDF caption below reportSymptoms
+  ///
+  /// In en, this message translates to:
+  /// **'Self-rated. Diary entries in the period: {count}'**
+  String reportSymptomsCaption(int count);
+
+  /// PDF column: what a score of 10 means for this symptom (wearingOffTenIsGood, wearingOffTenIsBad or reportScaleUnknown)
+  ///
+  /// In en, this message translates to:
+  /// **'10 means'**
+  String get reportTenMeans;
+
+  /// PDF: the patient has not said whether 10 is good or bad
+  ///
+  /// In en, this message translates to:
+  /// **'not specified'**
+  String get reportScaleUnknown;
+
+  /// PDF section heading: how symptoms change between two infusions
+  ///
+  /// In en, this message translates to:
+  /// **'Symptoms between infusions'**
+  String get reportCycles;
+
+  /// PDF caption below reportCycles
+  ///
+  /// In en, this message translates to:
+  /// **'Compares the last third of each cycle with the days before. Up to {count} recent cycles, including some before the period.'**
+  String reportCyclesCaption(int count);
+
+  /// PDF: usual number of days between infusions, always at least 2
+  ///
+  /// In en, this message translates to:
+  /// **'{medication}: usually {days} days between infusions.'**
+  String reportInterval(String medication, int days);
+
+  /// PDF: too few ratings, or the direction of the scale is unknown
+  ///
+  /// In en, this message translates to:
+  /// **'{symptom}: not enough information for a statement.'**
+  String reportNoStatement(String symptom);
+
+  /// PDF section heading
+  ///
+  /// In en, this message translates to:
+  /// **'Vital signs'**
+  String get reportVitals;
+
+  /// PDF column: number of readings
+  ///
+  /// In en, this message translates to:
+  /// **'Readings'**
+  String get reportReadings;
+
+  /// PDF column: average of the readings
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get reportAverage;
+
+  /// PDF column: lowest to highest reading
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest – highest'**
+  String get reportRange;
+
+  /// PDF column: most recent reading
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get reportLatest;
+
+  /// PDF section heading: list of all infusions
+  ///
+  /// In en, this message translates to:
+  /// **'Infusions'**
+  String get reportInfusions;
+
+  /// PDF column: dose of one infusion
+  ///
+  /// In en, this message translates to:
+  /// **'Dose'**
+  String get reportDose;
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:cidpbuddy/features/diary/services/schedule_label.dart';
 import 'package:cidpbuddy/core/utils/number_text.dart';
 import 'package:cidpbuddy/core/services/scheduler_service.dart';
 import 'package:cidpbuddy/core/theme/app_colors.dart';
@@ -1416,25 +1417,7 @@ class MedicationDetailsPage extends StatelessWidget {
     Medication med,
   ) {
     final colorScheme = Theme.of(context).colorScheme;
-    String freqLabel = '';
-    switch (schedule.frequencyType) {
-      case 'daily':
-        freqLabel = context.l10n.frequencyDaily;
-        break;
-      case 'weekly':
-        freqLabel = schedule.intervalValue == 2
-            ? context.l10n.frequencyBiweekly
-            : context.l10n.frequencyWeekly;
-        break;
-      case 'interval':
-        freqLabel = context.l10n.frequencyEveryNDays(
-          schedule.intervalValue ?? 0,
-        );
-        break;
-      case 'weekdays':
-        freqLabel = context.l10n.frequencyWeekdaysShort;
-        break;
-    }
+    final freqLabel = scheduleFrequencyLabel(context.l10n, schedule);
 
     return Column(
       children: [

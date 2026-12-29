@@ -2713,5 +2713,207 @@
   "wearingOffDisclaimer": "This is a look at your own entries, not a medical finding. Do not change your dose or interval on your own; talk to your neurologist about it.",
   "@wearingOffDisclaimer": {
     "description": "Note at the end of the page"
+  },
+  "reportTitle": "Report for the doctor",
+  "@reportTitle": {
+    "description": "Title of the page that creates a PDF for a doctor's appointment, tooltip of the button leading there, and title of the PDF"
+  },
+  "reportIntro": "Creates a PDF from your diary for your next appointment: medication, infusions with batch numbers, symptoms and vital signs.",
+  "@reportIntro": {
+    "description": "Explains the report page"
+  },
+  "reportLastMonths": "{count} months",
+  "@reportLastMonths": {
+    "description": "Choice of the report period; count is 3, 6 or 12",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportContents": "Recorded doses: {doses} · Diary entries: {entries}",
+  "@reportContents": {
+    "description": "What the chosen period contains; both numbers are already formatted",
+    "placeholders": {
+      "doses": {
+        "type": "String"
+      },
+      "entries": {
+        "type": "String"
+      }
+    }
+  },
+  "reportEmpty": "Nothing was recorded in this period.",
+  "@reportEmpty": {
+    "description": "Shown instead of reportContents when the period contains nothing"
+  },
+  "reportPatient": "Name and date of birth (optional)",
+  "@reportPatient": {
+    "description": "Label of the text field for the patient's name on the report"
+  },
+  "reportPatientHint": "Printed on every page. The app does not store it.",
+  "@reportPatientHint": {
+    "description": "Helper text below reportPatient"
+  },
+  "reportIncludeNotes": "Include notes",
+  "@reportIncludeNotes": {
+    "description": "Switch: whether the user's notes are part of the report"
+  },
+  "reportIncludeNotesHint": "All notes from infusions and diary entries in this period",
+  "@reportIncludeNotesHint": {
+    "description": "Explains reportIncludeNotes"
+  },
+  "reportShare": "Share PDF",
+  "@reportShare": {
+    "description": "Button: create the PDF and open the share sheet"
+  },
+  "reportSave": "Save PDF",
+  "@reportSave": {
+    "description": "Button: create the PDF and save it as a file"
+  },
+  "reportSaved": "Report saved",
+  "@reportSaved": {
+    "description": "Confirmation after saving the PDF"
+  },
+  "reportFailed": "The report could not be created or passed on.",
+  "@reportFailed": {
+    "description": "Error when creating, sharing or saving the PDF failed"
+  },
+  "reportPrivacy": "The report is created on this device. It contains health data, so only share it with people you trust.",
+  "@reportPrivacy": {
+    "description": "Privacy note on the report page"
+  },
+  "reportCreatedOn": "Created on {date}",
+  "@reportCreatedOn": {
+    "description": "PDF footer; date is already formatted",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportSource": "From the patient’s own entries in CIDPbuddy, not a medical finding",
+  "@reportSource": {
+    "description": "PDF footer: where the data comes from"
+  },
+  "reportPage": "Page {page} of {total}",
+  "@reportPage": {
+    "description": "PDF footer: page number",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reportMedications": "Medication",
+  "@reportMedications": {
+    "description": "PDF section heading: list of medications"
+  },
+  "reportSchedule": "Schedule",
+  "@reportSchedule": {
+    "description": "PDF column: treatment schedule"
+  },
+  "reportDoses": "Doses",
+  "@reportDoses": {
+    "description": "PDF column: number of doses recorded in the period"
+  },
+  "reportTotalDose": "Total dose",
+  "@reportTotalDose": {
+    "description": "PDF column: sum of all doses in the period"
+  },
+  "reportDiscontinuedOn": "Discontinued on {date}",
+  "@reportDiscontinuedOn": {
+    "description": "PDF: shown instead of a schedule; date is already formatted",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportSymptoms": "Symptoms: monthly averages (1–10)",
+  "@reportSymptoms": {
+    "description": "PDF section heading: table of symptom averages per month, scores from 1 to 10"
+  },
+  "reportSymptomsCaption": "Self-rated. Diary entries in the period: {count}",
+  "@reportSymptomsCaption": {
+    "description": "PDF caption below reportSymptoms",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportTenMeans": "10 means",
+  "@reportTenMeans": {
+    "description": "PDF column: what a score of 10 means for this symptom (wearingOffTenIsGood, wearingOffTenIsBad or reportScaleUnknown)"
+  },
+  "reportScaleUnknown": "not specified",
+  "@reportScaleUnknown": {
+    "description": "PDF: the patient has not said whether 10 is good or bad"
+  },
+  "reportCycles": "Symptoms between infusions",
+  "@reportCycles": {
+    "description": "PDF section heading: how symptoms change between two infusions"
+  },
+  "reportCyclesCaption": "Compares the last third of each cycle with the days before. Up to {count} recent cycles, including some before the period.",
+  "@reportCyclesCaption": {
+    "description": "PDF caption below reportCycles",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportInterval": "{medication}: usually {days} days between infusions.",
+  "@reportInterval": {
+    "description": "PDF: usual number of days between infusions, always at least 2",
+    "placeholders": {
+      "medication": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reportNoStatement": "{symptom}: not enough information for a statement.",
+  "@reportNoStatement": {
+    "description": "PDF: too few ratings, or the direction of the scale is unknown",
+    "placeholders": {
+      "symptom": {
+        "type": "String"
+      }
+    }
+  },
+  "reportVitals": "Vital signs",
+  "@reportVitals": {
+    "description": "PDF section heading"
+  },
+  "reportReadings": "Readings",
+  "@reportReadings": {
+    "description": "PDF column: number of readings"
+  },
+  "reportAverage": "Average",
+  "@reportAverage": {
+    "description": "PDF column: average of the readings"
+  },
+  "reportRange": "Lowest – highest",
+  "@reportRange": {
+    "description": "PDF column: lowest to highest reading"
+  },
+  "reportLatest": "Latest",
+  "@reportLatest": {
+    "description": "PDF column: most recent reading"
+  },
+  "reportInfusions": "Infusions",
+  "@reportInfusions": {
+    "description": "PDF section heading: list of all infusions"
+  },
+  "reportDose": "Dose",
+  "@reportDose": {
+    "description": "PDF column: dose of one infusion"
   }
 }

@@ -76,6 +76,14 @@ Opened from the statistics page. Shows one symptom over the days since the last 
 - "Worse towards the end" needs at least 3 comparable cycles, an average change of at least 1 point, and at least 75 % of the cycles getting worse. This is a rule of thumb, not a statistical test.
 - Whether 10 is good or bad is ambiguous for strength, sensation and balance. The page asks once per symptom (`DiaryProvider.highIsGood`, stored in `SharedPreferences`) and draws no conclusion before that. The diary cards use the same answer for their colours and stay neutral until it is given.
 
+### Report for the doctor (`doctor_report_page.dart`)
+
+Opened from the diary's app bar. Creates a PDF for the last 3, 6 or 12 months to share or save. It is made on the device with the pure Dart package `pdf`; nothing is uploaded.
+
+- `DoctorReport` gathers and averages (no Flutter dependency), `DoctorReportPdf` lays it out: medication and schedules, monthly symptom averages with what a 10 means, the wearing-off comparison, vital signs, and every infusion with batch number.
+- Tablets are counted, not listed one by one.
+- Notes are left out unless the patient turns them on. The name is typed in each time and never stored.
+
 ---
 
 ## Inventory (`lib/features/inventory/`)
