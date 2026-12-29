@@ -83,6 +83,7 @@ dependencies:
   workmanager: ^0.10.11
   url_launcher: ^6.3.3
   restart_app: ^1.11.0
+  pdf: ^3.14.0
 
 flutter_launcher_icons:
   android: "launcher_icon"

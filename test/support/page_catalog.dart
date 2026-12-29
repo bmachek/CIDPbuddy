@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:cidpbuddy/features/diary/pages/add_diary_entry_page.dart';
 import 'package:cidpbuddy/features/diary/pages/add_infusion_page.dart';
 import 'package:cidpbuddy/features/diary/pages/add_schedule_page.dart';
+import 'package:cidpbuddy/features/diary/pages/doctor_report_page.dart';
 import 'package:cidpbuddy/features/diary/pages/statistics_page.dart';
 import 'package:cidpbuddy/features/diary/pages/wearing_off_page.dart';
 import 'package:cidpbuddy/features/diary/widgets/premedication_timer_modal.dart';
@@ -42,6 +43,7 @@ final List<PageCase> allPages = [
   PageCase('Settings tab', (_) => const MainScreen(initialIndex: 3)),
   PageCase('StatisticsPage', (_) => const StatisticsPage()),
   PageCase('WearingOffPage', (_) => const WearingOffPage()),
+  PageCase('DoctorReportPage', (_) => const DoctorReportPage()),
   PageCase(
     'MedicationDetailsPage',
     (s) => MedicationDetailsPage(medicationId: s.infusionMedicationId),

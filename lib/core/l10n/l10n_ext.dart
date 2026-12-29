@@ -52,7 +52,11 @@ class AppDateFormat {
 
   /// Compact month label for chart axes: `09/26`.
   static String monthAxis(BuildContext context, DateTime value) =>
-      DateFormat('MM/yy', context.localeTag).format(value);
+      monthAxisIn(context.localeTag, value);
+
+  /// Same as [monthAxis] but for places that have no [BuildContext].
+  static String monthAxisIn(String localeTag, DateTime value) =>
+      DateFormat('MM/yy', localeTag).format(value);
 
   /// Same as [dayMonthTime] but for isolates that have no [BuildContext].
   static String dayMonthTimeIn(String localeTag, DateTime value) =>
