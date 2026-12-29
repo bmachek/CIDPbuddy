@@ -8,6 +8,8 @@ import 'package:cidpbuddy/core/database/database.dart';
 import 'package:cidpbuddy/core/services/scheduler_service.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
 import 'package:cidpbuddy/core/theme/app_colors.dart';
+import 'package:cidpbuddy/core/widgets/section_heading.dart';
+import 'package:cidpbuddy/core/widgets/picker_field.dart';
 
 class AddSchedulePage extends StatefulWidget {
   final InfusionSchedule? initialSchedule;
@@ -202,7 +204,6 @@ class _AddSchedulePageState extends State<AddSchedulePage> {
                 ? context.l10n.scheduleTitleNew
                 : context.l10n.scheduleTitleEdit,
           ),
-          centerTitle: true,
         ),
         body: FutureBuilder<List<Medication>>(
           future: _medicationsFuture,
@@ -255,9 +256,7 @@ class _AddSchedulePageState extends State<AddSchedulePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildSectionHeader(
-                        context.l10n.sectionMedicationAndDose,
-                      ),
+                      SectionHeading(context.l10n.sectionMedicationAndDose),
                       const SizedBox(height: 16),
                       DropdownButtonFormField<Medication>(
                         initialValue: _selectedMedication,
@@ -280,9 +279,6 @@ class _AddSchedulePageState extends State<AddSchedulePage> {
                         decoration: InputDecoration(
                           labelText: context.l10n.addInfusionPickMedication,
                           prefixIcon: const Icon(Icons.medication_rounded),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -291,9 +287,6 @@ class _AddSchedulePageState extends State<AddSchedulePage> {
                         decoration: InputDecoration(
                           labelText: context.l10n.fieldUnitsPerInfusion,
                           prefixIcon: const Icon(Icons.scale_rounded),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
                         ),
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
@@ -317,7 +310,7 @@ class _AddSchedulePageState extends State<AddSchedulePage> {
                         autovalidateMode: AutovalidateMode.onUserInteraction,
                       ),
                       const SizedBox(height: 32),
-                      _buildSectionHeader(context.l10n.sectionFrequency),
+                      SectionHeading(context.l10n.sectionFrequency),
                       const SizedBox(height: 16),
                       DropdownButtonFormField<String>(
                         initialValue: _frequencyType,
@@ -340,9 +333,6 @@ class _AddSchedulePageState extends State<AddSchedulePage> {
                         decoration: InputDecoration(
                           labelText: context.l10n.sectionFrequency,
                           prefixIcon: const Icon(Icons.repeat_rounded),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
                         ),
                       ),
                       if (_frequencyType == 'interval') ...[
@@ -353,9 +343,6 @@ class _AddSchedulePageState extends State<AddSchedulePage> {
                             labelText: context.l10n.fieldNumberOfDays,
                             hintText: context.l10n.fieldNumberOfDaysHint,
                             prefixIcon: const Icon(Icons.today_rounded),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
                           ),
                           keyboardType: TextInputType.number,
                           inputFormatters: [
@@ -431,64 +418,16 @@ class _AddSchedulePageState extends State<AddSchedulePage> {
                         ),
                       ],
                       const SizedBox(height: 32),
-                      _buildSectionHeader(context.l10n.sectionPeriod),
+                      SectionHeading(context.l10n.sectionPeriod),
                       const SizedBox(height: 16),
-                      InkWell(
+                      PickerField(
+                        label: context.l10n.fieldStartDate,
+                        value: AppDateFormat.longDate(context, _startDate),
+                        icon: Icons.calendar_today_rounded,
                         onTap: _pickStartDate,
-                        borderRadius: BorderRadius.circular(16),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 16,
-                          ),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: colorScheme.outline),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.calendar_today_rounded,
-                                size: 20,
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      context.l10n.fieldStartDate,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                    Text(
-                                      AppDateFormat.longDate(
-                                        context,
-                                        _startDate,
-                                      ),
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Icon(
-                                Icons.edit_rounded,
-                                size: 18,
-                                color: colorScheme.primary,
-                              ),
-                            ],
-                          ),
-                        ),
                       ),
                       const SizedBox(height: 32),
-                      _buildSectionHeader(context.l10n.sectionIntakeTimes),
+                      SectionHeading(context.l10n.sectionIntakeTimes),
                       const SizedBox(height: 16),
                       ...List.generate(
                         _intakeTimes.length,
@@ -497,31 +436,10 @@ class _AddSchedulePageState extends State<AddSchedulePage> {
                           child: Row(
                             children: [
                               Expanded(
-                                child: InkWell(
+                                child: PickerField(
+                                  value: _intakeTimes[index].format(context),
+                                  icon: Icons.schedule_rounded,
                                   onTap: () => _pickIntakeTime(index),
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: Container(
-                                    constraints: const BoxConstraints(
-                                      minHeight: 48,
-                                    ),
-                                    alignment: Alignment.centerLeft,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 12,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                        color: colorScheme.outline,
-                                      ),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Text(
-                                      _intakeTimes[index].format(context),
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
                                 ),
                               ),
                               if (_intakeTimes.length > 1)
@@ -564,13 +482,7 @@ class _AddSchedulePageState extends State<AddSchedulePage> {
                             ? null
                             : () => _saveSchedule(db),
                         style: ElevatedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(60),
-                          backgroundColor: colorScheme.primary,
-                          foregroundColor: colorScheme.onPrimary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          elevation: 0,
+                          minimumSize: const Size.fromHeight(52),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -663,18 +575,6 @@ class _AddSchedulePageState extends State<AddSchedulePage> {
     );
     if (picked == null || !mounted) return;
     setState(() => _intakeTimes[index] = picked);
-  }
-
-  Widget _buildSectionHeader(String title) {
-    return Text(
-      title,
-      style: TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 1.2,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
-    );
   }
 
   void _saveSchedule(AppDatabase db) async {

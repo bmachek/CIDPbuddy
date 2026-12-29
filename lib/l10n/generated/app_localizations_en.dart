@@ -281,7 +281,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Log your first infusion to keep track of your treatment.';
 
   @override
-  String get diaryVitalsAndSymptomsLabel => 'VITALS & SYMPTOMS:';
+  String get diaryVitalsAndSymptomsLabel => 'Vitals & symptoms:';
 
   @override
   String get diaryDeleteEntryTitle => 'Delete entry?';
@@ -445,12 +445,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dashboardSectionLater(int count) {
-    return 'PLANNED LATER ($count)';
+    return 'Planned later ($count)';
   }
 
   @override
   String dashboardSectionPast(int count) {
-    return 'PAST APPOINTMENTS ($count)';
+    return 'Past appointments ($count)';
   }
 
   @override
@@ -472,7 +472,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardOrdersOnTheWay => 'Orders are on the way.';
 
   @override
-  String get dashboardPendingDeliveries => 'PENDING DELIVERIES';
+  String get dashboardPendingDeliveries => 'Pending deliveries';
 
   @override
   String dashboardDeliveryDate(String date) {
@@ -572,10 +572,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionRemove => 'Remove';
 
   @override
-  String get inventorySectionMedications => 'MEDICATIONS';
+  String get inventorySectionMedications => 'Medications';
 
   @override
-  String get inventorySectionStandaloneSupplies => 'STANDALONE SUPPLIES';
+  String get inventorySectionStandaloneSupplies => 'Other supplies';
 
   @override
   String get inventoryNoMedications => 'No medications added';

@@ -12,6 +12,7 @@ import 'package:cidpbuddy/features/diary/providers/diary_provider.dart';
 import 'package:cidpbuddy/features/diary/services/nerd_stats.dart';
 import 'package:cidpbuddy/features/diary/services/symptoms.dart';
 import 'package:cidpbuddy/features/diary/widgets/year_heatmap.dart';
+import 'package:cidpbuddy/core/widgets/section_heading.dart';
 
 typedef _Data = ({
   List<InfusionLogData> logs,
@@ -98,13 +99,7 @@ class _NerdStatsPageState extends State<NerdStatsPage> {
 
   List<Widget> _heading(BuildContext context, String title, String subtitle) =>
       [
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: AppStatusColors.of(context).accentText,
-          ),
-        ),
+        SectionHeading(title),
         const SizedBox(height: 4),
         Text(subtitle, style: _muted(context)),
         const SizedBox(height: 16),

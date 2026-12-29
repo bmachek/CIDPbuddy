@@ -7,6 +7,7 @@ import '../providers/diary_provider.dart';
 import '../../../core/database/database.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
 import 'package:cidpbuddy/core/theme/app_colors.dart';
+import 'package:cidpbuddy/core/widgets/section_heading.dart';
 
 class StatisticsPage extends StatefulWidget {
   const StatisticsPage({super.key});
@@ -52,7 +53,6 @@ class _StatisticsPageState extends State<StatisticsPage> {
         decoration: InputDecoration(
           labelText: context.l10n.medicationFallbackName,
           prefixIcon: const Icon(Icons.medication_rounded),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
         ),
         items: [
           for (final id in ids)
@@ -117,13 +117,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
                     delegate: SliverChildListDelegate([
                       if (ids.length > 1)
                         _buildMedicationPicker(context, ids, meds, current),
-                      Text(
-                        context.l10n.statisticsMonthlyDose,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: AppStatusColors.of(context).accentText,
-                        ),
-                      ),
+                      SectionHeading(context.l10n.statisticsMonthlyDose),
                       const SizedBox(height: 8),
                       Text(
                         context.l10n.statisticsMonthlyDoseSubtitle,

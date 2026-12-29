@@ -7,6 +7,7 @@ import 'package:cidpbuddy/core/database/database.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
 import 'package:cidpbuddy/core/theme/app_colors.dart';
 import 'package:cidpbuddy/features/inventory/services/travel_plan.dart';
+import 'package:cidpbuddy/core/widgets/section_heading.dart';
 
 typedef _Data = ({
   List<Medication> medications,
@@ -229,7 +230,7 @@ class _TravelPageState extends State<TravelPage> {
       ),
       const SizedBox(height: 24),
       if (plan.medications.isNotEmpty || plan.asNeeded.isNotEmpty)
-        _heading(context, l10n.travelMedication),
+        SectionHeading(l10n.travelMedication),
       for (final item in plan.medications) _buildItem(context, trip, item),
       for (final medication in plan.asNeeded)
         _buildTick(
@@ -240,11 +241,11 @@ class _TravelPageState extends State<TravelPage> {
         ),
       if (plan.supplies.isNotEmpty) ...[
         const SizedBox(height: 24),
-        _heading(context, l10n.travelSupplies),
+        SectionHeading(l10n.travelSupplies),
         for (final item in plan.supplies) _buildItem(context, trip, item),
       ],
       const SizedBox(height: 24),
-      _heading(context, l10n.travelAlso),
+      SectionHeading(l10n.travelAlso),
       for (final MapEntry(:key, :value) in extras.entries)
         _buildTick(trip, key, value, null),
       const SizedBox(height: 16),
@@ -363,18 +364,10 @@ class _TravelPageState extends State<TravelPage> {
       );
 
   List<Widget> _buildZoneInfo(BuildContext context) => [
-    _heading(context, context.l10n.travelZoneTitle),
+    SectionHeading(context.l10n.travelZoneTitle),
     const SizedBox(height: 8),
     _note(context, Icons.schedule_rounded, context.l10n.travelZoneBody),
   ];
-
-  Widget _heading(BuildContext context, String text) => Text(
-    text,
-    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-      fontWeight: FontWeight.bold,
-      color: AppStatusColors.of(context).accentText,
-    ),
-  );
 
   Widget _note(BuildContext context, IconData icon, String text) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,

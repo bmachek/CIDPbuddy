@@ -381,7 +381,7 @@
   "@diaryEmptyBody": {
     "description": "Explanatory text of the diary empty state"
   },
-  "diaryVitalsAndSymptomsLabel": "VITALS & SYMPTOMS:",
+  "diaryVitalsAndSymptomsLabel": "Vitals & symptoms:",
   "@diaryVitalsAndSymptomsLabel": {
     "description": "All-caps label above the symptom mini bars on a diary card"
   },
@@ -620,7 +620,7 @@
   "@dashboardTitle": {
     "description": "App bar title of the dashboard tab"
   },
-  "dashboardSectionLater": "PLANNED LATER ({count})",
+  "dashboardSectionLater": "Planned later ({count})",
   "@dashboardSectionLater": {
     "description": "Collapsible section header for treatments planned further out; all caps",
     "placeholders": {
@@ -629,7 +629,7 @@
       }
     }
   },
-  "dashboardSectionPast": "PAST APPOINTMENTS ({count})",
+  "dashboardSectionPast": "Past appointments ({count})",
   "@dashboardSectionPast": {
     "description": "Collapsible section header for past appointments; all caps",
     "placeholders": {
@@ -664,7 +664,7 @@
   "@dashboardOrdersOnTheWay": {
     "description": "Notification shown when orders have been placed but not yet delivered"
   },
-  "dashboardPendingDeliveries": "PENDING DELIVERIES",
+  "dashboardPendingDeliveries": "Pending deliveries",
   "@dashboardPendingDeliveries": {
     "description": "Section header above open orders; all caps"
   },
@@ -836,11 +836,11 @@
   "@actionRemove": {
     "description": "Button that removes a stray or invalid entry"
   },
-  "inventorySectionMedications": "MEDICATIONS",
+  "inventorySectionMedications": "Medications",
   "@inventorySectionMedications": {
     "description": "Section header above the medication list; all caps"
   },
-  "inventorySectionStandaloneSupplies": "STANDALONE SUPPLIES",
+  "inventorySectionStandaloneSupplies": "Other supplies",
   "@inventorySectionStandaloneSupplies": {
     "description": "Section header for supplies that are not linked to any medication; all caps"
   },

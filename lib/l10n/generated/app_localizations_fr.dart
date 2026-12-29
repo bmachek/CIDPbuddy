@@ -284,7 +284,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Enregistrez votre première perfusion pour suivre votre traitement.';
 
   @override
-  String get diaryVitalsAndSymptomsLabel => 'CONSTANTES ET SYMPTÔMES :';
+  String get diaryVitalsAndSymptomsLabel => 'Constantes et symptômes :';
 
   @override
   String get diaryDeleteEntryTitle => 'Supprimer l\'entrée ?';
@@ -449,12 +449,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String dashboardSectionLater(int count) {
-    return 'PLANIFIÉ PLUS TARD ($count)';
+    return 'Planifié plus tard ($count)';
   }
 
   @override
   String dashboardSectionPast(int count) {
-    return 'RENDEZ-VOUS PASSÉS ($count)';
+    return 'Rendez-vous passés ($count)';
   }
 
   @override
@@ -476,7 +476,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboardOrdersOnTheWay => 'Des commandes sont en route.';
 
   @override
-  String get dashboardPendingDeliveries => 'LIVRAISONS EN ATTENTE';
+  String get dashboardPendingDeliveries => 'Livraisons en attente';
 
   @override
   String dashboardDeliveryDate(String date) {
@@ -577,10 +577,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionRemove => 'Supprimer';
 
   @override
-  String get inventorySectionMedications => 'MÉDICAMENTS';
+  String get inventorySectionMedications => 'Médicaments';
 
   @override
-  String get inventorySectionStandaloneSupplies => 'CONSOMMABLES INDÉPENDANTS';
+  String get inventorySectionStandaloneSupplies => 'Autres consommables';
 
   @override
   String get inventoryNoMedications => 'Aucun médicament ajouté';

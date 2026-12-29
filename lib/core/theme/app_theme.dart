@@ -16,6 +16,70 @@ class AppTheme {
   static const Color cardLight = Colors.white;
   static const Color cardDark = Color(0xFF16182D);
 
+  static final _controlShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(16),
+  );
+  static const _buttonSize = Size(64, 48);
+  static const _buttonPadding = EdgeInsets.symmetric(
+    horizontal: 24,
+    vertical: 12,
+  );
+
+  // Outline of form fields and secondary buttons, at least 3:1.
+  static const _outlineLight = Color(0xFF8A8A8A);
+  static const _outlineDark = Color(0xFF7A7A7A);
+
+  /// Every form field: tinted, with an outline that stands out at 3:1.
+  static InputDecorationThemeData _inputTheme(Color outline) {
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: color, width: width),
+        );
+    return InputDecorationThemeData(
+      filled: true,
+      fillColor: primaryBase.withValues(alpha: 0.04),
+      border: border(outline),
+      enabledBorder: border(outline),
+      focusedBorder: border(primaryBase, 2),
+    );
+  }
+
+  /// The main action of a page or dialog.
+  static final _elevatedButtonTheme = ElevatedButtonThemeData(
+    style: ElevatedButton.styleFrom(
+      backgroundColor: primaryBase,
+      foregroundColor: Colors.white,
+      elevation: 0,
+      minimumSize: _buttonSize,
+      padding: _buttonPadding,
+      shape: _controlShape,
+    ),
+  );
+
+  // Without colours, which would also apply to the tonal buttons.
+  static final _filledButtonTheme = FilledButtonThemeData(
+    style: FilledButton.styleFrom(
+      minimumSize: _buttonSize,
+      padding: _buttonPadding,
+      shape: _controlShape,
+    ),
+  );
+
+  /// Everything next to the main action.
+  static OutlinedButtonThemeData _outlinedButtonTheme(
+    Color text,
+    Color outline,
+  ) => OutlinedButtonThemeData(
+    style: OutlinedButton.styleFrom(
+      foregroundColor: text,
+      side: BorderSide(color: outline),
+      minimumSize: _buttonSize,
+      padding: _buttonPadding,
+      shape: _controlShape,
+    ),
+  );
+
   /// Switched off, thumb and outline would take the outline colour, which is
   /// too faint here to tell them from the track.
   static SwitchThemeData _switchTheme(Color off) {
@@ -72,7 +136,8 @@ class AppTheme {
       backgroundColor: Colors.transparent,
       foregroundColor: const Color(0xFF1A1A1A),
       elevation: 0,
-      centerTitle: true,
+      // Left, like the large bars, so that every page starts at one edge.
+      centerTitle: false,
       titleTextStyle: GoogleFonts.outfit(
         fontSize: 24,
         fontWeight: FontWeight.w700,
@@ -121,6 +186,13 @@ class AppTheme {
         return const IconThemeData(color: Color(0xFF5A5A5A), size: 24);
       }),
     ),
+    inputDecorationTheme: _inputTheme(_outlineLight),
+    elevatedButtonTheme: _elevatedButtonTheme,
+    filledButtonTheme: _filledButtonTheme,
+    outlinedButtonTheme: _outlinedButtonTheme(
+      const Color(0xFF0052CC),
+      _outlineLight,
+    ),
     switchTheme: _switchTheme(const Color(0xFF5A5A5A)),
     dividerTheme: DividerThemeData(
       color: primaryBase.withValues(alpha: 0.1),
@@ -165,7 +237,7 @@ class AppTheme {
       backgroundColor: Colors.transparent,
       foregroundColor: Colors.white,
       elevation: 0,
-      centerTitle: true,
+      centerTitle: false,
       titleTextStyle: GoogleFonts.outfit(
         fontSize: 24,
         fontWeight: FontWeight.w700,
@@ -213,6 +285,13 @@ class AppTheme {
         }
         return const IconThemeData(color: Color(0xFFB0B0B0), size: 24);
       }),
+    ),
+    inputDecorationTheme: _inputTheme(_outlineDark),
+    elevatedButtonTheme: _elevatedButtonTheme,
+    filledButtonTheme: _filledButtonTheme,
+    outlinedButtonTheme: _outlinedButtonTheme(
+      const Color(0xFF8AB4FF),
+      _outlineDark,
     ),
     switchTheme: _switchTheme(const Color(0xFFB0B0B0)),
     dividerTheme: DividerThemeData(

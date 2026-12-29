@@ -22,6 +22,7 @@ import '../../../core/database/database.dart';
 import '../../../core/l10n/l10n_ext.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import 'package:cidpbuddy/core/widgets/section_heading.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -43,416 +44,428 @@ class _SettingsPageState extends State<SettingsPage> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        // Explicit line height (Outfit's natural one is ~1.26, so this is
-        // invisible) keeps some background inside the title's box: the
-        // contrast checker samples what is painted behind the glyphs.
-        title: Text(l10n.navSettings),
-      ),
-      body: ListView(
-        children: [
-          _buildSectionHeader(l10n.settingsSectionAppearance),
-          ListTile(
-            leading: const Icon(Icons.brightness_4),
-            title: Text(l10n.settingsTheme),
-            subtitle: Text(_themeName(l10n, themeProvider.themeMode)),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => _showThemePicker(context, themeProvider),
-          ),
-          ListTile(
-            leading: const Icon(Icons.translate_rounded),
-            title: Text(l10n.settingsLanguage),
-            subtitle: Text(
-              localeProvider.followsSystem
-                  ? l10n.settingsLanguageSystem
-                  : _languageName(l10n, localeProvider.locale!.languageCode),
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => _showLanguagePicker(context, localeProvider),
-          ),
-          const Divider(),
-          _buildSectionHeader(l10n.settingsSectionAutoBackup),
-          FutureBuilder<BackupStatus>(
-            future: backupService.getStatus(),
-            builder: (context, snapshot) {
-              if (snapshot.hasError) return _loadErrorTile(context);
-              final status = snapshot.data;
-              // Never render "no destination" while the status is still being
-              // read — a patient would take it for the truth.
-              if (status == null) return _loadingPlaceholder();
-              final dest = status.destination;
-              final hasError =
-                  status.lastError != null || status.consecutiveFailures > 0;
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar.large(title: Text(l10n.navSettings)),
+          SliverList.list(
+            children: [
+              _buildSectionHeader(l10n.settingsSectionAppearance),
+              ListTile(
+                leading: const Icon(Icons.brightness_4),
+                title: Text(l10n.settingsTheme),
+                subtitle: Text(_themeName(l10n, themeProvider.themeMode)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _showThemePicker(context, themeProvider),
+              ),
+              ListTile(
+                leading: const Icon(Icons.translate_rounded),
+                title: Text(l10n.settingsLanguage),
+                subtitle: Text(
+                  localeProvider.followsSystem
+                      ? l10n.settingsLanguageSystem
+                      : _languageName(
+                          l10n,
+                          localeProvider.locale!.languageCode,
+                        ),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _showLanguagePicker(context, localeProvider),
+              ),
+              const Divider(),
+              _buildSectionHeader(l10n.settingsSectionAutoBackup),
+              FutureBuilder<BackupStatus>(
+                future: backupService.getStatus(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) return _loadErrorTile(context);
+                  final status = snapshot.data;
+                  // Never render "no destination" while the status is still being
+                  // read — a patient would take it for the truth.
+                  if (status == null) return _loadingPlaceholder();
+                  final dest = status.destination;
+                  final hasError =
+                      status.lastError != null ||
+                      status.consecutiveFailures > 0;
 
-              return Column(
-                children: [
-                  SwitchListTile(
-                    title: Text(l10n.settingsEnableAutoBackup),
-                    subtitle: Text(l10n.settingsEnableAutoBackupHint),
-                    value: status.enabled,
-                    onChanged: (val) async {
-                      await backupService.setEnabled(val);
-                      await BackupScheduler.syncFromPrefs();
-                      if (!mounted) return;
-                      setState(() {});
-                    },
-                    secondary: const Icon(Icons.backup_outlined),
-                  ),
-                  if (hasError && dest != null)
-                    _noticeCard(
-                      context,
-                      color: scheme.error,
-                      icon: Icons.error_outline,
-                      title: l10n.settingsBackupNotPossible,
-                      body: status.lastError ?? l10n.settingsUnknownError,
-                      action: FilledButton.tonal(
-                        onPressed: Platform.isIOS
+                  return Column(
+                    children: [
+                      SwitchListTile(
+                        title: Text(l10n.settingsEnableAutoBackup),
+                        subtitle: Text(l10n.settingsEnableAutoBackupHint),
+                        value: status.enabled,
+                        onChanged: (val) async {
+                          await backupService.setEnabled(val);
+                          await BackupScheduler.syncFromPrefs();
+                          if (!mounted) return;
+                          setState(() {});
+                        },
+                        secondary: const Icon(Icons.backup_outlined),
+                      ),
+                      if (hasError && dest != null)
+                        _noticeCard(
+                          context,
+                          color: scheme.error,
+                          icon: Icons.error_outline,
+                          title: l10n.settingsBackupNotPossible,
+                          body: status.lastError ?? l10n.settingsUnknownError,
+                          action: FilledButton.tonal(
+                            onPressed: Platform.isIOS
+                                ? _pickIosDestination
+                                : _pickDestination,
+                            child: Text(l10n.settingsPickFolderAgain),
+                          ),
+                        ),
+                      // App-internal backups are deleted together with the app, so
+                      // they are no protection against a reinstall — the one case
+                      // where a backup matters most. Say so instead of showing a
+                      // green check and letting the user assume they are covered.
+                      if (dest != null && !dest.isDurable && !hasError)
+                        _noticeCard(
+                          context,
+                          color: statusColors.warning,
+                          icon: Icons.warning_amber_rounded,
+                          title: l10n.settingsBackupsInsideAppTitle,
+                          body: l10n.settingsBackupsInsideAppBody,
+                          // The warning is only fair if the way out is one tap
+                          // away — on iOS that is picking a folder in Files.
+                          action: Platform.isIOS
+                              ? FilledButton.tonal(
+                                  onPressed: _pickIosDestination,
+                                  child: Text(l10n.settingsIosPickFolder),
+                                )
+                              : null,
+                        ),
+                      ListTile(
+                        leading: Icon(
+                          dest != null
+                              ? Icons.folder
+                              : Icons.folder_open_outlined,
+                        ),
+                        title: Text(l10n.settingsBackupDestination),
+                        subtitle: Text(
+                          dest == null
+                              ? l10n.settingsPickDestination
+                              : dest.displayLabel(l10n),
+                        ),
+                        trailing: dest != null
+                            ? Icon(
+                                Icons.check_circle,
+                                color: statusColors.success,
+                                size: 20,
+                                semanticLabel: l10n.backupDestinationConfigured,
+                              )
+                            : null,
+                        onTap: Platform.isIOS
                             ? _pickIosDestination
                             : _pickDestination,
-                        child: Text(l10n.settingsPickFolderAgain),
                       ),
-                    ),
-                  // App-internal backups are deleted together with the app, so
-                  // they are no protection against a reinstall — the one case
-                  // where a backup matters most. Say so instead of showing a
-                  // green check and letting the user assume they are covered.
-                  if (dest != null && !dest.isDurable && !hasError)
-                    _noticeCard(
-                      context,
-                      color: statusColors.warning,
-                      icon: Icons.warning_amber_rounded,
-                      title: l10n.settingsBackupsInsideAppTitle,
-                      body: l10n.settingsBackupsInsideAppBody,
-                      // The warning is only fair if the way out is one tap
-                      // away — on iOS that is picking a folder in Files.
-                      action: Platform.isIOS
-                          ? FilledButton.tonal(
-                              onPressed: _pickIosDestination,
-                              child: Text(l10n.settingsIosPickFolder),
-                            )
-                          : null,
-                    ),
-                  ListTile(
-                    leading: Icon(
-                      dest != null ? Icons.folder : Icons.folder_open_outlined,
-                    ),
-                    title: Text(l10n.settingsBackupDestination),
-                    subtitle: Text(
-                      dest == null
-                          ? l10n.settingsPickDestination
-                          : dest.displayLabel(l10n),
-                    ),
-                    trailing: dest != null
-                        ? Icon(
-                            Icons.check_circle,
-                            color: statusColors.success,
-                            size: 20,
-                            semanticLabel: l10n.backupDestinationConfigured,
-                          )
-                        : null,
-                    onTap: Platform.isIOS
-                        ? _pickIosDestination
-                        : _pickDestination,
-                  ),
-                  if (dest != null)
-                    ListTile(
-                      leading: const Icon(Icons.play_circle_outline),
-                      title: Text(l10n.settingsRunBackupNow),
-                      onTap: () async {
-                        final result = await backupService.runBackup(
-                          manual: true,
-                        );
-                        if (!mounted) return;
-                        if (result.success) {
-                          _showSuccessSnack(l10n.settingsBackupSucceeded);
-                        } else {
-                          _showErrorSnack(
-                            l10n.settingsBackupFailed('${result.error}'),
-                          );
-                        }
-                        setState(() {});
-                      },
-                    ),
-                  if (dest != null)
-                    ListTile(
-                      leading: const Icon(Icons.ios_share),
-                      title: Text(l10n.settingsExportBackup),
-                      subtitle: Text(l10n.settingsExportBackupHint),
-                      onTap: () async {
-                        final box = context.findRenderObject() as RenderBox?;
-                        final origin = box != null
-                            ? box.localToGlobal(Offset.zero) & box.size
-                            : null;
-                        final ok = await backupService.shareLatestBackup(
-                          sharePositionOrigin: origin,
-                        );
-                        if (!mounted || ok) return;
-                        _showErrorSnack(l10n.settingsNoBackupToExport);
-                      },
-                    ),
-                  if (status.lastSuccess != null)
-                    ListTile(
-                      leading: const Icon(Icons.history),
-                      title: Text(l10n.settingsLastSuccess),
-                      subtitle: Text(
-                        AppDateFormat.dateTime(context, status.lastSuccess!),
-                      ),
-                    ),
-                  if (status.lastAttempt != null &&
-                      (status.lastSuccess == null ||
-                          status.lastAttempt!.isAfter(status.lastSuccess!)))
-                    ListTile(
-                      leading: const Icon(Icons.access_time),
-                      title: Text(l10n.settingsLastAttempt),
-                      subtitle: Text(
-                        AppDateFormat.dateTime(context, status.lastAttempt!),
-                      ),
-                    ),
-                  ListTile(
-                    leading: const Icon(Icons.settings_backup_restore),
-                    title: Text(l10n.settingsRestoreBackup),
-                    subtitle: Text(l10n.settingsRestoreBackupHint),
-                    onTap: () => _showRestoreBackupDialog(context),
-                  ),
-                ],
-              );
-            },
-          ),
-          const Divider(),
-          _buildSectionHeader(l10n.settingsSectionReminders),
-          FutureBuilder<Map<String, dynamic>>(
-            future: _getReminderSettings(),
-            builder: (context, snapshot) {
-              if (snapshot.hasError) return _loadErrorTile(context);
-              // Until the stored values are in, the tiles stay visible but
-              // inert — a switch that shows a default and then flips is
-              // worse than one that is briefly disabled.
-              final loaded = snapshot.hasData;
-              final settings =
-                  snapshot.data ??
-                  const {
-                    'snooze': true,
-                    'hourly': true,
-                    'snooze_interval': 15,
-                    'quiet_start': 22,
-                    'quiet_end': 6,
-                  };
-              final snoozeInterval = settings['snooze_interval'] as int;
-              final snoozeOn = settings['snooze'] == true;
-              return Column(
-                children: [
-                  SwitchListTile(
-                    title: Text(l10n.settingsSnooze),
-                    subtitle: Text(l10n.settingsSnoozeHint(snoozeInterval)),
-                    value: snoozeOn,
-                    onChanged: loaded
-                        ? (val) => _updateReminderSetting('snooze', val)
-                        : null,
-                    secondary: const Icon(Icons.snooze_rounded),
-                  ),
-                  if (snoozeOn)
-                    ListTile(
-                      enabled: loaded,
-                      leading: const Icon(Icons.timelapse_rounded),
-                      title: Text(l10n.settingsSnoozeInterval),
-                      subtitle: Text(
-                        l10n.settingsSnoozeIntervalCurrent(snoozeInterval),
-                      ),
-                      onTap: loaded
-                          ? () => _showSnoozeIntervalPicker(
+                      if (dest != null)
+                        ListTile(
+                          leading: const Icon(Icons.play_circle_outline),
+                          title: Text(l10n.settingsRunBackupNow),
+                          onTap: () async {
+                            final result = await backupService.runBackup(
+                              manual: true,
+                            );
+                            if (!mounted) return;
+                            if (result.success) {
+                              _showSuccessSnack(l10n.settingsBackupSucceeded);
+                            } else {
+                              _showErrorSnack(
+                                l10n.settingsBackupFailed('${result.error}'),
+                              );
+                            }
+                            setState(() {});
+                          },
+                        ),
+                      if (dest != null)
+                        ListTile(
+                          leading: const Icon(Icons.ios_share),
+                          title: Text(l10n.settingsExportBackup),
+                          subtitle: Text(l10n.settingsExportBackupHint),
+                          onTap: () async {
+                            final box =
+                                context.findRenderObject() as RenderBox?;
+                            final origin = box != null
+                                ? box.localToGlobal(Offset.zero) & box.size
+                                : null;
+                            final ok = await backupService.shareLatestBackup(
+                              sharePositionOrigin: origin,
+                            );
+                            if (!mounted || ok) return;
+                            _showErrorSnack(l10n.settingsNoBackupToExport);
+                          },
+                        ),
+                      if (status.lastSuccess != null)
+                        ListTile(
+                          leading: const Icon(Icons.history),
+                          title: Text(l10n.settingsLastSuccess),
+                          subtitle: Text(
+                            AppDateFormat.dateTime(
                               context,
-                              snoozeInterval,
-                            )
-                          : null,
-                    ),
-                  SwitchListTile(
-                    title: Text(l10n.settingsHourlyReminder),
-                    subtitle: Text(l10n.settingsHourlyReminderHint),
-                    value: settings['hourly'] == true,
-                    onChanged: loaded
-                        ? (val) => _updateReminderSetting('hourly', val)
-                        : null,
-                    secondary: const Icon(Icons.hourglass_bottom_rounded),
-                  ),
-                  ListTile(
-                    enabled: loaded,
-                    leading: const Icon(Icons.nightlight_round),
-                    title: Text(l10n.settingsQuietHours),
-                    subtitle: Text(
-                      l10n.settingsQuietHoursHint(
-                        _hourLabel(context, settings['quiet_start'] as int),
-                        _hourLabel(context, settings['quiet_end'] as int),
-                      ),
-                    ),
-                    onTap: loaded
-                        ? () => _showQuietHoursPicker(
-                            context,
-                            settings['quiet_start'] as int,
-                            settings['quiet_end'] as int,
-                          )
-                        : null,
-                  ),
-                ],
-              );
-            },
-          ),
-          const Divider(),
-          _buildSectionHeader(l10n.settingsSectionSystem),
-          ListTile(
-            leading: const Icon(Icons.verified_user_outlined),
-            title: Text(l10n.reliabilityTitle),
-            subtitle: Text(l10n.reliabilitySubtitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const ReliabilityCheckPage(),
-              ),
-            ),
-          ),
-          const Divider(),
-          _buildSectionHeader(l10n.settingsSectionHyqviaTimer),
-          FutureBuilder<bool>(
-            future: SharedPreferences.getInstance().then(
-              PremedTimerSettings.isSuggested,
-            ),
-            builder: (context, snapshot) {
-              if (snapshot.hasError) return _loadErrorTile(context);
-              final loaded = snapshot.hasData;
-              final enabled = snapshot.data ?? true;
-              return SwitchListTile(
-                title: Text(l10n.settingsSuggestTimer),
-                subtitle: Text(l10n.settingsSuggestTimerHint),
-                value: enabled,
-                onChanged: loaded
-                    ? (val) async {
-                        final prefs = await SharedPreferences.getInstance();
-                        await PremedTimerSettings.setSuggested(prefs, val);
-                        if (!mounted) return;
-                        setState(() {});
-                      }
-                    : null,
-                secondary: const Icon(Icons.av_timer_rounded),
-              );
-            },
-          ),
-          FutureBuilder<int>(
-            future: SharedPreferences.getInstance().then(
-              PremedTimerSettings.minutes,
-            ),
-            builder: (context, snapshot) {
-              if (snapshot.hasError) return _loadErrorTile(context);
-              final loaded = snapshot.hasData;
-              final duration =
-                  snapshot.data ?? PremedTimerSettings.defaultMinutes;
-              return ListTile(
-                enabled: loaded,
-                leading: const Icon(Icons.timer_outlined),
-                title: Text(l10n.settingsPremedDuration),
-                subtitle: Text(l10n.settingsCurrentMinutes(duration)),
-                onTap: loaded
-                    ? () => _showDurationPicker(context, duration)
-                    : null,
-              );
-            },
-          ),
-          const Divider(),
-          _buildSectionHeader(l10n.settingsSectionLegal),
-          ListTile(
-            leading: const Icon(Icons.warning_amber_rounded),
-            title: Text(l10n.legalLiabilityTitle),
-            subtitle: Text(l10n.legalLiabilitySubtitle),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => _showLegalText(
-              context,
-              l10n.legalLiabilityTitle,
-              l10n.legalLiabilityBody,
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.qr_code_2_rounded),
-            title: Text(l10n.legalBatchDocumentationTitle),
-            subtitle: Text(l10n.legalBatchDocumentationSubtitle),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => _showLegalText(
-              context,
-              l10n.legalBatchDocumentationTitle,
-              l10n.legalBatchDocumentationLong,
-            ),
-          ),
-          if (AppLinks.impressumUrl != null ||
-              AppLinks.datenschutzUrl != null) ...[
-            if (AppLinks.impressumUrl != null)
-              ListTile(
-                leading: const Icon(Icons.gavel_outlined),
-                title: Text(l10n.legalImprint),
-                trailing: const Icon(Icons.open_in_new, size: 16),
-                onTap: () => launchUrl(
-                  Uri.parse(AppLinks.impressumUrl!),
-                  mode: LaunchMode.externalApplication,
-                ),
-              ),
-            if (AppLinks.datenschutzUrl != null)
-              ListTile(
-                leading: const Icon(Icons.privacy_tip_outlined),
-                title: Text(l10n.legalPrivacyPolicy),
-                trailing: const Icon(Icons.open_in_new, size: 16),
-                onTap: () => launchUrl(
-                  Uri.parse(AppLinks.datenschutzUrl!),
-                  mode: LaunchMode.externalApplication,
-                ),
-              ),
-          ],
-          const Divider(),
-          _buildSectionHeader(l10n.settingsSectionAbout),
-          FutureBuilder<PackageInfo>(
-            future: PackageInfo.fromPlatform(),
-            builder: (context, snapshot) {
-              final version = snapshot.data?.version ?? '...';
-              final buildNumber = snapshot.data?.buildNumber ?? '...';
-
-              return Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: scheme.primary.withValues(alpha: 0.1),
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      _aboutRow(
-                        context,
-                        icon: Icons.info_outline,
-                        label: l10n.settingsVersion,
-                        value: '$version ($buildNumber)',
-                      ),
-                      const SizedBox(height: 12),
-                      _aboutRow(
-                        context,
-                        icon: Icons.history,
-                        label: l10n.settingsBuildTimestamp,
-                        value: BuildConfig.buildTimestamp,
+                              status.lastSuccess!,
+                            ),
+                          ),
+                        ),
+                      if (status.lastAttempt != null &&
+                          (status.lastSuccess == null ||
+                              status.lastAttempt!.isAfter(status.lastSuccess!)))
+                        ListTile(
+                          leading: const Icon(Icons.access_time),
+                          title: Text(l10n.settingsLastAttempt),
+                          subtitle: Text(
+                            AppDateFormat.dateTime(
+                              context,
+                              status.lastAttempt!,
+                            ),
+                          ),
+                        ),
+                      ListTile(
+                        leading: const Icon(Icons.settings_backup_restore),
+                        title: Text(l10n.settingsRestoreBackup),
+                        subtitle: Text(l10n.settingsRestoreBackupHint),
+                        onTap: () => _showRestoreBackupDialog(context),
                       ),
                     ],
+                  );
+                },
+              ),
+              const Divider(),
+              _buildSectionHeader(l10n.settingsSectionReminders),
+              FutureBuilder<Map<String, dynamic>>(
+                future: _getReminderSettings(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) return _loadErrorTile(context);
+                  // Until the stored values are in, the tiles stay visible but
+                  // inert — a switch that shows a default and then flips is
+                  // worse than one that is briefly disabled.
+                  final loaded = snapshot.hasData;
+                  final settings =
+                      snapshot.data ??
+                      const {
+                        'snooze': true,
+                        'hourly': true,
+                        'snooze_interval': 15,
+                        'quiet_start': 22,
+                        'quiet_end': 6,
+                      };
+                  final snoozeInterval = settings['snooze_interval'] as int;
+                  final snoozeOn = settings['snooze'] == true;
+                  return Column(
+                    children: [
+                      SwitchListTile(
+                        title: Text(l10n.settingsSnooze),
+                        subtitle: Text(l10n.settingsSnoozeHint(snoozeInterval)),
+                        value: snoozeOn,
+                        onChanged: loaded
+                            ? (val) => _updateReminderSetting('snooze', val)
+                            : null,
+                        secondary: const Icon(Icons.snooze_rounded),
+                      ),
+                      if (snoozeOn)
+                        ListTile(
+                          enabled: loaded,
+                          leading: const Icon(Icons.timelapse_rounded),
+                          title: Text(l10n.settingsSnoozeInterval),
+                          subtitle: Text(
+                            l10n.settingsSnoozeIntervalCurrent(snoozeInterval),
+                          ),
+                          onTap: loaded
+                              ? () => _showSnoozeIntervalPicker(
+                                  context,
+                                  snoozeInterval,
+                                )
+                              : null,
+                        ),
+                      SwitchListTile(
+                        title: Text(l10n.settingsHourlyReminder),
+                        subtitle: Text(l10n.settingsHourlyReminderHint),
+                        value: settings['hourly'] == true,
+                        onChanged: loaded
+                            ? (val) => _updateReminderSetting('hourly', val)
+                            : null,
+                        secondary: const Icon(Icons.hourglass_bottom_rounded),
+                      ),
+                      ListTile(
+                        enabled: loaded,
+                        leading: const Icon(Icons.nightlight_round),
+                        title: Text(l10n.settingsQuietHours),
+                        subtitle: Text(
+                          l10n.settingsQuietHoursHint(
+                            _hourLabel(context, settings['quiet_start'] as int),
+                            _hourLabel(context, settings['quiet_end'] as int),
+                          ),
+                        ),
+                        onTap: loaded
+                            ? () => _showQuietHoursPicker(
+                                context,
+                                settings['quiet_start'] as int,
+                                settings['quiet_end'] as int,
+                              )
+                            : null,
+                      ),
+                    ],
+                  );
+                },
+              ),
+              const Divider(),
+              _buildSectionHeader(l10n.settingsSectionSystem),
+              ListTile(
+                leading: const Icon(Icons.verified_user_outlined),
+                title: Text(l10n.reliabilityTitle),
+                subtitle: Text(l10n.reliabilitySubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ReliabilityCheckPage(),
                   ),
                 ),
-              );
-            },
+              ),
+              const Divider(),
+              _buildSectionHeader(l10n.settingsSectionHyqviaTimer),
+              FutureBuilder<bool>(
+                future: SharedPreferences.getInstance().then(
+                  PremedTimerSettings.isSuggested,
+                ),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) return _loadErrorTile(context);
+                  final loaded = snapshot.hasData;
+                  final enabled = snapshot.data ?? true;
+                  return SwitchListTile(
+                    title: Text(l10n.settingsSuggestTimer),
+                    subtitle: Text(l10n.settingsSuggestTimerHint),
+                    value: enabled,
+                    onChanged: loaded
+                        ? (val) async {
+                            final prefs = await SharedPreferences.getInstance();
+                            await PremedTimerSettings.setSuggested(prefs, val);
+                            if (!mounted) return;
+                            setState(() {});
+                          }
+                        : null,
+                    secondary: const Icon(Icons.av_timer_rounded),
+                  );
+                },
+              ),
+              FutureBuilder<int>(
+                future: SharedPreferences.getInstance().then(
+                  PremedTimerSettings.minutes,
+                ),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) return _loadErrorTile(context);
+                  final loaded = snapshot.hasData;
+                  final duration =
+                      snapshot.data ?? PremedTimerSettings.defaultMinutes;
+                  return ListTile(
+                    enabled: loaded,
+                    leading: const Icon(Icons.timer_outlined),
+                    title: Text(l10n.settingsPremedDuration),
+                    subtitle: Text(l10n.settingsCurrentMinutes(duration)),
+                    onTap: loaded
+                        ? () => _showDurationPicker(context, duration)
+                        : null,
+                  );
+                },
+              ),
+              const Divider(),
+              _buildSectionHeader(l10n.settingsSectionLegal),
+              ListTile(
+                leading: const Icon(Icons.warning_amber_rounded),
+                title: Text(l10n.legalLiabilityTitle),
+                subtitle: Text(l10n.legalLiabilitySubtitle),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => _showLegalText(
+                  context,
+                  l10n.legalLiabilityTitle,
+                  l10n.legalLiabilityBody,
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.qr_code_2_rounded),
+                title: Text(l10n.legalBatchDocumentationTitle),
+                subtitle: Text(l10n.legalBatchDocumentationSubtitle),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => _showLegalText(
+                  context,
+                  l10n.legalBatchDocumentationTitle,
+                  l10n.legalBatchDocumentationLong,
+                ),
+              ),
+              if (AppLinks.impressumUrl != null ||
+                  AppLinks.datenschutzUrl != null) ...[
+                if (AppLinks.impressumUrl != null)
+                  ListTile(
+                    leading: const Icon(Icons.gavel_outlined),
+                    title: Text(l10n.legalImprint),
+                    trailing: const Icon(Icons.open_in_new, size: 16),
+                    onTap: () => launchUrl(
+                      Uri.parse(AppLinks.impressumUrl!),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                  ),
+                if (AppLinks.datenschutzUrl != null)
+                  ListTile(
+                    leading: const Icon(Icons.privacy_tip_outlined),
+                    title: Text(l10n.legalPrivacyPolicy),
+                    trailing: const Icon(Icons.open_in_new, size: 16),
+                    onTap: () => launchUrl(
+                      Uri.parse(AppLinks.datenschutzUrl!),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                  ),
+              ],
+              const Divider(),
+              _buildSectionHeader(l10n.settingsSectionAbout),
+              FutureBuilder<PackageInfo>(
+                future: PackageInfo.fromPlatform(),
+                builder: (context, snapshot) {
+                  final version = snapshot.data?.version ?? '...';
+                  final buildNumber = snapshot.data?.buildNumber ?? '...';
+
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: scheme.primary.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: scheme.primary.withValues(alpha: 0.1),
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          _aboutRow(
+                            context,
+                            icon: Icons.info_outline,
+                            label: l10n.settingsVersion,
+                            value: '$version ($buildNumber)',
+                          ),
+                          const SizedBox(height: 12),
+                          _aboutRow(
+                            context,
+                            icon: Icons.history,
+                            label: l10n.settingsBuildTimestamp,
+                            value: BuildConfig.buildTimestamp,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.security),
+                title: Text(l10n.settingsPrivacy),
+                subtitle: Text(l10n.settingsPrivacyHint),
+              ),
+              // Clearance for the floating navigation bar, same as the other tabs.
+              SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom),
+            ],
           ),
-          ListTile(
-            leading: const Icon(Icons.security),
-            title: Text(l10n.settingsPrivacy),
-            subtitle: Text(l10n.settingsPrivacyHint),
-          ),
-          // Clearance for the floating navigation bar, same as the other tabs.
-          const SizedBox(height: 120),
         ],
       ),
     );
@@ -564,22 +577,8 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Text(
-        title.toUpperCase(),
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.bold,
-          // The brand blue at text-safe contrast; `colorScheme.primary` itself
-          // does not reach WCAG AA at this size.
-          color: AppStatusColors.of(context).accentText,
-          letterSpacing: 1.1,
-        ),
-      ),
-    );
-  }
+  Widget _buildSectionHeader(String title) =>
+      Padding(padding: const EdgeInsets.all(16), child: SectionHeading(title));
 
   /// Title line of a bottom sheet.
   Widget _sheetTitle(String title) {

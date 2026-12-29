@@ -112,23 +112,11 @@ class _AddItemPageState extends State<AddItemPage> {
     required String labelText,
     String? hintText,
     Widget? prefixIcon,
-    bool tinted = false,
   }) {
-    final colorScheme = Theme.of(context).colorScheme;
     return InputDecoration(
       labelText: labelText,
       hintText: hintText,
       prefixIcon: prefixIcon,
-      filled: true,
-      fillColor: tinted
-          ? colorScheme.primary.withValues(alpha: 0.04)
-          : colorScheme.surface,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(
-          color: colorScheme.primary.withValues(alpha: tinted ? 0.1 : 0.2),
-        ),
-      ),
     );
   }
 
@@ -196,7 +184,6 @@ class _AddItemPageState extends State<AddItemPage> {
                   isExpanded: true,
                   decoration: _decoration(
                     labelText: context.l10n.fieldDosageForm,
-                    tinted: true,
                   ),
                   items: [
                     DropdownMenuItem(
@@ -247,7 +234,6 @@ class _AddItemPageState extends State<AddItemPage> {
                   decoration: _decoration(
                     labelText: context.l10n.fieldStrength,
                     hintText: context.l10n.fieldStrengthHint,
-                    tinted: true,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -258,7 +244,6 @@ class _AddItemPageState extends State<AddItemPage> {
                   decoration: _decoration(
                     labelText: context.l10n.fieldPznOptional,
                     hintText: context.l10n.fieldPznHint,
-                    tinted: true,
                   ),
                 ),
               ],
@@ -312,12 +297,7 @@ class _AddItemPageState extends State<AddItemPage> {
               const SizedBox(height: 32),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(50),
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  minimumSize: const Size.fromHeight(52),
                 ),
                 onPressed: _isSaving ? null : _save,
                 child: Text(context.l10n.actionSave),
