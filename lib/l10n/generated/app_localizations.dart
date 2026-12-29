@@ -434,12 +434,6 @@ abstract class AppLocalizations {
   /// **'Save infusion & deduct stock'**
   String get addInfusionSaveAndDeductStock;
 
-  /// Input label for the medication's batch/lot number
-  ///
-  /// In en, this message translates to:
-  /// **'Batch number / barcode'**
-  String get fieldBatchNumber;
-
   /// Placeholder for the batch number field
   ///
   /// In en, this message translates to:
@@ -1366,7 +1360,7 @@ abstract class AppLocalizations {
   /// Dropdown option for ordering supplies without any medication
   ///
   /// In en, this message translates to:
-  /// **'Order supplies only (no medication)'**
+  /// **'No medication'**
   String get shoppingWizardSuppliesOnly;
 
   /// Input label for how much of the medication to order
@@ -2725,12 +2719,6 @@ abstract class AppLocalizations {
   /// **'Backup of the CIDP Buddy database from {date}'**
   String shareBackupText(String date);
 
-  /// Tooltip for the app bar icon button that opens the statistics page from the diary
-  ///
-  /// In en, this message translates to:
-  /// **'Statistics'**
-  String get tooltipOpenStatistics;
-
   /// Tooltip for the icon button that edits a pending medication order on the dashboard
   ///
   /// In en, this message translates to:
@@ -3923,6 +3911,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Overdue since {date}'**
   String inventoryOverdueSince(String date);
+
+  /// Title of the page that leads to statistics, reports and searches, and label of the button opening it
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get insightsTitle;
+
+  /// Describes the statistics page
+  ///
+  /// In en, this message translates to:
+  /// **'Dose per month and totals for each medication'**
+  String get insightsStatistics;
+
+  /// Describes the report for the doctor
+  ///
+  /// In en, this message translates to:
+  /// **'Your diary as a PDF for the next appointment'**
+  String get insightsReport;
+
+  /// Describes the recall search
+  ///
+  /// In en, this message translates to:
+  /// **'Check whether you had a recalled batch'**
+  String get insightsRecall;
+
+  /// Caption above the two blood pressure fields; names the unit
+  ///
+  /// In en, this message translates to:
+  /// **'Blood pressure in mmHg'**
+  String get bloodPressureCaption;
+
+  /// Blood pressure field; the unit stands above it
+  ///
+  /// In en, this message translates to:
+  /// **'Systolic'**
+  String get fieldSystolicShort;
+
+  /// Blood pressure field; the unit stands above it
+  ///
+  /// In en, this message translates to:
+  /// **'Diastolic'**
+  String get fieldDiastolicShort;
 }
 
 class _AppLocalizationsDelegate

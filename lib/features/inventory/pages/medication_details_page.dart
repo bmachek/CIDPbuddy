@@ -149,38 +149,13 @@ class MedicationDetailsPage extends StatelessWidget {
           body: CustomScrollView(
             slivers: [
               SliverAppBar.large(
-                title: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        medication.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (medication.dosage.isNotEmpty) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colorScheme.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          medication.dosage,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: status.accentText,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+                // Two lines, and small enough for them to fit the collapsed
+                // bar as well: names tell strengths apart at their end.
+                title: Text(
+                  medication.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 20, height: 1.2),
                 ),
                 pinned: true,
                 actions: [
@@ -190,47 +165,63 @@ class MedicationDetailsPage extends StatelessWidget {
                     onPressed: () =>
                         _showEditMedicationDialog(context, db, medication),
                   ),
-                  if (medication.discontinuedAt == null)
-                    IconButton(
-                      icon: Icon(
-                        Icons.heart_broken_outlined,
-                        color: colorScheme.primary,
+                  PopupMenuButton<VoidCallback>(
+                    onSelected: (action) => action(),
+                    itemBuilder: (_) => [
+                      if (medication.discontinuedAt == null)
+                        PopupMenuItem(
+                          value: () => _confirmDiscontinueMedication(
+                            context,
+                            invProvider,
+                            medication,
+                          ),
+                          child: _menuRow(
+                            Icons.do_not_disturb_on_outlined,
+                            context.l10n.medDetailsDiscontinueMedication,
+                          ),
+                        )
+                      else
+                        PopupMenuItem(
+                          value: () => _confirmReenrollMedication(
+                            context,
+                            invProvider,
+                            medication,
+                          ),
+                          child: _menuRow(
+                            Icons.add_moderator_outlined,
+                            context.l10n.medDetailsReenroll,
+                          ),
+                        ),
+                      PopupMenuItem(
+                        value: () => _confirmDeleteMedication(
+                          context,
+                          invProvider,
+                          medication,
+                        ),
+                        child: _menuRow(
+                          Icons.delete_outline_rounded,
+                          context.l10n.medDetailsDeleteCompletely,
+                          color: colorScheme.error,
+                        ),
                       ),
-                      onPressed: () => _confirmDiscontinueMedication(
-                        context,
-                        invProvider,
-                        medication,
-                      ),
-                      tooltip: context.l10n.medDetailsDiscontinue,
-                    )
-                  else
-                    IconButton(
-                      icon: Icon(
-                        Icons.add_moderator_outlined,
-                        color: colorScheme.tertiary,
-                      ),
-                      onPressed: () => _confirmReenrollMedication(
-                        context,
-                        invProvider,
-                        medication,
-                      ),
-                      tooltip: context.l10n.medDetailsReenroll,
-                    ),
-                  IconButton(
-                    icon: Icon(
-                      Icons.delete_outline_rounded,
-                      color: colorScheme.error,
-                    ),
-                    onPressed: () => _confirmDeleteMedication(
-                      context,
-                      invProvider,
-                      medication,
-                    ),
-                    tooltip: context.l10n.medDetailsDeleteCompletely,
+                    ],
                   ),
                   const SizedBox(width: 8),
                 ],
               ),
+              if (medication.dosage.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      medication.dosage,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: status.accentText,
+                      ),
+                    ),
+                  ),
+                ),
               if (medication.discontinuedAt != null)
                 SliverToBoxAdapter(
                   child: Container(
@@ -476,7 +467,7 @@ class MedicationDetailsPage extends StatelessWidget {
                           invProvider,
                           medication,
                         ),
-                        icon: const Icon(Icons.heart_broken_outlined),
+                        icon: const Icon(Icons.do_not_disturb_on_outlined),
                         label: Text(
                           context.l10n.medDetailsDiscontinueMedication,
                           textAlign: TextAlign.center,
@@ -549,6 +540,16 @@ class MedicationDetailsPage extends StatelessWidget {
       },
     );
   }
+
+  static Widget _menuRow(IconData icon, String text, {Color? color}) => Row(
+    children: [
+      Icon(icon, color: color),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Text(text, style: TextStyle(color: color)),
+      ),
+    ],
+  );
 
   Widget _buildSectionHeader(BuildContext context, String title) {
     return Text(

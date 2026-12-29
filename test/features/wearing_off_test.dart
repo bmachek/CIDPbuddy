@@ -1,5 +1,5 @@
 import 'package:cidpbuddy/core/database/database.dart';
-import 'package:cidpbuddy/features/diary/pages/statistics_page.dart';
+import 'package:cidpbuddy/features/diary/pages/insights_page.dart';
 import 'package:cidpbuddy/features/diary/pages/wearing_off_page.dart';
 import 'package:cidpbuddy/features/diary/services/wearing_off.dart';
 import 'package:drift/drift.dart' show Value;
@@ -169,7 +169,7 @@ void main() {
       }
       await app.pumpPage(
         tester,
-        const StatisticsPage(),
+        const InsightsPage(),
         size: const Size(600, 2400),
       );
       await tester.tap(find.text('Wearing-off radar'));

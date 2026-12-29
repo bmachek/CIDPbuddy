@@ -341,7 +341,7 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
                         child: TextFormField(
                           controller: _batchController,
                           decoration: _fieldDecoration(
-                            labelText: context.l10n.fieldBatchNumber,
+                            labelText: context.l10n.fieldBatchNumberShort,
                             hintText: context.l10n.fieldBatchNumberHint,
                             icon: Icons.qr_code_rounded,
                           ),

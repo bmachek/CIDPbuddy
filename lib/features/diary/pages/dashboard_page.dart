@@ -525,7 +525,9 @@ class _DashboardPageState extends State<DashboardPage> {
     required VoidCallback? onPressed,
     double iconSize = 24,
     double leadingSize = 48,
+    bool isMainAction = false,
   }) {
+    final scheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -579,10 +581,14 @@ class _DashboardPageState extends State<DashboardPage> {
               borderRadius: BorderRadius.circular(16),
             ),
             elevation: 0,
-            backgroundColor: Theme.of(context).colorScheme.surface,
-            foregroundColor: accentColor,
+            // Not the accent colour: that is red for a missed intake, and
+            // confirming it must not look like deleting.
+            backgroundColor: isMainAction ? scheme.primary : scheme.surface,
+            foregroundColor: isMainAction ? scheme.onPrimary : accentColor,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            side: BorderSide(color: accentColor.withValues(alpha: 0.3)),
+            side: isMainAction
+                ? null
+                : BorderSide(color: accentColor.withValues(alpha: 0.3)),
           ),
           child: Text(
             buttonLabel,
@@ -697,6 +703,7 @@ class _DashboardPageState extends State<DashboardPage> {
       icon: isPill ? Icons.medication_rounded : Icons.vaccines_rounded,
       iconSize: 28,
       leadingSize: 52,
+      isMainAction: true,
       title: med.name,
       subtitle: statusText,
       subtitleColor: statusColor,

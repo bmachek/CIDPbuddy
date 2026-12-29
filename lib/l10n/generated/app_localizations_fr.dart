@@ -192,9 +192,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Enregistrer et décompter du stock';
 
   @override
-  String get fieldBatchNumber => 'Numéro de lot / code-barres';
-
-  @override
   String get fieldBatchNumberHint => 'Scanner ou saisir';
 
   @override
@@ -724,8 +721,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ajustez votre commande et les consommables associés.';
 
   @override
-  String get shoppingWizardSuppliesOnly =>
-      'Commander uniquement des consommables (aucun médicament)';
+  String get shoppingWizardSuppliesOnly => 'Sans médicament';
 
   @override
   String shoppingWizardOrderQuantity(String unit) {
@@ -1527,9 +1523,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get tooltipOpenStatistics => 'Statistiques';
-
-  @override
   String get tooltipEditOrder => 'Modifier la commande';
 
   @override
@@ -2291,4 +2284,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String inventoryOverdueSince(String date) {
     return 'En retard depuis le $date';
   }
+
+  @override
+  String get insightsTitle => 'Analyses';
+
+  @override
+  String get insightsStatistics => 'Dose par mois et totaux par médicament';
+
+  @override
+  String get insightsReport =>
+      'Ton journal en PDF pour le prochain rendez-vous';
+
+  @override
+  String get insightsRecall => 'Vérifier si tu as reçu un lot rappelé';
+
+  @override
+  String get bloodPressureCaption => 'Tension artérielle en mmHg';
+
+  @override
+  String get fieldSystolicShort => 'Systolique';
+
+  @override
+  String get fieldDiastolicShort => 'Diastolique';
 }
