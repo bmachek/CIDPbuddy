@@ -3042,5 +3042,90 @@
         "type": "int"
       }
     }
+  },
+  "recallTitle": "Recall search",
+  "@recallTitle": {
+    "description": "Title of the page that looks up a recalled batch number, and tooltip of the button leading there"
+  },
+  "recallIntro": "Has a batch been recalled? Enter its number to see whether and when you had it.",
+  "@recallIntro": {
+    "description": "Explains the recall search"
+  },
+  "recallFieldHint": "Separate several numbers with commas",
+  "@recallFieldHint": {
+    "description": "Helper text below the search field"
+  },
+  "recallTooShort": "Enter at least {count} characters.",
+  "@recallTooShort": {
+    "description": "Shown while the entered number is too short to search",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recallFound": "{batch}: you had this batch",
+  "@recallFound": {
+    "description": "Result heading: the batch was recorded",
+    "placeholders": {
+      "batch": {
+        "type": "String"
+      }
+    }
+  },
+  "recallSimilar": "{batch}: only similar numbers found",
+  "@recallSimilar": {
+    "description": "Result heading: only similar batch numbers were recorded",
+    "placeholders": {
+      "batch": {
+        "type": "String"
+      }
+    }
+  },
+  "recallNotFound": "{batch}: not recorded in the app",
+  "@recallNotFound": {
+    "description": "Result heading: nothing recorded matches",
+    "placeholders": {
+      "batch": {
+        "type": "String"
+      }
+    }
+  },
+  "recallNotFoundHint": "This is not an all-clear: the app only knows the batches you entered. Check the spelling and your paper records.",
+  "@recallNotFoundHint": {
+    "description": "Explains that not found is no all-clear"
+  },
+  "recallCompare": "Similar numbers, please compare character by character:",
+  "@recallCompare": {
+    "description": "Heading above similar batch numbers"
+  },
+  "recallMissing": "{count, plural, =1{1 infusion without a batch number} other{{count} infusions without a batch number}}",
+  "@recallMissing": {
+    "description": "Expandable row: doses that cannot be checked",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recallMissingHint": "The search cannot check these.",
+  "@recallMissingHint": {
+    "description": "Subtitle of recallMissing"
+  },
+  "recallAdvice": "Affected or unsure? Ask your doctor or pharmacy before changing anything about your treatment.",
+  "@recallAdvice": {
+    "description": "Advice at the bottom of the recall search"
+  },
+  "recallAll": "All recorded batches",
+  "@recallAll": {
+    "description": "Heading of the list of all recorded batches"
+  },
+  "recallEmpty": "No batch numbers recorded yet. You can add them when you log an infusion.",
+  "@recallEmpty": {
+    "description": "Shown when no batch number was ever recorded"
+  },
+  "recallClear": "Clear search",
+  "@recallClear": {
+    "description": "Tooltip: empties the search field"
   }
 }

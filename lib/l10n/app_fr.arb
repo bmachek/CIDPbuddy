@@ -589,5 +589,20 @@
   "nerdForecastEmpty": "Une prévision nécessite un médicament avec un planning actif.",
   "nerdWithOrders": "Avec les commandes en cours : jusqu’au {date}",
   "nerdOutOfStock": "Épuisé",
-  "nerdDaysLeft": "{count, plural, =0{0 jour} =1{1 jour} other{{count} jours}}"
+  "nerdDaysLeft": "{count, plural, =0{0 jour} =1{1 jour} other{{count} jours}}",
+  "recallTitle": "Recherche de rappel",
+  "recallIntro": "Un lot a été rappelé ? Saisis son numéro pour voir si et quand tu l’as reçu.",
+  "recallFieldHint": "Sépare plusieurs numéros par des virgules",
+  "recallTooShort": "Saisis au moins {count} caractères.",
+  "recallFound": "{batch} : tu as reçu ce lot",
+  "recallSimilar": "{batch} : seuls des numéros proches ont été trouvés",
+  "recallNotFound": "{batch} : non enregistré dans l’app",
+  "recallNotFoundHint": "Cela n’écarte pas le risque : l’app ne connaît que les lots que tu as saisis. Vérifie l’orthographe et tes documents papier.",
+  "recallCompare": "Numéros proches, à comparer caractère par caractère :",
+  "recallMissing": "{count, plural, =1{1 perfusion sans numéro de lot} other{{count} perfusions sans numéro de lot}}",
+  "recallMissingHint": "La recherche ne peut pas les vérifier.",
+  "recallAdvice": "Concerné ou pas sûr ? Demande à ton médecin ou à ta pharmacie avant de modifier ton traitement.",
+  "recallAll": "Tous les lots enregistrés",
+  "recallEmpty": "Aucun numéro de lot enregistré. Tu peux l’indiquer en saisissant une perfusion.",
+  "recallClear": "Effacer la recherche"
 }

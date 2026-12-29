@@ -2099,4 +2099,70 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recallTitle => 'Ricerca richiami';
+
+  @override
+  String get recallIntro =>
+      'È stato richiamato un lotto? Inserisci il numero per vedere se e quando l’hai ricevuto.';
+
+  @override
+  String get recallFieldHint => 'Separa più numeri con una virgola';
+
+  @override
+  String recallTooShort(int count) {
+    return 'Inserisci almeno $count caratteri.';
+  }
+
+  @override
+  String recallFound(String batch) {
+    return '$batch: hai ricevuto questo lotto';
+  }
+
+  @override
+  String recallSimilar(String batch) {
+    return '$batch: trovati solo numeri simili';
+  }
+
+  @override
+  String recallNotFound(String batch) {
+    return '$batch: non registrato nell’app';
+  }
+
+  @override
+  String get recallNotFoundHint =>
+      'Non è un cessato allarme: l’app conosce solo i lotti che hai inserito. Controlla la grafia e i tuoi documenti cartacei.';
+
+  @override
+  String get recallCompare =>
+      'Numeri simili, da confrontare carattere per carattere:';
+
+  @override
+  String recallMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count infusioni senza numero di lotto',
+      one: '1 infusione senza numero di lotto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recallMissingHint => 'La ricerca non può verificarle.';
+
+  @override
+  String get recallAdvice =>
+      'Ti riguarda o hai dubbi? Chiedi al medico o in farmacia prima di modificare la terapia.';
+
+  @override
+  String get recallAll => 'Tutti i lotti registrati';
+
+  @override
+  String get recallEmpty =>
+      'Nessun numero di lotto registrato. Puoi indicarlo quando registri un’infusione.';
+
+  @override
+  String get recallClear => 'Cancella ricerca';
 }

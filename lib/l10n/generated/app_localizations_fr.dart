@@ -2105,4 +2105,70 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recallTitle => 'Recherche de rappel';
+
+  @override
+  String get recallIntro =>
+      'Un lot a été rappelé ? Saisis son numéro pour voir si et quand tu l’as reçu.';
+
+  @override
+  String get recallFieldHint => 'Sépare plusieurs numéros par des virgules';
+
+  @override
+  String recallTooShort(int count) {
+    return 'Saisis au moins $count caractères.';
+  }
+
+  @override
+  String recallFound(String batch) {
+    return '$batch : tu as reçu ce lot';
+  }
+
+  @override
+  String recallSimilar(String batch) {
+    return '$batch : seuls des numéros proches ont été trouvés';
+  }
+
+  @override
+  String recallNotFound(String batch) {
+    return '$batch : non enregistré dans l’app';
+  }
+
+  @override
+  String get recallNotFoundHint =>
+      'Cela n’écarte pas le risque : l’app ne connaît que les lots que tu as saisis. Vérifie l’orthographe et tes documents papier.';
+
+  @override
+  String get recallCompare =>
+      'Numéros proches, à comparer caractère par caractère :';
+
+  @override
+  String recallMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perfusions sans numéro de lot',
+      one: '1 perfusion sans numéro de lot',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recallMissingHint => 'La recherche ne peut pas les vérifier.';
+
+  @override
+  String get recallAdvice =>
+      'Concerné ou pas sûr ? Demande à ton médecin ou à ta pharmacie avant de modifier ton traitement.';
+
+  @override
+  String get recallAll => 'Tous les lots enregistrés';
+
+  @override
+  String get recallEmpty =>
+      'Aucun numéro de lot enregistré. Tu peux l’indiquer en saisissant une perfusion.';
+
+  @override
+  String get recallClear => 'Effacer la recherche';
 }

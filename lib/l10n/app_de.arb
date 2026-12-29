@@ -589,5 +589,20 @@
   "nerdForecastEmpty": "Für eine Prognose braucht es ein Medikament mit aktivem Zeitplan.",
   "nerdWithOrders": "Mit offenen Bestellungen: bis {date}",
   "nerdOutOfStock": "Aufgebraucht",
-  "nerdDaysLeft": "{count, plural, =1{1 Tag} other{{count} Tage}}"
+  "nerdDaysLeft": "{count, plural, =1{1 Tag} other{{count} Tage}}",
+  "recallTitle": "Rückrufsuche",
+  "recallIntro": "Wurde eine Charge zurückgerufen? Gib ihre Nummer ein und sieh, ob und wann du sie hattest.",
+  "recallFieldHint": "Mehrere Nummern mit Komma trennen",
+  "recallTooShort": "Gib mindestens {count} Zeichen ein.",
+  "recallFound": "{batch}: Diese Charge hattest du",
+  "recallSimilar": "{batch}: nur ähnliche Nummern gefunden",
+  "recallNotFound": "{batch}: nicht in der App erfasst",
+  "recallNotFoundHint": "Das ist keine Entwarnung: Die App kennt nur Chargen, die du eingetragen hast. Prüfe die Schreibweise und deine Papierunterlagen.",
+  "recallCompare": "Ähnliche Nummern, bitte Zeichen für Zeichen vergleichen:",
+  "recallMissing": "{count, plural, =1{1 Infusion ohne Chargennummer} other{{count} Infusionen ohne Chargennummer}}",
+  "recallMissingHint": "Diese kann die Suche nicht prüfen.",
+  "recallAdvice": "Betroffen oder unsicher? Frag deine Arztpraxis oder Apotheke, bevor du etwas an deiner Behandlung änderst.",
+  "recallAll": "Alle erfassten Chargen",
+  "recallEmpty": "Noch keine Chargennummern erfasst. Du kannst sie beim Eintragen einer Infusion angeben.",
+  "recallClear": "Suche leeren"
 }
