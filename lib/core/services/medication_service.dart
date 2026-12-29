@@ -12,7 +12,12 @@ class MedicationService {
                   t.medicationId.equals(medicationId) & t.isActive.equals(true),
             ))
             .get();
+    return dailyRequirement(activeSchedules);
+  }
 
+  /// Average consumption per day of [activeSchedules], which all have to
+  /// belong to the same medication.
+  static double dailyRequirement(Iterable<InfusionSchedule> activeSchedules) {
     double dailyReq = 0;
     for (var s in activeSchedules) {
       final intakeCount =

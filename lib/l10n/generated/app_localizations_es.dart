@@ -2006,4 +2006,96 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reportDose => 'Dosis';
+
+  @override
+  String get nerdTitle => 'Estadísticas frikis';
+
+  @override
+  String get nerdCardSubtitle =>
+      'Contador total, mapa del año y previsión de existencias';
+
+  @override
+  String get nerdLifetime => 'Contador total';
+
+  @override
+  String nerdSince(String date) {
+    return 'Todo lo registrado en la app desde el $date';
+  }
+
+  @override
+  String get nerdInfusions => 'Infusiones';
+
+  @override
+  String get nerdBatches => 'Lotes distintos';
+
+  @override
+  String get nerdEntries => 'Entradas del diario';
+
+  @override
+  String get nerdStreak => 'Racha más larga del diario (días)';
+
+  @override
+  String get nerdWeekday => 'Día de infusión más frecuente';
+
+  @override
+  String get nerdInterval => 'Intervalo habitual entre infusiones (días)';
+
+  @override
+  String nerdDoseTotal(String amount, String count) {
+    return '$amount en $count dosis';
+  }
+
+  @override
+  String get nerdHeatmap => 'Tu año';
+
+  @override
+  String get nerdHeatmapHint =>
+      'Cada casilla es un día, coloreado según la escala de abajo. Desliza para ver meses anteriores, toca un día para ver los detalles.';
+
+  @override
+  String get nerdNoRating => 'Sin valoración';
+
+  @override
+  String get nerdInfusionDay => 'Infusión';
+
+  @override
+  String nerdScore(String symptom, String score) {
+    return '$symptom: $score de 10';
+  }
+
+  @override
+  String get nerdPreviousDay => 'Día anterior';
+
+  @override
+  String get nerdNextDay => 'Día siguiente';
+
+  @override
+  String get nerdForecast => 'Previsión de existencias';
+
+  @override
+  String get nerdForecastHint =>
+      'Días restantes si sigues tu plan. Arriba, lo que se acaba primero.';
+
+  @override
+  String get nerdForecastEmpty =>
+      'Para una previsión hace falta un medicamento con un plan activo.';
+
+  @override
+  String nerdWithOrders(String date) {
+    return 'Con los pedidos abiertos: hasta el $date';
+  }
+
+  @override
+  String get nerdOutOfStock => 'Agotado';
+
+  @override
+  String nerdDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return '$_temp0';
+  }
 }

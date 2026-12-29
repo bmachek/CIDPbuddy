@@ -1988,4 +1988,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportDose => 'Dose';
+
+  @override
+  String get nerdTitle => 'Nerd stats';
+
+  @override
+  String get nerdCardSubtitle =>
+      'Lifetime counter, year heatmap and stock forecast';
+
+  @override
+  String get nerdLifetime => 'Lifetime counter';
+
+  @override
+  String nerdSince(String date) {
+    return 'Everything recorded in the app since $date';
+  }
+
+  @override
+  String get nerdInfusions => 'Infusions';
+
+  @override
+  String get nerdBatches => 'Different batches';
+
+  @override
+  String get nerdEntries => 'Diary entries';
+
+  @override
+  String get nerdStreak => 'Longest diary streak (days)';
+
+  @override
+  String get nerdWeekday => 'Most common infusion day';
+
+  @override
+  String get nerdInterval => 'Usual gap between infusions (days)';
+
+  @override
+  String nerdDoseTotal(String amount, String count) {
+    return '$amount in $count doses';
+  }
+
+  @override
+  String get nerdHeatmap => 'Your year';
+
+  @override
+  String get nerdHeatmapHint =>
+      'Each square is one day, coloured by the scale below. Swipe for earlier months, tap a day for details.';
+
+  @override
+  String get nerdNoRating => 'No rating';
+
+  @override
+  String get nerdInfusionDay => 'Infusion';
+
+  @override
+  String nerdScore(String symptom, String score) {
+    return '$symptom: $score of 10';
+  }
+
+  @override
+  String get nerdPreviousDay => 'Previous day';
+
+  @override
+  String get nerdNextDay => 'Next day';
+
+  @override
+  String get nerdForecast => 'Stock forecast';
+
+  @override
+  String get nerdForecastHint =>
+      'Days left if you stick to your schedule. The one that runs out first is on top.';
+
+  @override
+  String get nerdForecastEmpty =>
+      'A forecast needs a medication with an active schedule.';
+
+  @override
+  String nerdWithOrders(String date) {
+    return 'With open orders: until $date';
+  }
+
+  @override
+  String get nerdOutOfStock => 'Used up';
+
+  @override
+  String nerdDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
 }
