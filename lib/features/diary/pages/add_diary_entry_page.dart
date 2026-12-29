@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import 'package:drift/drift.dart' as drift;
 import '../../../core/database/database.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
+import 'package:cidpbuddy/features/diary/providers/diary_provider.dart';
+import 'package:cidpbuddy/features/diary/services/symptoms.dart';
 import 'package:cidpbuddy/core/widgets/section_heading.dart';
 import 'package:cidpbuddy/core/widgets/picker_field.dart';
 
@@ -235,27 +237,27 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
                   SectionHeading(context.l10n.sectionSymptoms),
                   const SizedBox(height: 8),
                   _buildSymptomRating(
-                    context.l10n.symptomStrength,
+                    Symptom.strength,
                     _strength,
                     (val) => setState(() => _strength = val),
                   ),
                   _buildSymptomRating(
-                    context.l10n.symptomSensory,
+                    Symptom.sensory,
                     _sensory,
                     (val) => setState(() => _sensory = val),
                   ),
                   _buildSymptomRating(
-                    context.l10n.symptomFatigue,
+                    Symptom.fatigue,
                     _fatigue,
                     (val) => setState(() => _fatigue = val),
                   ),
                   _buildSymptomRating(
-                    context.l10n.symptomPain,
+                    Symptom.pain,
                     _pain,
                     (val) => setState(() => _pain = val),
                   ),
                   _buildSymptomRating(
-                    context.l10n.symptomBalance,
+                    Symptom.balance,
                     _balance,
                     (val) => setState(() => _balance = val),
                   ),
@@ -353,10 +355,12 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
   /// Ten buttons rather than a slider: nothing looks chosen before the first
   /// tap, and a button is easier to hit with a tremor than a slider stop.
   Widget _buildSymptomRating(
-    String label,
+    Symptom symptom,
     double? value,
     ValueChanged<double?> onChanged,
   ) {
+    final label = symptom.label(context.l10n);
+    final highIsGood = context.watch<DiaryProvider>().highIsGood(symptom);
     final score = value?.round();
     final numberFormat = NumberFormat.decimalPattern(context.localeTag);
     final l10n = context.l10n;
@@ -418,6 +422,14 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
             ),
           ),
         ),
+        if (highIsGood != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              symptom.scaleLegend(l10n, highIsGood: highIsGood),
+              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+            ),
+          ),
         for (final first in [1, 6]) ...[
           Row(
             children: [
@@ -428,7 +440,10 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
                     label: l10n.symptomScoreLabel(label, i),
                     text: numberFormat.format(i),
                     selected: i == score,
-                    onTap: () => onChanged(i.toDouble()),
+                    onTap: () {
+                      onChanged(i.toDouble());
+                      if (highIsGood == null) _askDirection(symptom);
+                    },
                   ),
                 ),
               ],
@@ -438,6 +453,48 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
         ],
       ],
     );
+  }
+
+  /// Strength, sensation and balance can be rated either way round. Asked at
+  /// the first rating, so that the legend is there from then on. Skipping
+  /// keeps the score; the next rating asks again.
+  Future<void> _askDirection(Symptom symptom) async {
+    final diary = context.read<DiaryProvider>();
+    final l10n = context.l10n;
+    final (best, worst) = symptom.scaleEnds(l10n);
+    final ten = NumberFormat.decimalPattern(context.localeTag).format(10);
+    final highIsGood = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(l10n.wearingOffDirectionQuestion(symptom.label(l10n))),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.symptomScaleQuestionBody),
+            const SizedBox(height: 16),
+            for (final (value, meaning) in [(true, best), (false, worst)]) ...[
+              OutlinedButton(
+                onPressed: () => Navigator.pop(context, value),
+                child: Text(
+                  l10n.symptomScalePoint(ten, meaning),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.actionSkip),
+          ),
+        ],
+      ),
+    );
+    if (highIsGood != null) await diary.setHighIsGood(symptom, highIsGood);
   }
 
   Widget _buildScoreButton({

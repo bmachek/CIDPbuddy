@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:cidpbuddy/core/database/database.dart';
@@ -35,6 +36,25 @@ enum Symptom {
     strength || sensory || balance => true,
     fatigue || pain => false,
   };
+
+  /// What the two ends of the scale mean, the good one first.
+  (String best, String worst) scaleEnds(
+    AppLocalizations l10n,
+  ) => switch (this) {
+    strength => (l10n.symptomScaleStrengthBest, l10n.symptomScaleStrengthWorst),
+    sensory => (l10n.symptomScaleSensoryBest, l10n.symptomScaleSensoryWorst),
+    balance => (l10n.symptomScaleBalanceBest, l10n.symptomScaleBalanceWorst),
+    fatigue || pain => (l10n.symptomScaleMild, l10n.symptomScaleSevere),
+  };
+
+  /// "1 = very weak · 10 = full strength", whichever way round it is used.
+  String scaleLegend(AppLocalizations l10n, {required bool highIsGood}) {
+    final (best, worst) = scaleEnds(l10n);
+    final (low, high) = highIsGood ? (worst, best) : (best, worst);
+    final number = NumberFormat.decimalPattern(l10n.localeName);
+    return '${l10n.symptomScalePoint(number.format(1), low)} · '
+        '${l10n.symptomScalePoint(number.format(10), high)}';
+  }
 
   String get _directionKey => 'symptom_high_is_good_$name';
 

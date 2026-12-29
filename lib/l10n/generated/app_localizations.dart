@@ -3079,6 +3079,66 @@ abstract class AppLocalizations {
   /// **'Restart needed'**
   String get restoreRestartTitle;
 
+  /// What one end of the 1 to 10 symptom scale means, e.g. '10 = full strength'. Shown above the rating buttons and as an answer to what a 10 means; score is a formatted number, meaning an already-localized phrase
+  ///
+  /// In en, this message translates to:
+  /// **'{score} = {meaning}'**
+  String symptomScalePoint(String score, String meaning);
+
+  /// Body of the dialog that asks, at the first rating of a symptom, what a 10 means. Title is wearingOffDirectionQuestion
+  ///
+  /// In en, this message translates to:
+  /// **'The app remembers your answer and reads your earlier entries the same way.'**
+  String get symptomScaleQuestionBody;
+
+  /// Best end of the muscle strength scale, used after '1 = ' or '10 = '
+  ///
+  /// In en, this message translates to:
+  /// **'full strength'**
+  String get symptomScaleStrengthBest;
+
+  /// Worst end of the muscle strength scale, used after '1 = ' or '10 = '
+  ///
+  /// In en, this message translates to:
+  /// **'very weak'**
+  String get symptomScaleStrengthWorst;
+
+  /// Best end of the sensation scale, used after '1 = ' or '10 = '
+  ///
+  /// In en, this message translates to:
+  /// **'normal feeling'**
+  String get symptomScaleSensoryBest;
+
+  /// Worst end of the sensation scale (numbness), used after '1 = ' or '10 = '
+  ///
+  /// In en, this message translates to:
+  /// **'hardly any feeling'**
+  String get symptomScaleSensoryWorst;
+
+  /// Best end of the balance scale, used after '1 = ' or '10 = '
+  ///
+  /// In en, this message translates to:
+  /// **'very steady'**
+  String get symptomScaleBalanceBest;
+
+  /// Worst end of the balance scale, used after '1 = ' or '10 = '
+  ///
+  /// In en, this message translates to:
+  /// **'very unsteady'**
+  String get symptomScaleBalanceWorst;
+
+  /// Lowest end of the fatigue and pain scales, used after '1 = '
+  ///
+  /// In en, this message translates to:
+  /// **'hardly any'**
+  String get symptomScaleMild;
+
+  /// Highest end of the fatigue and pain scales, used after '10 = '
+  ///
+  /// In en, this message translates to:
+  /// **'very severe'**
+  String get symptomScaleSevere;
+
   /// Shown instead of a score for a symptom the user has not rated in this diary entry
   ///
   /// In en, this message translates to:

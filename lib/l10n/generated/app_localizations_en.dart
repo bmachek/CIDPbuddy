@@ -1710,6 +1710,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restoreRestartTitle => 'Restart needed';
 
   @override
+  String symptomScalePoint(String score, String meaning) {
+    return '$score = $meaning';
+  }
+
+  @override
+  String get symptomScaleQuestionBody =>
+      'The app remembers your answer and reads your earlier entries the same way.';
+
+  @override
+  String get symptomScaleStrengthBest => 'full strength';
+
+  @override
+  String get symptomScaleStrengthWorst => 'very weak';
+
+  @override
+  String get symptomScaleSensoryBest => 'normal feeling';
+
+  @override
+  String get symptomScaleSensoryWorst => 'hardly any feeling';
+
+  @override
+  String get symptomScaleBalanceBest => 'very steady';
+
+  @override
+  String get symptomScaleBalanceWorst => 'very unsteady';
+
+  @override
+  String get symptomScaleMild => 'hardly any';
+
+  @override
+  String get symptomScaleSevere => 'very severe';
+
+  @override
   String get symptomNotRated => 'Not rated';
 
   @override

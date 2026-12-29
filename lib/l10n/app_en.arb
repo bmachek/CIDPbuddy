@@ -2486,6 +2486,54 @@
   "@restoreRestartTitle": {
     "description": "Title of the dialog that stays open after a restore when the app cannot restart itself"
   },
+  "symptomScalePoint": "{score} = {meaning}",
+  "@symptomScalePoint": {
+    "description": "What one end of the 1 to 10 symptom scale means, e.g. '10 = full strength'. Shown above the rating buttons and as an answer to what a 10 means; score is a formatted number, meaning an already-localized phrase",
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "meaning": {
+        "type": "String"
+      }
+    }
+  },
+  "symptomScaleQuestionBody": "The app remembers your answer and reads your earlier entries the same way.",
+  "@symptomScaleQuestionBody": {
+    "description": "Body of the dialog that asks, at the first rating of a symptom, what a 10 means. Title is wearingOffDirectionQuestion"
+  },
+  "symptomScaleStrengthBest": "full strength",
+  "@symptomScaleStrengthBest": {
+    "description": "Best end of the muscle strength scale, used after '1 = ' or '10 = '"
+  },
+  "symptomScaleStrengthWorst": "very weak",
+  "@symptomScaleStrengthWorst": {
+    "description": "Worst end of the muscle strength scale, used after '1 = ' or '10 = '"
+  },
+  "symptomScaleSensoryBest": "normal feeling",
+  "@symptomScaleSensoryBest": {
+    "description": "Best end of the sensation scale, used after '1 = ' or '10 = '"
+  },
+  "symptomScaleSensoryWorst": "hardly any feeling",
+  "@symptomScaleSensoryWorst": {
+    "description": "Worst end of the sensation scale (numbness), used after '1 = ' or '10 = '"
+  },
+  "symptomScaleBalanceBest": "very steady",
+  "@symptomScaleBalanceBest": {
+    "description": "Best end of the balance scale, used after '1 = ' or '10 = '"
+  },
+  "symptomScaleBalanceWorst": "very unsteady",
+  "@symptomScaleBalanceWorst": {
+    "description": "Worst end of the balance scale, used after '1 = ' or '10 = '"
+  },
+  "symptomScaleMild": "hardly any",
+  "@symptomScaleMild": {
+    "description": "Lowest end of the fatigue and pain scales, used after '1 = '"
+  },
+  "symptomScaleSevere": "very severe",
+  "@symptomScaleSevere": {
+    "description": "Highest end of the fatigue and pain scales, used after '10 = '"
+  },
   "symptomNotRated": "Not rated",
   "@symptomNotRated": {
     "description": "Shown instead of a score for a symptom the user has not rated in this diary entry"
