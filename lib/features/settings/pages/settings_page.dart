@@ -52,12 +52,12 @@ class _SettingsPageState extends State<SettingsPage> {
       body: ListView(
         children: [
           _buildSectionHeader(l10n.settingsSectionAppearance),
-          SwitchListTile(
-            title: Text(l10n.settingsDarkMode),
-            subtitle: Text(l10n.settingsDarkModeHint),
-            value: themeProvider.themeMode == ThemeMode.dark,
-            onChanged: (val) => themeProvider.toggleTheme(),
-            secondary: const Icon(Icons.brightness_4),
+          ListTile(
+            leading: const Icon(Icons.brightness_4),
+            title: Text(l10n.settingsTheme),
+            subtitle: Text(_themeName(l10n, themeProvider.themeMode)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _showThemePicker(context, themeProvider),
           ),
           ListTile(
             leading: const Icon(Icons.translate_rounded),
@@ -616,6 +616,45 @@ class _SettingsPageState extends State<SettingsPage> {
       default:
         return l10n.languageEnglish;
     }
+  }
+
+  String _themeName(AppLocalizations l10n, ThemeMode mode) => switch (mode) {
+    ThemeMode.system => l10n.settingsThemeSystem,
+    ThemeMode.light => l10n.settingsThemeLight,
+    ThemeMode.dark => l10n.settingsThemeDark,
+  };
+
+  void _showThemePicker(BuildContext context, ThemeProvider provider) {
+    final l10n = context.l10n;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _sheetTitle(l10n.settingsTheme),
+              for (final mode in ThemeMode.values)
+                ListTile(
+                  title: Text(_themeName(l10n, mode)),
+                  selected: provider.themeMode == mode,
+                  selectedColor: AppStatusColors.of(sheetContext).accentText,
+                  trailing: provider.themeMode == mode
+                      ? const Icon(Icons.check_rounded)
+                      : null,
+                  onTap: () {
+                    provider.setThemeMode(mode);
+                    Navigator.pop(sheetContext);
+                  },
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _showLanguagePicker(BuildContext context, LocaleProvider provider) {

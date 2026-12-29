@@ -65,7 +65,7 @@ The app ships in **English, German, French, Italian and Spanish**. It follows th
 
 Primary colours: blue `#0066FF`, emerald `#00BFA6`, gold `#FFB300`.
 
-There is a light and a dark theme (`AppTheme.lightTheme` / `AppTheme.darkTheme`), toggled in the settings under "Appearance".
+There is a light and a dark theme (`AppTheme.lightTheme` / `AppTheme.darkTheme`), chosen in the settings under "Appearance" (device, light or dark).
 
 ## Licence
 

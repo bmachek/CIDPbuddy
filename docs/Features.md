@@ -108,6 +108,7 @@ Opened from the diary's app bar. Shows whether and when a recalled batch was use
 
 - List of all active medications and supplies
 - Colour-coded stock indicator: green (plenty) → amber (running low) → red (below minimum)
+- A medication that is running low stays amber while an order is on the way; intakes missed in the last 7 days are shown as overdue
 - QR code scanning for quickly adding new items
 - OCR (Google ML Kit) for reading label text
 
@@ -178,7 +179,7 @@ Android 13+ permissions: `POST_NOTIFICATIONS` and `SCHEDULE_EXACT_ALARM` are req
 See [Backup & restore](Backup-and-Restore) for the backup logic in detail.
 
 The settings page lets you:
-- Switch appearance (light/dark theme)
+- Pick the appearance (device, light or dark)
 - Pick the app language (system, English, German, French, Italian, Spanish) — see [Localization](Localization)
 - Choose or clear the backup destination (a local folder or a SAF folder; exactly one is active at a time)
 - Enable or disable auto-backup

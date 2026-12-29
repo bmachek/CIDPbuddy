@@ -1127,12 +1127,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsSectionAppearance => 'Aspetto';
 
   @override
-  String get settingsDarkMode => 'Tema scuro';
-
-  @override
-  String get settingsDarkModeHint => 'Passa tra modalità chiara e scura';
-
-  @override
   String get settingsLanguage => 'Lingua';
 
   @override
@@ -2273,4 +2267,21 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get travelDeleteBody =>
       'Le date e le spunte della lista verranno rimosse. Farmaci e piani restano invariati.';
+
+  @override
+  String get settingsTheme => 'Tema';
+
+  @override
+  String get settingsThemeSystem => 'Come il dispositivo';
+
+  @override
+  String get settingsThemeLight => 'Chiaro';
+
+  @override
+  String get settingsThemeDark => 'Scuro';
+
+  @override
+  String inventoryOverdueSince(String date) {
+    return 'In ritardo dal $date';
+  }
 }

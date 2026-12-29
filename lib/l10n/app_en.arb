@@ -1635,14 +1635,6 @@
   "@settingsSectionAppearance": {
     "description": "Settings section header for theme and language"
   },
-  "settingsDarkMode": "Dark theme",
-  "@settingsDarkMode": {
-    "description": "Toggle for the dark colour scheme"
-  },
-  "settingsDarkModeHint": "Switch between light and dark mode",
-  "@settingsDarkModeHint": {
-    "description": "Explains the dark theme toggle"
-  },
   "settingsLanguage": "Language",
   "@settingsLanguage": {
     "description": "Settings row and picker title for the app language"
@@ -3264,5 +3256,30 @@
   "travelDeleteBody": "The dates and ticks of the packing list will be removed. Medication and schedules stay as they are.",
   "@travelDeleteBody": {
     "description": "Confirmation before deleting a trip"
+  },
+  "settingsTheme": "Appearance",
+  "@settingsTheme": {
+    "description": "Settings row and picker title for the colour scheme"
+  },
+  "settingsThemeSystem": "Same as device",
+  "@settingsThemeSystem": {
+    "description": "Colour scheme option that follows the device setting"
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Colour scheme option"
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Colour scheme option"
+  },
+  "inventoryOverdueSince": "Overdue since {date}",
+  "@inventoryOverdueSince": {
+    "description": "Shown on a medication with an intake that was neither confirmed nor deleted; date includes the time",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

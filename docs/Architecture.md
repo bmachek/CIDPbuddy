@@ -143,7 +143,7 @@ The `IndexedStack` keeps all widgets alive, so scroll position and state survive
 
 - Material 3 with premium gradient backgrounds and glassmorphic navigation (`BackdropFilter`)
 - Colour palette: blue `#0066FF`, emerald `#00BFA6`, gold `#FFB300`
-- **Light and dark theme**: `AppTheme.lightTheme` / `AppTheme.darkTheme`, driven by `ThemeProvider`. The initial value is `ThemeMode.system`; the "Dark theme" switch in the settings toggles between light and dark. That choice is currently **not** persisted and falls back to `ThemeMode.system` on every app start.
+- **Light and dark theme**: `AppTheme.lightTheme` / `AppTheme.darkTheme`, driven by `ThemeProvider`. The initial value is `ThemeMode.system`; the settings offer device, light and dark. The choice is stored in `SharedPreferences` (`app_theme`) and read before `runApp`.
 - **Five languages** — English, German, French, Italian and Spanish, generated from ARB files by `flutter gen-l10n`. See [Localization](Localization).
 - Date and number formats follow the active locale via `AppDateFormat` (`lib/core/l10n/l10n_ext.dart`) — no hard-coded patterns.
 

@@ -2047,18 +2047,6 @@ abstract class AppLocalizations {
   /// **'Appearance'**
   String get settingsSectionAppearance;
 
-  /// Toggle for the dark colour scheme
-  ///
-  /// In en, this message translates to:
-  /// **'Dark theme'**
-  String get settingsDarkMode;
-
-  /// Explains the dark theme toggle
-  ///
-  /// In en, this message translates to:
-  /// **'Switch between light and dark mode'**
-  String get settingsDarkModeHint;
-
   /// Settings row and picker title for the app language
   ///
   /// In en, this message translates to:
@@ -3905,6 +3893,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The dates and ticks of the packing list will be removed. Medication and schedules stay as they are.'**
   String get travelDeleteBody;
+
+  /// Settings row and picker title for the colour scheme
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsTheme;
+
+  /// Colour scheme option that follows the device setting
+  ///
+  /// In en, this message translates to:
+  /// **'Same as device'**
+  String get settingsThemeSystem;
+
+  /// Colour scheme option
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
+
+  /// Colour scheme option
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// Shown on a medication with an intake that was neither confirmed nor deleted; date includes the time
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue since {date}'**
+  String inventoryOverdueSince(String date);
 }
 
 class _AppLocalizationsDelegate

@@ -41,6 +41,8 @@ void main() async {
   // renders in the system language and then visibly switches.
   final localeProvider = LocaleProvider();
   await localeProvider.load();
+  final themeProvider = ThemeProvider();
+  await themeProvider.load();
 
   try {
     final db = AppDatabase();
@@ -58,7 +60,7 @@ void main() async {
         providers: [
           Provider.value(value: db),
           Provider(create: (_) => MedicationService(db)),
-          ChangeNotifierProvider(create: (_) => ThemeProvider()),
+          ChangeNotifierProvider.value(value: themeProvider),
           ChangeNotifierProvider.value(value: localeProvider),
           ChangeNotifierProxyProvider<AppDatabase, InventoryProvider>(
             create: (context) => InventoryProvider(db),

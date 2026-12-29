@@ -79,7 +79,12 @@ class DiaryPage extends StatelessWidget {
                 SliverPadding(
                   // The bottom clearance keeps the last entry above the
                   // translucent navigation bar (extendBody) and the FABs.
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 160),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    8,
+                    16,
+                    172 + MediaQuery.paddingOf(context).bottom,
+                  ),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final entry = entries[index];
@@ -101,7 +106,8 @@ class DiaryPage extends StatelessWidget {
         },
       ),
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 16),
+        // The height of the navigation bar the page extends behind.
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
