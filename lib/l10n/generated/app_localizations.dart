@@ -3126,6 +3126,167 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total intakes'**
   String get statisticsTotalIntakes;
+
+  /// Title of the page, and of the card leading to it, that shows whether the effect of an infusion fades before the next one ('wearing off')
+  ///
+  /// In en, this message translates to:
+  /// **'Wearing-off radar'**
+  String get wearingOffTitle;
+
+  /// Subtitle of the card on the statistics page that opens the wearing-off page
+  ///
+  /// In en, this message translates to:
+  /// **'Does the effect fade before your next infusion?'**
+  String get wearingOffCardSubtitle;
+
+  /// Shown on the wearing-off page when no infusion has been logged
+  ///
+  /// In en, this message translates to:
+  /// **'Log your infusions and rate your symptoms in the diary. This page then shows how they change between two infusions.'**
+  String get wearingOffEmpty;
+
+  /// Chart heading; symptom is the already-localized symptom name
+  ///
+  /// In en, this message translates to:
+  /// **'{symptom} since the last infusion'**
+  String wearingOffChartTitle(String symptom);
+
+  /// Explains the chart; count is the maximum number of infusion cycles included
+  ///
+  /// In en, this message translates to:
+  /// **'Dots are single ratings, the line is their average. The shaded area is the last third of the cycle. Up to {count} recent cycles are included.'**
+  String wearingOffChartCaption(int count);
+
+  /// Name of the horizontal chart axis
+  ///
+  /// In en, this message translates to:
+  /// **'Days since the infusion'**
+  String get wearingOffAxisDays;
+
+  /// A day of the infusion cycle; day 0 is the day of the infusion
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String wearingOffDay(int day);
+
+  /// Several days of the infusion cycle
+  ///
+  /// In en, this message translates to:
+  /// **'Days {from}–{to}'**
+  String wearingOffDayRange(int from, int to);
+
+  /// Where in the infusion cycle the user is today; length is the usual number of days between infusions, always at least 2
+  ///
+  /// In en, this message translates to:
+  /// **'Today is day {day}. Your infusions are usually {length} days apart.'**
+  String wearingOffToday(int day, int length);
+
+  /// Result heading: the symptom gets worse before the next infusion
+  ///
+  /// In en, this message translates to:
+  /// **'Worse towards the end of the cycle'**
+  String get wearingOffPatternTitle;
+
+  /// Result: worse of total cycles were worse in their last third; points is an already-formatted number on the 1-10 scale
+  ///
+  /// In en, this message translates to:
+  /// **'{symptom}: worse in the last third than before in {worse} of {total} cycles, by {points} points on average across all of them.'**
+  String wearingOffPatternBody(
+    String symptom,
+    int worse,
+    int total,
+    String points,
+  );
+
+  /// Follows wearingOffPatternBody: first day from which the average stays worse
+  ///
+  /// In en, this message translates to:
+  /// **'It shows from about day {day}.'**
+  String wearingOffOnset(int day);
+
+  /// Result heading: no worsening before the next infusion found
+  ///
+  /// In en, this message translates to:
+  /// **'No clear pattern'**
+  String get wearingOffNoPatternTitle;
+
+  /// Result text for wearingOffNoPatternTitle; total is at least 3
+  ///
+  /// In en, this message translates to:
+  /// **'{symptom}: across {total} cycles, the last third was not consistently worse than the days before.'**
+  String wearingOffNoPatternBody(String symptom, int total);
+
+  /// Shown when infusions are less than three days apart
+  ///
+  /// In en, this message translates to:
+  /// **'Your infusions are too close together to compare the start and the end of a cycle.'**
+  String get wearingOffTooShort;
+
+  /// Result heading: too few ratings for a comparison
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough ratings yet'**
+  String get wearingOffNotEnoughTitle;
+
+  /// Tells the user what to record; have of needed cycles can be compared so far
+  ///
+  /// In en, this message translates to:
+  /// **'Rate “{symptom}” in the diary both soon after an infusion and shortly before the next one. Comparable cycles so far: {have} of {needed}.'**
+  String wearingOffNotEnoughBody(String symptom, int have, int needed);
+
+  /// Shown instead of the chart when there is no rating of the symptom
+  ///
+  /// In en, this message translates to:
+  /// **'No matching ratings of “{symptom}” in the diary yet.'**
+  String wearingOffNoRatings(String symptom);
+
+  /// Heading shown until the user has said whether a high score is good
+  ///
+  /// In en, this message translates to:
+  /// **'One question first'**
+  String get wearingOffDirectionTitle;
+
+  /// Explains why the question wearingOffDirectionQuestion below is asked
+  ///
+  /// In en, this message translates to:
+  /// **'This symptom can be rated either way round. Tell the app below how you rate it, so that it does not mix up better and worse.'**
+  String get wearingOffDirectionBody;
+
+  /// Question above two choices, wearingOffTenIsGood and wearingOffTenIsBad
+  ///
+  /// In en, this message translates to:
+  /// **'{symptom}: what does a 10 mean to you?'**
+  String wearingOffDirectionQuestion(String symptom);
+
+  /// Choice: a score of 10 is the best
+  ///
+  /// In en, this message translates to:
+  /// **'Very good'**
+  String get wearingOffTenIsGood;
+
+  /// Choice: a score of 10 is the worst
+  ///
+  /// In en, this message translates to:
+  /// **'Very bad'**
+  String get wearingOffTenIsBad;
+
+  /// Title of the expandable list with the chart's values
+  ///
+  /// In en, this message translates to:
+  /// **'Show values'**
+  String get wearingOffShowValues;
+
+  /// Average rating of a day and how many ratings it is based on; average is already formatted
+  ///
+  /// In en, this message translates to:
+  /// **'Ø {average} ({count, plural, =1{1 rating} other{{count} ratings}})'**
+  String wearingOffTableValue(int count, String average);
+
+  /// Note at the end of the page
+  ///
+  /// In en, this message translates to:
+  /// **'This is a look at your own entries, not a medical finding. Do not change your dose or interval on your own; talk to your neurologist about it.'**
+  String get wearingOffDisclaimer;
 }
 
 class _AppLocalizationsDelegate

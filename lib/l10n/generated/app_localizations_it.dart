@@ -1754,4 +1754,122 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get statisticsTotalIntakes => 'Assunzioni totali';
+
+  @override
+  String get wearingOffTitle => 'Radar di fine effetto';
+
+  @override
+  String get wearingOffCardSubtitle =>
+      'L’effetto diminuisce prima della prossima infusione?';
+
+  @override
+  String get wearingOffEmpty =>
+      'Registra le tue infusioni e valuta i sintomi nel diario. Questa pagina mostra poi come cambiano tra due infusioni.';
+
+  @override
+  String wearingOffChartTitle(String symptom) {
+    return '$symptom dall’ultima infusione';
+  }
+
+  @override
+  String wearingOffChartCaption(int count) {
+    return 'I punti sono singole valutazioni, la linea è la loro media. L’area ombreggiata è l’ultimo terzo del ciclo. Sono inclusi fino a $count cicli recenti.';
+  }
+
+  @override
+  String get wearingOffAxisDays => 'Giorni dall’infusione';
+
+  @override
+  String wearingOffDay(int day) {
+    return 'Giorno $day';
+  }
+
+  @override
+  String wearingOffDayRange(int from, int to) {
+    return 'Giorni $from–$to';
+  }
+
+  @override
+  String wearingOffToday(int day, int length) {
+    return 'Oggi è il giorno $day. Di solito tra le tue infusioni passano $length giorni.';
+  }
+
+  @override
+  String get wearingOffPatternTitle => 'Peggioramento verso la fine del ciclo';
+
+  @override
+  String wearingOffPatternBody(
+    String symptom,
+    int worse,
+    int total,
+    String points,
+  ) {
+    return '$symptom: peggio nell’ultimo terzo rispetto a prima in $worse cicli su $total, in media di $points punti su tutti i cicli.';
+  }
+
+  @override
+  String wearingOffOnset(int day) {
+    return 'Si nota a partire dal giorno $day circa.';
+  }
+
+  @override
+  String get wearingOffNoPatternTitle => 'Nessun andamento chiaro';
+
+  @override
+  String wearingOffNoPatternBody(String symptom, int total) {
+    return '$symptom: su $total cicli, l’ultimo terzo non è stato costantemente peggiore dei giorni precedenti.';
+  }
+
+  @override
+  String get wearingOffTooShort =>
+      'Le tue infusioni sono troppo ravvicinate per confrontare l’inizio e la fine di un ciclo.';
+
+  @override
+  String get wearingOffNotEnoughTitle => 'Ancora poche valutazioni';
+
+  @override
+  String wearingOffNotEnoughBody(String symptom, int have, int needed) {
+    return 'Valuta “$symptom” nel diario sia poco dopo un’infusione sia poco prima della successiva. Cicli confrontabili finora: $have su $needed.';
+  }
+
+  @override
+  String wearingOffNoRatings(String symptom) {
+    return 'Nel diario non ci sono ancora valutazioni corrispondenti di “$symptom”.';
+  }
+
+  @override
+  String get wearingOffDirectionTitle => 'Prima una domanda';
+
+  @override
+  String get wearingOffDirectionBody =>
+      'Questo sintomo si può valutare in entrambi i sensi. Indica qui sotto come fai tu, così l’app non confonde meglio e peggio.';
+
+  @override
+  String wearingOffDirectionQuestion(String symptom) {
+    return '$symptom: cosa significa per te un 10?';
+  }
+
+  @override
+  String get wearingOffTenIsGood => 'Molto bene';
+
+  @override
+  String get wearingOffTenIsBad => 'Molto male';
+
+  @override
+  String get wearingOffShowValues => 'Mostra i valori';
+
+  @override
+  String wearingOffTableValue(int count, String average) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count valutazioni',
+      one: '1 valutazione',
+    );
+    return 'Ø $average ($_temp0)';
+  }
+
+  @override
+  String get wearingOffDisclaimer =>
+      'È uno sguardo alle tue registrazioni, non un referto medico. Non modificare da solo la dose o l’intervallo: parlane con il tuo neurologo.';
 }

@@ -2522,5 +2522,196 @@
   "statisticsTotalIntakes": "Total intakes",
   "@statisticsTotalIntakes": {
     "description": "Summary row label for tablets: number of intakes recorded, used instead of statisticsTotalInfusions"
+  },
+  "wearingOffTitle": "Wearing-off radar",
+  "@wearingOffTitle": {
+    "description": "Title of the page, and of the card leading to it, that shows whether the effect of an infusion fades before the next one ('wearing off')"
+  },
+  "wearingOffCardSubtitle": "Does the effect fade before your next infusion?",
+  "@wearingOffCardSubtitle": {
+    "description": "Subtitle of the card on the statistics page that opens the wearing-off page"
+  },
+  "wearingOffEmpty": "Log your infusions and rate your symptoms in the diary. This page then shows how they change between two infusions.",
+  "@wearingOffEmpty": {
+    "description": "Shown on the wearing-off page when no infusion has been logged"
+  },
+  "wearingOffChartTitle": "{symptom} since the last infusion",
+  "@wearingOffChartTitle": {
+    "description": "Chart heading; symptom is the already-localized symptom name",
+    "placeholders": {
+      "symptom": {
+        "type": "String"
+      }
+    }
+  },
+  "wearingOffChartCaption": "Dots are single ratings, the line is their average. The shaded area is the last third of the cycle. Up to {count} recent cycles are included.",
+  "@wearingOffChartCaption": {
+    "description": "Explains the chart; count is the maximum number of infusion cycles included",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wearingOffAxisDays": "Days since the infusion",
+  "@wearingOffAxisDays": {
+    "description": "Name of the horizontal chart axis"
+  },
+  "wearingOffDay": "Day {day}",
+  "@wearingOffDay": {
+    "description": "A day of the infusion cycle; day 0 is the day of the infusion",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "wearingOffDayRange": "Days {from}–{to}",
+  "@wearingOffDayRange": {
+    "description": "Several days of the infusion cycle",
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "wearingOffToday": "Today is day {day}. Your infusions are usually {length} days apart.",
+  "@wearingOffToday": {
+    "description": "Where in the infusion cycle the user is today; length is the usual number of days between infusions, always at least 2",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "wearingOffPatternTitle": "Worse towards the end of the cycle",
+  "@wearingOffPatternTitle": {
+    "description": "Result heading: the symptom gets worse before the next infusion"
+  },
+  "wearingOffPatternBody": "{symptom}: worse in the last third than before in {worse} of {total} cycles, by {points} points on average across all of them.",
+  "@wearingOffPatternBody": {
+    "description": "Result: worse of total cycles were worse in their last third; points is an already-formatted number on the 1-10 scale",
+    "placeholders": {
+      "symptom": {
+        "type": "String"
+      },
+      "worse": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "wearingOffOnset": "It shows from about day {day}.",
+  "@wearingOffOnset": {
+    "description": "Follows wearingOffPatternBody: first day from which the average stays worse",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "wearingOffNoPatternTitle": "No clear pattern",
+  "@wearingOffNoPatternTitle": {
+    "description": "Result heading: no worsening before the next infusion found"
+  },
+  "wearingOffNoPatternBody": "{symptom}: across {total} cycles, the last third was not consistently worse than the days before.",
+  "@wearingOffNoPatternBody": {
+    "description": "Result text for wearingOffNoPatternTitle; total is at least 3",
+    "placeholders": {
+      "symptom": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "wearingOffTooShort": "Your infusions are too close together to compare the start and the end of a cycle.",
+  "@wearingOffTooShort": {
+    "description": "Shown when infusions are less than three days apart"
+  },
+  "wearingOffNotEnoughTitle": "Not enough ratings yet",
+  "@wearingOffNotEnoughTitle": {
+    "description": "Result heading: too few ratings for a comparison"
+  },
+  "wearingOffNotEnoughBody": "Rate “{symptom}” in the diary both soon after an infusion and shortly before the next one. Comparable cycles so far: {have} of {needed}.",
+  "@wearingOffNotEnoughBody": {
+    "description": "Tells the user what to record; have of needed cycles can be compared so far",
+    "placeholders": {
+      "symptom": {
+        "type": "String"
+      },
+      "have": {
+        "type": "int"
+      },
+      "needed": {
+        "type": "int"
+      }
+    }
+  },
+  "wearingOffNoRatings": "No matching ratings of “{symptom}” in the diary yet.",
+  "@wearingOffNoRatings": {
+    "description": "Shown instead of the chart when there is no rating of the symptom",
+    "placeholders": {
+      "symptom": {
+        "type": "String"
+      }
+    }
+  },
+  "wearingOffDirectionTitle": "One question first",
+  "@wearingOffDirectionTitle": {
+    "description": "Heading shown until the user has said whether a high score is good"
+  },
+  "wearingOffDirectionBody": "This symptom can be rated either way round. Tell the app below how you rate it, so that it does not mix up better and worse.",
+  "@wearingOffDirectionBody": {
+    "description": "Explains why the question wearingOffDirectionQuestion below is asked"
+  },
+  "wearingOffDirectionQuestion": "{symptom}: what does a 10 mean to you?",
+  "@wearingOffDirectionQuestion": {
+    "description": "Question above two choices, wearingOffTenIsGood and wearingOffTenIsBad",
+    "placeholders": {
+      "symptom": {
+        "type": "String"
+      }
+    }
+  },
+  "wearingOffTenIsGood": "Very good",
+  "@wearingOffTenIsGood": {
+    "description": "Choice: a score of 10 is the best"
+  },
+  "wearingOffTenIsBad": "Very bad",
+  "@wearingOffTenIsBad": {
+    "description": "Choice: a score of 10 is the worst"
+  },
+  "wearingOffShowValues": "Show values",
+  "@wearingOffShowValues": {
+    "description": "Title of the expandable list with the chart's values"
+  },
+  "wearingOffTableValue": "Ø {average} ({count, plural, =1{1 rating} other{{count} ratings}})",
+  "@wearingOffTableValue": {
+    "description": "Average rating of a day and how many ratings it is based on; average is already formatted",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "wearingOffDisclaimer": "This is a look at your own entries, not a medical finding. Do not change your dose or interval on your own; talk to your neurologist about it.",
+  "@wearingOffDisclaimer": {
+    "description": "Note at the end of the page"
   }
 }

@@ -4,6 +4,7 @@ import 'package:cidpbuddy/features/diary/pages/add_diary_entry_page.dart';
 import 'package:cidpbuddy/features/diary/pages/add_infusion_page.dart';
 import 'package:cidpbuddy/features/diary/pages/add_schedule_page.dart';
 import 'package:cidpbuddy/features/diary/pages/statistics_page.dart';
+import 'package:cidpbuddy/features/diary/pages/wearing_off_page.dart';
 import 'package:cidpbuddy/features/diary/widgets/premedication_timer_modal.dart';
 import 'package:cidpbuddy/features/inventory/pages/add_item_page.dart';
 import 'package:cidpbuddy/features/inventory/pages/discontinued_medications_page.dart';
@@ -40,6 +41,7 @@ final List<PageCase> allPages = [
   PageCase('Inventory tab', (_) => const MainScreen(initialIndex: 2)),
   PageCase('Settings tab', (_) => const MainScreen(initialIndex: 3)),
   PageCase('StatisticsPage', (_) => const StatisticsPage()),
+  PageCase('WearingOffPage', (_) => const WearingOffPage()),
   PageCase(
     'MedicationDetailsPage',
     (s) => MedicationDetailsPage(medicationId: s.infusionMedicationId),

@@ -65,7 +65,16 @@ Weekday chips take their abbreviations from `intl`, so they follow the active la
 
 ### Statistics (`statistics_page.dart`)
 
-Trend charts for vital signs and symptom scores over time, built with `fl_chart`.
+Monthly dose and a summary per medication, built with `fl_chart`. Doses of different medications are never added up.
+
+### Wearing-off radar (`wearing_off_page.dart`)
+
+Opened from the statistics page. Shows one symptom over the days since the last infusion, and whether it gets worse before the next one. The rules live in `WearingOffAnalysis` (`services/wearing_off.dart`), which has no Flutter dependency:
+
+- Infusions on consecutive days are one course; a cycle runs from the end of one course to the next. The usual length is the median, and up to 12 recent cycles count.
+- Each cycle is compared only with itself: its last third against the days before.
+- "Worse towards the end" needs at least 3 comparable cycles, an average change of at least 1 point, and at least 75 % of the cycles getting worse. This is a rule of thumb, not a statistical test.
+- Whether 10 is good or bad is ambiguous for strength, sensation and balance. The page asks once per symptom (`Symptom.highIsGood`, stored in `SharedPreferences`) and draws no conclusion before that.
 
 ---
 
