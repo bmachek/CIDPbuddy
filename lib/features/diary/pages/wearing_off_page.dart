@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:cidpbuddy/core/database/database.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
@@ -18,7 +17,6 @@ typedef _Data = ({
   List<InfusionLogData> logs,
   List<Medication> medications,
   List<DiaryEntry> entries,
-  SharedPreferences prefs,
 });
 
 /// Shows a symptom over the days since the last infusion, and whether it gets
@@ -34,17 +32,12 @@ class _WearingOffPageState extends State<WearingOffPage> {
   late final Stream<_Data> _data = () {
     final diary = Provider.of<DiaryProvider>(context, listen: false);
     final db = Provider.of<AppDatabase>(context, listen: false);
-    return Rx.combineLatest4(
+    return Rx.combineLatest3(
       diary.infusionLogsStream,
       db.watchAllMedications(),
       diary.diaryEntriesStream,
-      Stream.fromFuture(SharedPreferences.getInstance()),
-      (logs, medications, entries, prefs) => (
-        logs: logs,
-        medications: medications,
-        entries: entries,
-        prefs: prefs,
-      ),
+      (logs, medications, entries) =>
+          (logs: logs, medications: medications, entries: entries),
     );
   }();
 
@@ -115,6 +108,7 @@ class _WearingOffPageState extends State<WearingOffPage> {
     List<Medication> medications,
   ) {
     final l10n = context.l10n;
+    final diary = Provider.of<DiaryProvider>(context);
     final muted = TextStyle(
       color: Theme.of(context).colorScheme.onSurfaceVariant,
       fontSize: 13,
@@ -133,7 +127,7 @@ class _WearingOffPageState extends State<WearingOffPage> {
           if (_symptom.scoreOf(entry) case final score?)
             (date: entry.date, score: score),
       ],
-      highIsGood: _symptom.highIsGood(data.prefs),
+      highIsGood: diary.highIsGood(_symptom),
       now: DateTime.now(),
     );
     final name = _symptom.label(l10n);
@@ -177,7 +171,7 @@ class _WearingOffPageState extends State<WearingOffPage> {
       _buildVerdict(context, analysis, name),
       if (_symptom.isAmbiguous) ...[
         const SizedBox(height: 16),
-        _buildDirection(context, data.prefs, name),
+        _buildDirection(context, diary, name),
       ],
       const SizedBox(height: 32),
       Text(
@@ -310,11 +304,11 @@ class _WearingOffPageState extends State<WearingOffPage> {
 
   Widget _buildDirection(
     BuildContext context,
-    SharedPreferences prefs,
+    DiaryProvider diary,
     String name,
   ) {
     final l10n = context.l10n;
-    final current = _symptom.highIsGood(prefs);
+    final current = diary.highIsGood(_symptom);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -330,10 +324,7 @@ class _WearingOffPageState extends State<WearingOffPage> {
               ChoiceChip(
                 label: Text(label),
                 selected: current == value,
-                onSelected: (_) async {
-                  await _symptom.setHighIsGood(prefs, value);
-                  if (mounted) setState(() {});
-                },
+                onSelected: (_) => diary.setHighIsGood(_symptom, value),
               ),
           ],
         ),

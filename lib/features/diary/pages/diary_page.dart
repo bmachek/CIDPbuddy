@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:provider/provider.dart';
 import '../services/label_photos.dart';
 import '../providers/diary_provider.dart';
+import '../services/symptoms.dart';
 import '../../../core/database/database.dart';
 import 'add_infusion_page.dart';
 import 'add_diary_entry_page.dart';
@@ -255,35 +256,19 @@ class DiaryPage extends StatelessWidget {
 
   Widget _buildSymptomMiniBar(BuildContext context, DiaryEntry entry) {
     final l10n = context.l10n;
-    final symptoms = <({IconData icon, String name, int? score})>[
-      (
-        icon: Icons.fitness_center_rounded,
-        name: l10n.symptomStrength,
-        score: entry.strengthScore,
-      ),
-      (
-        icon: Icons.touch_app_rounded,
-        name: l10n.symptomSensory,
-        score: entry.sensoryScore,
-      ),
-      (
-        icon: Icons.battery_alert_rounded,
-        name: l10n.symptomFatigue,
-        score: entry.fatigueScore,
-      ),
-      (
-        icon: Icons.bolt_rounded,
-        name: l10n.symptomPain,
-        score: entry.painScore,
-      ),
-      (
-        icon: Icons.balance_rounded,
-        name: l10n.symptomBalance,
-        score: entry.balanceScore,
-      ),
+    final diary = Provider.of<DiaryProvider>(context);
+    const icons = {
+      Symptom.strength: Icons.fitness_center_rounded,
+      Symptom.sensory: Icons.touch_app_rounded,
+      Symptom.fatigue: Icons.battery_alert_rounded,
+      Symptom.pain: Icons.bolt_rounded,
+      Symptom.balance: Icons.balance_rounded,
+    };
+    final activeSymptoms = [
+      for (final symptom in Symptom.values)
+        if (symptom.scoreOf(entry) case final score?)
+          (icon: icons[symptom], symptom: symptom, score: score),
     ];
-
-    final activeSymptoms = symptoms.where((s) => s.score != null).toList();
     if (activeSymptoms.isEmpty) return const SizedBox();
     final numberFormat = NumberFormat.decimalPattern(context.localeTag);
 
@@ -303,13 +288,17 @@ class DiaryPage extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: activeSymptoms.map((s) {
-            final score = s.score ?? 0;
-            final color = _getColorForScore(context, score);
+            final score = s.score;
+            final color = _getColorForScore(
+              context,
+              score,
+              diary.highIsGood(s.symptom),
+            );
             // Colour alone is not enough: the score is printed under each
             // bar, and a screen reader hears "Pain: 7 of 10".
             return Expanded(
               child: Semantics(
-                label: l10n.symptomScoreLabel(s.name, score),
+                label: l10n.symptomScoreLabel(s.symptom.label(l10n), score),
                 excludeSemantics: true,
                 child: Padding(
                   padding: const EdgeInsets.only(right: 4.0),
@@ -351,9 +340,12 @@ class DiaryPage extends StatelessWidget {
     );
   }
 
-  Color _getColorForScore(BuildContext context, int score) {
-    if (score >= 8) return Theme.of(context).colorScheme.error;
-    if (score >= 5) return AppStatusColors.of(context).warning;
+  Color _getColorForScore(BuildContext context, int score, bool? highIsGood) {
+    // Red for "Strength 9" would be wrong for a patient who means a good day.
+    if (highIsGood == null) return AppStatusColors.of(context).inactive;
+    final severity = Symptom.severity(score, highIsGood: highIsGood);
+    if (severity >= 8) return Theme.of(context).colorScheme.error;
+    if (severity >= 5) return AppStatusColors.of(context).warning;
     return AppStatusColors.of(context).success;
   }
 
