@@ -2,11 +2,46 @@ import 'package:flutter/material.dart';
 import '../../../core/database/database.dart';
 import 'package:drift/drift.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../services/symptoms.dart';
 
 class DiaryProvider extends ChangeNotifier {
   final AppDatabase _db;
 
-  DiaryProvider(this._db);
+  DiaryProvider(this._db) {
+    _loadScales();
+  }
+
+  final Map<Symptom, bool> _highIsGood = {};
+  bool _disposed = false;
+
+  /// Whether a high score of [symptom] is a good one; null while the patient
+  /// has not said. See [Symptom.isAmbiguous].
+  bool? highIsGood(Symptom symptom) =>
+      symptom.isAmbiguous ? _highIsGood[symptom] : false;
+
+  Future<void> setHighIsGood(Symptom symptom, bool value) async {
+    _highIsGood[symptom] = value;
+    notifyListeners();
+    await symptom.setHighIsGood(await SharedPreferences.getInstance(), value);
+  }
+
+  Future<void> _loadScales() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_disposed) return;
+    for (final symptom in Symptom.values) {
+      final value = symptom.highIsGood(prefs);
+      // An answer given while this was loading is the newer one.
+      if (value != null) _highIsGood.putIfAbsent(symptom, () => value);
+    }
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   Stream<List<InfusionLogData>> get infusionLogsStream =>
       _db.watchInfusionLogs();

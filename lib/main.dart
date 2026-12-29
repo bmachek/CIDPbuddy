@@ -67,7 +67,9 @@ void main() async {
           ),
           ChangeNotifierProxyProvider<AppDatabase, DiaryProvider>(
             create: (context) => DiaryProvider(db),
-            update: (context, database, previous) => DiaryProvider(database),
+            // Keeps what the patient said about the symptom scales.
+            update: (context, database, previous) =>
+                previous ?? DiaryProvider(database),
           ),
         ],
         child: const CIDPBuddyApp(),

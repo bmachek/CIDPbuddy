@@ -42,6 +42,10 @@ enum Symptom {
   bool? highIsGood(SharedPreferences prefs) =>
       isAmbiguous ? prefs.getBool(_directionKey) : false;
 
+  /// How bad [score] is from 1 to 10, whichever way round the scale is used.
+  static int severity(int score, {required bool highIsGood}) =>
+      highIsGood ? 11 - score : score;
+
   Future<void> setHighIsGood(SharedPreferences prefs, bool value) =>
       prefs.setBool(_directionKey, value);
 }
