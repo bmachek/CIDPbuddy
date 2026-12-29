@@ -3509,6 +3509,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dose'**
   String get reportDose;
+
+  /// Title of the page with playful statistics about the therapy
+  ///
+  /// In en, this message translates to:
+  /// **'Nerd stats'**
+  String get nerdTitle;
+
+  /// Subtitle of the card leading to the nerd stats page
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime counter, year heatmap and stock forecast'**
+  String get nerdCardSubtitle;
+
+  /// Section heading: totals since the first record
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime counter'**
+  String get nerdLifetime;
+
+  /// Below nerdLifetime; date is already formatted
+  ///
+  /// In en, this message translates to:
+  /// **'Everything recorded in the app since {date}'**
+  String nerdSince(String date);
+
+  /// Counter label: number of infusions
+  ///
+  /// In en, this message translates to:
+  /// **'Infusions'**
+  String get nerdInfusions;
+
+  /// Counter label: number of different batch numbers
+  ///
+  /// In en, this message translates to:
+  /// **'Different batches'**
+  String get nerdBatches;
+
+  /// Counter label: number of diary entries
+  ///
+  /// In en, this message translates to:
+  /// **'Diary entries'**
+  String get nerdEntries;
+
+  /// Counter label: most consecutive days with a diary entry
+  ///
+  /// In en, this message translates to:
+  /// **'Longest diary streak (days)'**
+  String get nerdStreak;
+
+  /// Counter label: weekday with the most infusions
+  ///
+  /// In en, this message translates to:
+  /// **'Most common infusion day'**
+  String get nerdWeekday;
+
+  /// Counter label: median number of days between two infusion days
+  ///
+  /// In en, this message translates to:
+  /// **'Usual gap between infusions (days)'**
+  String get nerdInterval;
+
+  /// Total of one medication; both values are already formatted, amount includes the unit
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in {count} doses'**
+  String nerdDoseTotal(String amount, String count);
+
+  /// Section heading: calendar of the past year, coloured by symptom score
+  ///
+  /// In en, this message translates to:
+  /// **'Your year'**
+  String get nerdHeatmap;
+
+  /// Explains the calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Each square is one day, coloured by the scale below. Swipe for earlier months, tap a day for details.'**
+  String get nerdHeatmapHint;
+
+  /// Legend and day details: nothing was rated
+  ///
+  /// In en, this message translates to:
+  /// **'No rating'**
+  String get nerdNoRating;
+
+  /// Legend and day details: a day with an infusion
+  ///
+  /// In en, this message translates to:
+  /// **'Infusion'**
+  String get nerdInfusionDay;
+
+  /// Day details; score is already formatted
+  ///
+  /// In en, this message translates to:
+  /// **'{symptom}: {score} of 10'**
+  String nerdScore(String symptom, String score);
+
+  /// Tooltip: select the previous day
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get nerdPreviousDay;
+
+  /// Tooltip: select the next day
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get nerdNextDay;
+
+  /// Section heading: how long the stock lasts
+  ///
+  /// In en, this message translates to:
+  /// **'Stock forecast'**
+  String get nerdForecast;
+
+  /// Explains the forecast
+  ///
+  /// In en, this message translates to:
+  /// **'Days left if you stick to your schedule. The one that runs out first is on top.'**
+  String get nerdForecastHint;
+
+  /// Shown when no medication has an active schedule
+  ///
+  /// In en, this message translates to:
+  /// **'A forecast needs a medication with an active schedule.'**
+  String get nerdForecastEmpty;
+
+  /// Second line of the forecast; date is already formatted
+  ///
+  /// In en, this message translates to:
+  /// **'With open orders: until {date}'**
+  String nerdWithOrders(String date);
+
+  /// Forecast: nothing left
+  ///
+  /// In en, this message translates to:
+  /// **'Used up'**
+  String get nerdOutOfStock;
+
+  /// Forecast: number of days the stock lasts
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String nerdDaysLeft(int count);
 }
 
 class _AppLocalizationsDelegate

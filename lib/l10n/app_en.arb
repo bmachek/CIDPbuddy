@@ -2915,5 +2915,132 @@
   "reportDose": "Dose",
   "@reportDose": {
     "description": "PDF column: dose of one infusion"
+  },
+  "nerdTitle": "Nerd stats",
+  "@nerdTitle": {
+    "description": "Title of the page with playful statistics about the therapy"
+  },
+  "nerdCardSubtitle": "Lifetime counter, year heatmap and stock forecast",
+  "@nerdCardSubtitle": {
+    "description": "Subtitle of the card leading to the nerd stats page"
+  },
+  "nerdLifetime": "Lifetime counter",
+  "@nerdLifetime": {
+    "description": "Section heading: totals since the first record"
+  },
+  "nerdSince": "Everything recorded in the app since {date}",
+  "@nerdSince": {
+    "description": "Below nerdLifetime; date is already formatted",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "nerdInfusions": "Infusions",
+  "@nerdInfusions": {
+    "description": "Counter label: number of infusions"
+  },
+  "nerdBatches": "Different batches",
+  "@nerdBatches": {
+    "description": "Counter label: number of different batch numbers"
+  },
+  "nerdEntries": "Diary entries",
+  "@nerdEntries": {
+    "description": "Counter label: number of diary entries"
+  },
+  "nerdStreak": "Longest diary streak (days)",
+  "@nerdStreak": {
+    "description": "Counter label: most consecutive days with a diary entry"
+  },
+  "nerdWeekday": "Most common infusion day",
+  "@nerdWeekday": {
+    "description": "Counter label: weekday with the most infusions"
+  },
+  "nerdInterval": "Usual gap between infusions (days)",
+  "@nerdInterval": {
+    "description": "Counter label: median number of days between two infusion days"
+  },
+  "nerdDoseTotal": "{amount} in {count} doses",
+  "@nerdDoseTotal": {
+    "description": "Total of one medication; both values are already formatted, amount includes the unit",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "nerdHeatmap": "Your year",
+  "@nerdHeatmap": {
+    "description": "Section heading: calendar of the past year, coloured by symptom score"
+  },
+  "nerdHeatmapHint": "Each square is one day, coloured by the scale below. Swipe for earlier months, tap a day for details.",
+  "@nerdHeatmapHint": {
+    "description": "Explains the calendar"
+  },
+  "nerdNoRating": "No rating",
+  "@nerdNoRating": {
+    "description": "Legend and day details: nothing was rated"
+  },
+  "nerdInfusionDay": "Infusion",
+  "@nerdInfusionDay": {
+    "description": "Legend and day details: a day with an infusion"
+  },
+  "nerdScore": "{symptom}: {score} of 10",
+  "@nerdScore": {
+    "description": "Day details; score is already formatted",
+    "placeholders": {
+      "symptom": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "nerdPreviousDay": "Previous day",
+  "@nerdPreviousDay": {
+    "description": "Tooltip: select the previous day"
+  },
+  "nerdNextDay": "Next day",
+  "@nerdNextDay": {
+    "description": "Tooltip: select the next day"
+  },
+  "nerdForecast": "Stock forecast",
+  "@nerdForecast": {
+    "description": "Section heading: how long the stock lasts"
+  },
+  "nerdForecastHint": "Days left if you stick to your schedule. The one that runs out first is on top.",
+  "@nerdForecastHint": {
+    "description": "Explains the forecast"
+  },
+  "nerdForecastEmpty": "A forecast needs a medication with an active schedule.",
+  "@nerdForecastEmpty": {
+    "description": "Shown when no medication has an active schedule"
+  },
+  "nerdWithOrders": "With open orders: until {date}",
+  "@nerdWithOrders": {
+    "description": "Second line of the forecast; date is already formatted",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "nerdOutOfStock": "Used up",
+  "@nerdOutOfStock": {
+    "description": "Forecast: nothing left"
+  },
+  "nerdDaysLeft": "{count, plural, =1{1 day} other{{count} days}}",
+  "@nerdDaysLeft": {
+    "description": "Forecast: number of days the stock lasts",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

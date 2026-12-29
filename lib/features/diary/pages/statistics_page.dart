@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../providers/diary_provider.dart';
+import 'nerd_stats_page.dart';
 import 'wearing_off_page.dart';
 import '../../../core/database/database.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
@@ -119,7 +120,21 @@ class _StatisticsPageState extends State<StatisticsPage> {
                       if (ids.any(
                         (id) => meds[id]?.type == MedicationType.infusion,
                       ))
-                        _buildWearingOffCard(context),
+                        _buildLinkCard(
+                          context,
+                          icon: Icons.radar_rounded,
+                          title: context.l10n.wearingOffTitle,
+                          subtitle: context.l10n.wearingOffCardSubtitle,
+                          page: const WearingOffPage(),
+                        ),
+                      _buildLinkCard(
+                        context,
+                        icon: Icons.insights_rounded,
+                        title: context.l10n.nerdTitle,
+                        subtitle: context.l10n.nerdCardSubtitle,
+                        page: const NerdStatsPage(),
+                      ),
+                      const SizedBox(height: 16),
                       if (ids.length > 1)
                         _buildMedicationPicker(context, ids, meds, current),
                       Text(
@@ -231,21 +246,24 @@ class _StatisticsPageState extends State<StatisticsPage> {
     );
   }
 
-  Widget _buildWearingOffCard(BuildContext context) {
+  Widget _buildLinkCard(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Widget page,
+  }) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 32),
+      margin: const EdgeInsets.only(bottom: 16),
       clipBehavior: Clip.antiAlias,
       child: ListTile(
-        leading: Icon(
-          Icons.radar_rounded,
-          color: AppStatusColors.of(context).accentText,
-        ),
-        title: Text(context.l10n.wearingOffTitle),
-        subtitle: Text(context.l10n.wearingOffCardSubtitle),
+        leading: Icon(icon, color: AppStatusColors.of(context).accentText),
+        title: Text(title),
+        subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute<void>(builder: (_) => const WearingOffPage()),
+          MaterialPageRoute<void>(builder: (_) => page),
         ),
       ),
     );

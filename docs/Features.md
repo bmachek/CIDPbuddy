@@ -76,6 +76,14 @@ Opened from the statistics page. Shows one symptom over the days since the last 
 - "Worse towards the end" needs at least 3 comparable cycles, an average change of at least 1 point, and at least 75 % of the cycles getting worse. This is a rule of thumb, not a statistical test.
 - Whether 10 is good or bad is ambiguous for strength, sensation and balance. The page asks once per symptom (`DiaryProvider.highIsGood`, stored in `SharedPreferences`) and draws no conclusion before that. The diary cards use the same answer for their colours and stay neutral until it is given.
 
+### Nerd stats (`nerd_stats_page.dart`)
+
+Opened from the statistics page. The numbers come from `services/nerd_stats.dart`, which has no widgets in it:
+
+- `LifetimeStats` — infusions, different batches, diary entries, longest diary streak, usual gap and most common weekday, plus the total dose per medication. Only what the app records: needles, pump hours or grams would be guesses.
+- `YearCalendar` — the past year in whole weeks, drawn by `YearHeatmap`. Colour is the average score of one symptom, a dot marks an infusion. The squares are small, so two full-size buttons step from day to day.
+- `StockForecast` — days until each medication runs out, with and without open orders. Uses the same average consumption as the inventory, so both show the same date.
+
 ### Report for the doctor (`doctor_report_page.dart`)
 
 Opened from the diary's app bar. Creates a PDF for the last 3, 6 or 12 months to share or save. It is made on the device with the pure Dart package `pdf`; nothing is uploaded.
