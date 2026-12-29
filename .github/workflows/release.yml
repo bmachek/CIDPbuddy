@@ -4,6 +4,13 @@ on:
   push:
     tags:
       - 'v*'
+  # Trial run: builds and signs the APK exactly like a release, but only stores
+  # it with the run instead of publishing it.
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build without publishing, e.g. 1.10.0'
+        required: true
 
 # A tag must not be able to publish a release that does not analyze, translate
 # or test cleanly — the verify job below is the same one CI runs on every PR.
@@ -37,9 +44,14 @@ jobs:
 
       - name: Extract version from tag
         id: get_version
+        env:
+          TAG: ${{ inputs.version || github.ref_name }}
         run: |
-          TAG=${{ github.ref_name }}
           VERSION=${TAG#v}
+          if [[ ! $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+([+][0-9]+)?$ ]]; then
+            echo "::error::'$TAG' is not a version like 1.10.0 or 1.10.0+42."
+            exit 1
+          fi
           if [[ $VERSION == *"+"* ]]; then
             BUILD_NAME=${VERSION%+*}
             BUILD_NUMBER=${VERSION#*+}
@@ -114,10 +126,19 @@ jobs:
             --build-name=${{ steps.get_version.outputs.build_name }} \
             --build-number=${{ steps.get_version.outputs.build_number }}
 
+      # apksigner, not keytool: keytool only knows the old JAR signature, which
+      # Android's build tools no longer write, and reports a debug-signed APK as
+      # merely "not a signed jar file".
       - name: Verify release signature
         run: |
-          if keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk \
-               | grep -q 'CN=Android Debug'; then
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          CERTS=$("$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk)
+          echo "$CERTS"
+          if ! grep -q 'certificate DN:' <<< "$CERTS"; then
+            echo "::error::Could not read the APK's signing certificate."
+            exit 1
+          fi
+          if grep -q 'CN=Android Debug' <<< "$CERTS"; then
             echo "::error::The APK is signed with the debug key."
             exit 1
           fi
@@ -130,12 +151,31 @@ jobs:
              "build/app/outputs/flutter-apk/$APK_NAME"
           echo "apk_path=build/app/outputs/flutter-apk/$APK_NAME" >> $GITHUB_OUTPUT
 
+      - name: Store the APK of a trial run
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: trial-apk
+          path: ${{ steps.rename_apk.outputs.apk_path }}
+          if-no-files-found: error
+          retention-days: 14
+
+      # Hand-written notes are optional; GitHub's list of merged pull requests
+      # follows them either way.
+      - name: Find release notes
+        id: notes
+        run: |
+          NOTES=".github/release-notes/v${{ steps.get_version.outputs.build_name }}.md"
+          if [ -f "$NOTES" ]; then echo "path=$NOTES" >> "$GITHUB_OUTPUT"; fi
+
       - name: Create Release
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v3
         with:
           files: ${{ steps.rename_apk.outputs.apk_path }}
           tag_name: ${{ github.ref_name }}
           name: Release ${{ steps.get_version.outputs.build_name }} (Build ${{ steps.get_version.outputs.build_number }})
+          body_path: ${{ steps.notes.outputs.path }}
           draft: false
           prerelease: false
           generate_release_notes: true
