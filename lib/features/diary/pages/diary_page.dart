@@ -11,6 +11,7 @@ import '../../../core/database/database.dart';
 import 'add_infusion_page.dart';
 import 'add_diary_entry_page.dart';
 import 'doctor_report_page.dart';
+import 'recall_search_page.dart';
 import 'statistics_page.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
 import 'package:cidpbuddy/core/theme/app_colors.dart';
@@ -34,6 +35,16 @@ class DiaryPage extends StatelessWidget {
               SliverAppBar.large(
                 title: Text(context.l10n.diaryTitle),
                 actions: [
+                  IconButton(
+                    tooltip: context.l10n.recallTitle,
+                    icon: const Icon(Icons.manage_search_rounded),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const RecallSearchPage(),
+                      ),
+                    ),
+                  ),
                   IconButton(
                     tooltip: context.l10n.reportTitle,
                     icon: const Icon(Icons.summarize_rounded),

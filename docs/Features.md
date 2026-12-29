@@ -92,6 +92,14 @@ Opened from the diary's app bar. Creates a PDF for the last 3, 6 or 12 months to
 - Tablets are counted, not listed one by one.
 - Notes are left out unless the patient turns them on. The name is typed in each time and never stored.
 
+### Recall search (`recall_search_page.dart`)
+
+Opened from the diary's app bar. Shows whether and when a recalled batch was used; several numbers can be separated by commas. The matching lives in `BatchSearch` (`services/batch_search.dart`):
+
+- Case, spaces, punctuation and a leading "LOT" or "Ch.-B." do not matter.
+- Similar numbers are listed separately: one contains the other, characters that look alike (O/0, I/1, S/5 …), one character missing, or two swapped. A plainly different digit does not count, because neighbouring batches differ by just that.
+- "Not recorded" is never presented as an all-clear, and infusions without a batch number are listed as unchecked.
+
 ---
 
 ## Inventory (`lib/features/inventory/`)

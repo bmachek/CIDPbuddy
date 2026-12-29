@@ -2100,4 +2100,70 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recallTitle => 'Rückrufsuche';
+
+  @override
+  String get recallIntro =>
+      'Wurde eine Charge zurückgerufen? Gib ihre Nummer ein und sieh, ob und wann du sie hattest.';
+
+  @override
+  String get recallFieldHint => 'Mehrere Nummern mit Komma trennen';
+
+  @override
+  String recallTooShort(int count) {
+    return 'Gib mindestens $count Zeichen ein.';
+  }
+
+  @override
+  String recallFound(String batch) {
+    return '$batch: Diese Charge hattest du';
+  }
+
+  @override
+  String recallSimilar(String batch) {
+    return '$batch: nur ähnliche Nummern gefunden';
+  }
+
+  @override
+  String recallNotFound(String batch) {
+    return '$batch: nicht in der App erfasst';
+  }
+
+  @override
+  String get recallNotFoundHint =>
+      'Das ist keine Entwarnung: Die App kennt nur Chargen, die du eingetragen hast. Prüfe die Schreibweise und deine Papierunterlagen.';
+
+  @override
+  String get recallCompare =>
+      'Ähnliche Nummern, bitte Zeichen für Zeichen vergleichen:';
+
+  @override
+  String recallMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Infusionen ohne Chargennummer',
+      one: '1 Infusion ohne Chargennummer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recallMissingHint => 'Diese kann die Suche nicht prüfen.';
+
+  @override
+  String get recallAdvice =>
+      'Betroffen oder unsicher? Frag deine Arztpraxis oder Apotheke, bevor du etwas an deiner Behandlung änderst.';
+
+  @override
+  String get recallAll => 'Alle erfassten Chargen';
+
+  @override
+  String get recallEmpty =>
+      'Noch keine Chargennummern erfasst. Du kannst sie beim Eintragen einer Infusion angeben.';
+
+  @override
+  String get recallClear => 'Suche leeren';
 }

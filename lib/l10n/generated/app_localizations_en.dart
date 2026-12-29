@@ -2080,4 +2080,70 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recallTitle => 'Recall search';
+
+  @override
+  String get recallIntro =>
+      'Has a batch been recalled? Enter its number to see whether and when you had it.';
+
+  @override
+  String get recallFieldHint => 'Separate several numbers with commas';
+
+  @override
+  String recallTooShort(int count) {
+    return 'Enter at least $count characters.';
+  }
+
+  @override
+  String recallFound(String batch) {
+    return '$batch: you had this batch';
+  }
+
+  @override
+  String recallSimilar(String batch) {
+    return '$batch: only similar numbers found';
+  }
+
+  @override
+  String recallNotFound(String batch) {
+    return '$batch: not recorded in the app';
+  }
+
+  @override
+  String get recallNotFoundHint =>
+      'This is not an all-clear: the app only knows the batches you entered. Check the spelling and your paper records.';
+
+  @override
+  String get recallCompare =>
+      'Similar numbers, please compare character by character:';
+
+  @override
+  String recallMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count infusions without a batch number',
+      one: '1 infusion without a batch number',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recallMissingHint => 'The search cannot check these.';
+
+  @override
+  String get recallAdvice =>
+      'Affected or unsure? Ask your doctor or pharmacy before changing anything about your treatment.';
+
+  @override
+  String get recallAll => 'All recorded batches';
+
+  @override
+  String get recallEmpty =>
+      'No batch numbers recorded yet. You can add them when you log an infusion.';
+
+  @override
+  String get recallClear => 'Clear search';
 }

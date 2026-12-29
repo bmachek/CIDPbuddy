@@ -6,6 +6,7 @@ import 'package:cidpbuddy/features/diary/pages/add_schedule_page.dart';
 import 'package:cidpbuddy/features/diary/pages/doctor_report_page.dart';
 import 'package:cidpbuddy/features/diary/pages/statistics_page.dart';
 import 'package:cidpbuddy/features/diary/pages/nerd_stats_page.dart';
+import 'package:cidpbuddy/features/diary/pages/recall_search_page.dart';
 import 'package:cidpbuddy/features/diary/pages/wearing_off_page.dart';
 import 'package:cidpbuddy/features/diary/widgets/premedication_timer_modal.dart';
 import 'package:cidpbuddy/features/inventory/pages/add_item_page.dart';
@@ -46,6 +47,7 @@ final List<PageCase> allPages = [
   PageCase('WearingOffPage', (_) => const WearingOffPage()),
   PageCase('NerdStatsPage', (_) => const NerdStatsPage()),
   PageCase('DoctorReportPage', (_) => const DoctorReportPage()),
+  PageCase('RecallSearchPage', (_) => const RecallSearchPage()),
   PageCase(
     'MedicationDetailsPage',
     (s) => MedicationDetailsPage(medicationId: s.infusionMedicationId),

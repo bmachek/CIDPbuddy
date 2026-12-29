@@ -3653,6 +3653,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 day} other{{count} days}}'**
   String nerdDaysLeft(int count);
+
+  /// Title of the page that looks up a recalled batch number, and tooltip of the button leading there
+  ///
+  /// In en, this message translates to:
+  /// **'Recall search'**
+  String get recallTitle;
+
+  /// Explains the recall search
+  ///
+  /// In en, this message translates to:
+  /// **'Has a batch been recalled? Enter its number to see whether and when you had it.'**
+  String get recallIntro;
+
+  /// Helper text below the search field
+  ///
+  /// In en, this message translates to:
+  /// **'Separate several numbers with commas'**
+  String get recallFieldHint;
+
+  /// Shown while the entered number is too short to search
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least {count} characters.'**
+  String recallTooShort(int count);
+
+  /// Result heading: the batch was recorded
+  ///
+  /// In en, this message translates to:
+  /// **'{batch}: you had this batch'**
+  String recallFound(String batch);
+
+  /// Result heading: only similar batch numbers were recorded
+  ///
+  /// In en, this message translates to:
+  /// **'{batch}: only similar numbers found'**
+  String recallSimilar(String batch);
+
+  /// Result heading: nothing recorded matches
+  ///
+  /// In en, this message translates to:
+  /// **'{batch}: not recorded in the app'**
+  String recallNotFound(String batch);
+
+  /// Explains that not found is no all-clear
+  ///
+  /// In en, this message translates to:
+  /// **'This is not an all-clear: the app only knows the batches you entered. Check the spelling and your paper records.'**
+  String get recallNotFoundHint;
+
+  /// Heading above similar batch numbers
+  ///
+  /// In en, this message translates to:
+  /// **'Similar numbers, please compare character by character:'**
+  String get recallCompare;
+
+  /// Expandable row: doses that cannot be checked
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 infusion without a batch number} other{{count} infusions without a batch number}}'**
+  String recallMissing(int count);
+
+  /// Subtitle of recallMissing
+  ///
+  /// In en, this message translates to:
+  /// **'The search cannot check these.'**
+  String get recallMissingHint;
+
+  /// Advice at the bottom of the recall search
+  ///
+  /// In en, this message translates to:
+  /// **'Affected or unsure? Ask your doctor or pharmacy before changing anything about your treatment.'**
+  String get recallAdvice;
+
+  /// Heading of the list of all recorded batches
+  ///
+  /// In en, this message translates to:
+  /// **'All recorded batches'**
+  String get recallAll;
+
+  /// Shown when no batch number was ever recorded
+  ///
+  /// In en, this message translates to:
+  /// **'No batch numbers recorded yet. You can add them when you log an infusion.'**
+  String get recallEmpty;
+
+  /// Tooltip: empties the search field
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get recallClear;
 }
 
 class _AppLocalizationsDelegate

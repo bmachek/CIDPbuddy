@@ -589,5 +589,20 @@
   "nerdForecastEmpty": "Per una previsione serve un farmaco con un piano attivo.",
   "nerdWithOrders": "Con gli ordini aperti: fino al {date}",
   "nerdOutOfStock": "Esaurito",
-  "nerdDaysLeft": "{count, plural, =1{1 giorno} other{{count} giorni}}"
+  "nerdDaysLeft": "{count, plural, =1{1 giorno} other{{count} giorni}}",
+  "recallTitle": "Ricerca richiami",
+  "recallIntro": "È stato richiamato un lotto? Inserisci il numero per vedere se e quando l’hai ricevuto.",
+  "recallFieldHint": "Separa più numeri con una virgola",
+  "recallTooShort": "Inserisci almeno {count} caratteri.",
+  "recallFound": "{batch}: hai ricevuto questo lotto",
+  "recallSimilar": "{batch}: trovati solo numeri simili",
+  "recallNotFound": "{batch}: non registrato nell’app",
+  "recallNotFoundHint": "Non è un cessato allarme: l’app conosce solo i lotti che hai inserito. Controlla la grafia e i tuoi documenti cartacei.",
+  "recallCompare": "Numeri simili, da confrontare carattere per carattere:",
+  "recallMissing": "{count, plural, =1{1 infusione senza numero di lotto} other{{count} infusioni senza numero di lotto}}",
+  "recallMissingHint": "La ricerca non può verificarle.",
+  "recallAdvice": "Ti riguarda o hai dubbi? Chiedi al medico o in farmacia prima di modificare la terapia.",
+  "recallAll": "Tutti i lotti registrati",
+  "recallEmpty": "Nessun numero di lotto registrato. Puoi indicarlo quando registri un’infusione.",
+  "recallClear": "Cancella ricerca"
 }
