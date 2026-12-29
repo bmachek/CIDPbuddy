@@ -202,13 +202,21 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
                   const SizedBox(height: 32),
                   _buildSectionHeader(context.l10n.sectionVitals),
                   const SizedBox(height: 16),
+                  Text(
+                    context.l10n.bloodPressureCaption,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
                         child: _buildNumberField(
                           _systolicController,
-                          context.l10n.fieldSystolic,
+                          context.l10n.fieldSystolicShort,
                           Icons.favorite_border_rounded,
                         ),
                       ),
@@ -216,7 +224,7 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
                       Expanded(
                         child: _buildNumberField(
                           _diastolicController,
-                          context.l10n.fieldDiastolic,
+                          context.l10n.fieldDiastolicShort,
                           Icons.favorite_border_rounded,
                         ),
                       ),
@@ -252,35 +260,30 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
                   const SizedBox(height: 32),
                   _buildSectionHeader(context.l10n.sectionSymptoms),
                   const SizedBox(height: 8),
-                  _buildSymptomSlider(
+                  _buildSymptomRating(
                     context.l10n.symptomStrength,
                     _strength,
                     (val) => setState(() => _strength = val),
-                    Theme.of(context).colorScheme.primary,
                   ),
-                  _buildSymptomSlider(
+                  _buildSymptomRating(
                     context.l10n.symptomSensory,
                     _sensory,
                     (val) => setState(() => _sensory = val),
-                    Theme.of(context).colorScheme.tertiary,
                   ),
-                  _buildSymptomSlider(
+                  _buildSymptomRating(
                     context.l10n.symptomFatigue,
                     _fatigue,
                     (val) => setState(() => _fatigue = val),
-                    AppStatusColors.of(context).warning,
                   ),
-                  _buildSymptomSlider(
+                  _buildSymptomRating(
                     context.l10n.symptomPain,
                     _pain,
                     (val) => setState(() => _pain = val),
-                    Theme.of(context).colorScheme.error,
                   ),
-                  _buildSymptomSlider(
+                  _buildSymptomRating(
                     context.l10n.symptomBalance,
                     _balance,
                     (val) => setState(() => _balance = val),
-                    Theme.of(context).colorScheme.secondary,
                   ),
                   const SizedBox(height: 32),
                   _buildSectionHeader(context.l10n.sectionNotes),
@@ -421,22 +424,17 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
     );
   }
 
-  Widget _buildSymptomSlider(
+  /// Ten buttons rather than a slider: nothing looks chosen before the first
+  /// tap, and a button is easier to hit with a tremor than a slider stop.
+  Widget _buildSymptomRating(
     String label,
     double? value,
     ValueChanged<double?> onChanged,
-    Color color,
   ) {
-    const min = 1.0;
-    const max = 10.0;
-    // Where an unrated slider rests, and what the first tap on a button sets.
-    const middle = 5.0;
     final score = value?.round();
     final numberFormat = NumberFormat.decimalPattern(context.localeTag);
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final lower = value == null ? middle : value - 1;
-    final higher = value == null ? middle : value + 1;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -494,43 +492,67 @@ class _AddDiaryEntryPageState extends State<AddDiaryEntryPage> {
             ),
           ),
         ),
-        // Stepper buttons beside the slider: a tremor makes hitting one of
-        // ten slider stops hard, a 48 dp button is not.
-        Row(
-          children: [
-            IconButton(
-              tooltip: l10n.symptomScoreLabel(
-                label,
-                lower.clamp(min, max).round(),
-              ),
-              icon: const Icon(Icons.remove_circle_outline_rounded),
-              onPressed: lower >= min ? () => onChanged(lower) : null,
-            ),
-            Expanded(
-              child: Slider(
-                value: value ?? middle,
-                min: min,
-                max: max,
-                divisions: 9,
-                activeColor: score == null ? scheme.outline : color,
-                label: numberFormat.format(score ?? middle.round()),
-                semanticFormatterCallback: (v) => score == null
-                    ? l10n.symptomNotRated
-                    : l10n.symptomScoreLabel(label, v.round()),
-                onChanged: onChanged,
-              ),
-            ),
-            IconButton(
-              tooltip: l10n.symptomScoreLabel(
-                label,
-                higher.clamp(min, max).round(),
-              ),
-              icon: const Icon(Icons.add_circle_outline_rounded),
-              onPressed: higher <= max ? () => onChanged(higher) : null,
-            ),
-          ],
-        ),
+        for (final first in [1, 6]) ...[
+          Row(
+            children: [
+              for (var i = first; i < first + 5; i++) ...[
+                if (i > first) const SizedBox(width: 8),
+                Expanded(
+                  child: _buildScoreButton(
+                    label: l10n.symptomScoreLabel(label, i),
+                    text: numberFormat.format(i),
+                    selected: i == score,
+                    onTap: () => onChanged(i.toDouble()),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
       ],
+    );
+  }
+
+  Widget _buildScoreButton({
+    required String label,
+    required String text,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      label: label,
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? scheme.primary : scheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: selected ? scheme.primary : scheme.outlineVariant,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Center(
+              child: Text(
+                text,
+                style: TextStyle(
+                  color: selected ? scheme.onPrimary : scheme.onSurface,
+                  fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 

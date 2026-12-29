@@ -189,9 +189,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addInfusionSaveAndDeductStock => 'Save infusion & deduct stock';
 
   @override
-  String get fieldBatchNumber => 'Batch number / barcode';
-
-  @override
   String get fieldBatchNumberHint => 'Scan or type';
 
   @override
@@ -717,8 +714,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Adjust your order and the matching supplies.';
 
   @override
-  String get shoppingWizardSuppliesOnly =>
-      'Order supplies only (no medication)';
+  String get shoppingWizardSuppliesOnly => 'No medication';
 
   @override
   String shoppingWizardOrderQuantity(String unit) {
@@ -1507,9 +1503,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tooltipOpenStatistics => 'Statistics';
-
-  @override
   String get tooltipEditOrder => 'Edit order';
 
   @override
@@ -2264,4 +2257,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String inventoryOverdueSince(String date) {
     return 'Overdue since $date';
   }
+
+  @override
+  String get insightsTitle => 'Insights';
+
+  @override
+  String get insightsStatistics =>
+      'Dose per month and totals for each medication';
+
+  @override
+  String get insightsReport => 'Your diary as a PDF for the next appointment';
+
+  @override
+  String get insightsRecall => 'Check whether you had a recalled batch';
+
+  @override
+  String get bloodPressureCaption => 'Blood pressure in mmHg';
+
+  @override
+  String get fieldSystolicShort => 'Systolic';
+
+  @override
+  String get fieldDiastolicShort => 'Diastolic';
 }

@@ -483,7 +483,7 @@ class InventoryPage extends StatelessWidget {
         Expanded(
           child: Text(
             med.name,
-            maxLines: 2,
+            maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),

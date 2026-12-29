@@ -5,6 +5,7 @@ import 'package:cidpbuddy/features/diary/pages/add_infusion_page.dart';
 import 'package:cidpbuddy/features/diary/pages/add_schedule_page.dart';
 import 'package:cidpbuddy/features/diary/pages/doctor_report_page.dart';
 import 'package:cidpbuddy/features/diary/pages/statistics_page.dart';
+import 'package:cidpbuddy/features/diary/pages/insights_page.dart';
 import 'package:cidpbuddy/features/diary/pages/nerd_stats_page.dart';
 import 'package:cidpbuddy/features/diary/pages/recall_search_page.dart';
 import 'package:cidpbuddy/features/diary/pages/wearing_off_page.dart';
@@ -45,6 +46,7 @@ final List<PageCase> allPages = [
   PageCase('Diary tab', (_) => const MainScreen(initialIndex: 1)),
   PageCase('Inventory tab', (_) => const MainScreen(initialIndex: 2)),
   PageCase('Settings tab', (_) => const MainScreen(initialIndex: 3)),
+  PageCase('InsightsPage', (_) => const InsightsPage()),
   PageCase('StatisticsPage', (_) => const StatisticsPage()),
   PageCase('WearingOffPage', (_) => const WearingOffPage()),
   PageCase('NerdStatsPage', (_) => const NerdStatsPage()),

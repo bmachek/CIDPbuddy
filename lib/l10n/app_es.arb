@@ -55,7 +55,6 @@
   "addInfusionWhen": "Hora de la infusión",
   "addInfusionSaveAndStartTimer": "Guardar e iniciar temporizador",
   "addInfusionSaveAndDeductStock": "Guardar y descontar del inventario",
-  "fieldBatchNumber": "Número de lote / código de barras",
   "fieldBatchNumberHint": "Escanea o escribe",
   "fieldDosageUnits": "Dosis / unidades",
   "fieldBodyWeight": "Peso corporal (kg)",
@@ -209,7 +208,7 @@
   "shoppingWizardEditTitle": "Editar pedido",
   "shoppingWizardIntro": "Calcula el material fungible que necesitas a partir del pedido de medicamentos que planeas.",
   "shoppingWizardEditIntro": "Ajusta tu pedido y el material fungible correspondiente.",
-  "shoppingWizardSuppliesOnly": "Pedir solo material fungible (sin medicamento)",
+  "shoppingWizardSuppliesOnly": "Sin medicamento",
   "shoppingWizardOrderQuantity": "Cantidad del pedido ({unit})",
   "shoppingWizardDeliveryDate": "Fecha de entrega (opcional)",
   "shoppingWizardImmediately": "Justo después de confirmar",
@@ -436,7 +435,6 @@
   "legalLiabilityBody": "CIDP Buddy es una herramienta de organización privada y no un producto sanitario. La aplicación sirve únicamente para facilitarte la gestión de citas, existencias y notas.\n\nLa aplicación no constituye consejo médico y no sustituye el diagnóstico, el tratamiento ni las recomendaciones del personal sanitario. Nunca tomes decisiones sobre tu tratamiento, dosis o medicación basándote solo en esta aplicación. Si tienes molestias, acude a tu médico; en caso de emergencia, llama a los servicios de urgencia.\n\nTodos los cálculos (duración de existencias, avisos de stock bajo, citas planificadas, etc.) se basan en los datos que has introducido y pueden ser erróneos. Los recordatorios y notificaciones pueden llegar tarde, repetirse o no llegar debido a funciones de ahorro de energía, ajustes del sistema o fallos del sistema operativo. No dependas únicamente de la aplicación.\n\nTodos los datos permanecen solo en tu dispositivo. Su copia de seguridad es responsabilidad tuya; no se asume ninguna responsabilidad por la pérdida de datos.\n\nEl uso es bajo tu propia responsabilidad. Se excluye, en la medida permitida por la ley, toda responsabilidad por daños derivados del uso o la indisponibilidad de la aplicación.",
   "shareBackupSubject": "Copia de seguridad de CIDP Buddy",
   "shareBackupText": "Copia de seguridad de la base de datos de CIDP Buddy del {date}",
-  "tooltipOpenStatistics": "Estadísticas",
   "tooltipEditOrder": "Editar pedido",
   "tooltipDeleteOrder": "Eliminar pedido",
   "tooltipEditInfusionLog": "Editar entrada de infusión",
@@ -634,5 +632,12 @@
   "settingsThemeSystem": "Igual que el dispositivo",
   "settingsThemeLight": "Claro",
   "settingsThemeDark": "Oscuro",
-  "inventoryOverdueSince": "Atrasado desde el {date}"
+  "inventoryOverdueSince": "Atrasado desde el {date}",
+  "insightsTitle": "Análisis",
+  "insightsStatistics": "Dosis por mes y totales de cada medicamento",
+  "insightsReport": "Tu diario en PDF para la próxima cita",
+  "insightsRecall": "Comprueba si recibiste un lote retirado",
+  "bloodPressureCaption": "Presión arterial en mmHg",
+  "fieldSystolicShort": "Sistólica",
+  "fieldDiastolicShort": "Diastólica"
 }

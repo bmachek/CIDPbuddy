@@ -45,7 +45,7 @@ The four streams are merged in `DiaryProvider.combinedEntriesStream` via `Rx.com
 
 Records:
 - Vital signs: blood pressure (systolic/diastolic), heart rate, temperature, weight
-- CIDP symptom scores (0–10 each): muscle strength, sensation, fatigue, pain, balance
+- CIDP symptom scores (1–10 each, or not rated): muscle strength, sensation, fatigue, pain, balance
 - Free-text notes
 
 ### Treatment schedule (`add_schedule_page.dart`)
@@ -63,13 +63,17 @@ Optionally several intake times per day. `SchedulerService` expands these into 9
 
 Weekday chips take their abbreviations from `intl`, so they follow the active language rather than a hard-coded list.
 
+### Insights (`insights_page.dart`)
+
+Opened from the diary's app bar. Leads to the pages below, which are all worked out from the diary.
+
 ### Statistics (`statistics_page.dart`)
 
 Monthly dose and a summary per medication, built with `fl_chart`. Doses of different medications are never added up.
 
 ### Wearing-off radar (`wearing_off_page.dart`)
 
-Opened from the statistics page. Shows one symptom over the days since the last infusion, and whether it gets worse before the next one. The rules live in `WearingOffAnalysis` (`services/wearing_off.dart`), which has no Flutter dependency:
+Opened from the insights page. Shows one symptom over the days since the last infusion, and whether it gets worse before the next one. The rules live in `WearingOffAnalysis` (`services/wearing_off.dart`), which has no Flutter dependency:
 
 - Infusions on consecutive days are one course; a cycle runs from the end of one course to the next. The usual length is the median, and up to 12 recent cycles count.
 - Each cycle is compared only with itself: its last third against the days before.
@@ -78,7 +82,7 @@ Opened from the statistics page. Shows one symptom over the days since the last 
 
 ### Nerd stats (`nerd_stats_page.dart`)
 
-Opened from the statistics page. The numbers come from `services/nerd_stats.dart`, which has no widgets in it:
+Opened from the insights page. The numbers come from `services/nerd_stats.dart`, which has no widgets in it:
 
 - `LifetimeStats` — infusions, different batches, diary entries, longest diary streak, usual gap and most common weekday, plus the total dose per medication. Only what the app records: needles, pump hours or grams would be guesses.
 - `YearCalendar` — the past year in whole weeks, drawn by `YearHeatmap`. Colour is the average score of one symptom, a dot marks an infusion. The squares are small, so two full-size buttons step from day to day.
@@ -86,7 +90,7 @@ Opened from the statistics page. The numbers come from `services/nerd_stats.dart
 
 ### Report for the doctor (`doctor_report_page.dart`)
 
-Opened from the diary's app bar. Creates a PDF for the last 3, 6 or 12 months to share or save. It is made on the device with the pure Dart package `pdf`; nothing is uploaded.
+Opened from the insights page. Creates a PDF for the last 3, 6 or 12 months to share or save. It is made on the device with the pure Dart package `pdf`; nothing is uploaded.
 
 - `DoctorReport` gathers and averages (no Flutter dependency), `DoctorReportPdf` lays it out: medication and schedules, monthly symptom averages with what a 10 means, the wearing-off comparison, vital signs, and every infusion with batch number.
 - Tablets are counted, not listed one by one.
@@ -94,7 +98,7 @@ Opened from the diary's app bar. Creates a PDF for the last 3, 6 or 12 months to
 
 ### Recall search (`recall_search_page.dart`)
 
-Opened from the diary's app bar. Shows whether and when a recalled batch was used; several numbers can be separated by commas. The matching lives in `BatchSearch` (`services/batch_search.dart`):
+Opened from the insights page. Shows whether and when a recalled batch was used; several numbers can be separated by commas. The matching lives in `BatchSearch` (`services/batch_search.dart`):
 
 - Case, spaces, punctuation and a leading "LOT" or "Ch.-B." do not matter.
 - Similar numbers are listed separately: one contains the other, characters that look alike (O/0, I/1, S/5 …), one character missing, or two swapped. A plainly different digit does not count, because neighbouring batches differ by just that.

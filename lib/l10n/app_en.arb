@@ -261,10 +261,6 @@
   "@addInfusionSaveAndDeductStock": {
     "description": "Save button; saving also deducts the dose from inventory"
   },
-  "fieldBatchNumber": "Batch number / barcode",
-  "@fieldBatchNumber": {
-    "description": "Input label for the medication's batch/lot number"
-  },
   "fieldBatchNumberHint": "Scan or type",
   "@fieldBatchNumberHint": {
     "description": "Placeholder for the batch number field"
@@ -1046,7 +1042,7 @@
   "@shoppingWizardEditIntro": {
     "description": "Intro text when editing an existing order"
   },
-  "shoppingWizardSuppliesOnly": "Order supplies only (no medication)",
+  "shoppingWizardSuppliesOnly": "No medication",
   "@shoppingWizardSuppliesOnly": {
     "description": "Dropdown option for ordering supplies without any medication"
   },
@@ -2158,10 +2154,6 @@
         "example": "9/14/2026"
       }
     }
-  },
-  "tooltipOpenStatistics": "Statistics",
-  "@tooltipOpenStatistics": {
-    "description": "Tooltip for the app bar icon button that opens the statistics page from the diary"
   },
   "tooltipEditOrder": "Edit order",
   "@tooltipEditOrder": {
@@ -3281,5 +3273,33 @@
         "type": "String"
       }
     }
+  },
+  "insightsTitle": "Insights",
+  "@insightsTitle": {
+    "description": "Title of the page that leads to statistics, reports and searches, and label of the button opening it"
+  },
+  "insightsStatistics": "Dose per month and totals for each medication",
+  "@insightsStatistics": {
+    "description": "Describes the statistics page"
+  },
+  "insightsReport": "Your diary as a PDF for the next appointment",
+  "@insightsReport": {
+    "description": "Describes the report for the doctor"
+  },
+  "insightsRecall": "Check whether you had a recalled batch",
+  "@insightsRecall": {
+    "description": "Describes the recall search"
+  },
+  "bloodPressureCaption": "Blood pressure in mmHg",
+  "@bloodPressureCaption": {
+    "description": "Caption above the two blood pressure fields; names the unit"
+  },
+  "fieldSystolicShort": "Systolic",
+  "@fieldSystolicShort": {
+    "description": "Blood pressure field; the unit stands above it"
+  },
+  "fieldDiastolicShort": "Diastolic",
+  "@fieldDiastolicShort": {
+    "description": "Blood pressure field; the unit stands above it"
   }
 }

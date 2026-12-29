@@ -40,14 +40,14 @@ void main() {
       await open(tester, const AddDiaryEntryPage());
       expect(find.text('Not rated'), findsNWidgets(5));
 
-      await tester.tap(find.byIcon(Icons.add_circle_outline_rounded).first);
+      await tester.tap(find.text('7').first);
       await AppHarness.settle(tester);
       expect(find.text('Not rated'), findsNWidgets(4));
 
       await tester.tap(find.byType(ElevatedButton));
       await AppHarness.settle(tester);
       final entry = (await app.db.select(app.db.diaryEntries).get()).last;
-      expect(entry.strengthScore, 5);
+      expect(entry.strengthScore, 7);
       expect(entry.sensoryScore, isNull);
       expect(entry.painScore, isNull);
       await app.unmount(tester);

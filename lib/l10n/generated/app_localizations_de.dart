@@ -190,9 +190,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Infusion speichern & Bestand abbuchen';
 
   @override
-  String get fieldBatchNumber => 'Chargennummer / Barcode';
-
-  @override
   String get fieldBatchNumberHint => 'Scannen oder tippen';
 
   @override
@@ -722,8 +719,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Passe deine Bestellung und den Bedarf an Verbrauchsmaterial an.';
 
   @override
-  String get shoppingWizardSuppliesOnly =>
-      'Nur Verbrauchsmaterial bestellen (Kein Medikament)';
+  String get shoppingWizardSuppliesOnly => 'Ohne Medikament';
 
   @override
   String shoppingWizardOrderQuantity(String unit) {
@@ -1521,9 +1517,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get tooltipOpenStatistics => 'Statistiken';
-
-  @override
   String get tooltipEditOrder => 'Bestellung bearbeiten';
 
   @override
@@ -2283,4 +2276,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String inventoryOverdueSince(String date) {
     return 'Überfällig seit $date';
   }
+
+  @override
+  String get insightsTitle => 'Auswertungen';
+
+  @override
+  String get insightsStatistics => 'Dosis pro Monat und Summen je Medikament';
+
+  @override
+  String get insightsReport => 'Dein Tagebuch als PDF für den nächsten Termin';
+
+  @override
+  String get insightsRecall =>
+      'Prüfen, ob du eine zurückgerufene Charge hattest';
+
+  @override
+  String get bloodPressureCaption => 'Blutdruck in mmHg';
+
+  @override
+  String get fieldSystolicShort => 'Systolisch';
+
+  @override
+  String get fieldDiastolicShort => 'Diastolisch';
 }

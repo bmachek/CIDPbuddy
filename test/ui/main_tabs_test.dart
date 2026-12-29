@@ -1,5 +1,6 @@
 import 'package:cidpbuddy/core/database/database.dart';
 import 'package:cidpbuddy/core/theme/theme_provider.dart';
+import 'package:cidpbuddy/features/inventory/pages/medication_details_page.dart';
 import 'package:cidpbuddy/main_screen.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter/material.dart';
@@ -115,6 +116,21 @@ void main() {
         .map((e) => (e.widget as RichText).text.toPlainText());
     expect(text, hasLength(1));
     expect(text.single, contains('Next: ${day(2)}'));
+    await app.unmount(tester);
+  });
+
+  testWidgets('discontinuing and deleting are named in a menu', (tester) async {
+    await app.pumpPage(
+      tester,
+      MedicationDetailsPage(medicationId: app.seeded.infusionMedicationId),
+    );
+    await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+    await AppHarness.settle(tester);
+    expect(find.byType(PopupMenuItem<VoidCallback>), findsNWidgets(2));
+    await tester.tap(find.text('Discontinue medication'));
+    await AppHarness.settle(tester);
+    // Still asks first.
+    expect(find.text('Discontinue medication?'), findsOneWidget);
     await app.unmount(tester);
   });
 }

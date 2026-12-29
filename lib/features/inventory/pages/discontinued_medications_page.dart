@@ -54,7 +54,7 @@ class DiscontinuedMedicationsPage extends StatelessWidget {
                   leading: CircleAvatar(
                     backgroundColor: status.inactive.withValues(alpha: 0.12),
                     child: Icon(
-                      Icons.heart_broken_outlined,
+                      Icons.do_not_disturb_on_outlined,
                       color: status.inactive,
                     ),
                   ),
