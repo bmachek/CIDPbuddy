@@ -140,6 +140,21 @@ class DiaryEntries extends Table {
   TextColumn get notes => text().nullable()();
 }
 
+/// The time zone the planned intakes were calculated for; a single row.
+///
+/// Dates are stored as points in time, but "every day at 08:00" means the
+/// clock on the wall. Without knowing the zone they were planned in, they
+/// cannot be moved when the patient travels. It lives in the database rather
+/// than in the preferences so that it changes together with the dates, and so
+/// that a backup restored in another country still carries it.
+class PlanningZones extends Table {
+  IntColumn get id => integer()();
+  TextColumn get name => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     Medications,
@@ -151,6 +166,7 @@ class DiaryEntries extends Table {
     PendingOrders,
     PendingOrderItems,
     DiaryEntries,
+    PlanningZones,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -193,7 +209,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 14; // 14: PendingOrders.confirmedAt
+  int get schemaVersion => 15; // 15: PlanningZones
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -274,6 +290,10 @@ class AppDatabase extends _$AppDatabase {
           '  WHERE p2.id < pending_orders.id AND p2.delivery_date IS NOT NULL'
           ') WHERE is_confirmed = 1 AND delivery_date IS NULL AND confirmed_at IS NULL',
         );
+      }
+      if (to >= 15 && from < 15) {
+        // Stays empty: the next sync records the zone the phone is in.
+        await m.createTable(planningZones);
       }
     },
   );
@@ -486,6 +506,58 @@ class AppDatabase extends _$AppDatabase {
     updates: {plannedInfusions},
     updateKind: UpdateKind.insert,
   );
+
+  /// The zone the planned intakes were calculated for, or null before the
+  /// first sync.
+  Future<String?> getPlanningZone() async =>
+      (await select(planningZones).getSingleOrNull())?.name;
+
+  /// Records that the plan now follows [zone]. If it followed another one,
+  /// every scheduled intake and every schedule start is moved with [move],
+  /// which gets the stored date and the previous zone and returns the same
+  /// wall-clock time in the new one. Appointments made by hand stay put.
+  Future<void> movePlanToZone(
+    String zone,
+    DateTime Function(DateTime date, String from) move,
+  ) => transaction(() async {
+    // Writing first takes the write lock. Were it to read first, the app and
+    // the background isolate could both see the old zone and move twice.
+    await into(planningZones).insert(
+      PlanningZonesCompanion.insert(id: const Value(1), name: zone),
+      mode: InsertMode.insertOrIgnore,
+    );
+    final from = await getPlanningZone();
+    if (from == null || from == zone) return;
+
+    // Older intakes no longer matter; a week is as far back as the reminder
+    // about missed ones looks. Confirmed ones move too, or the sync would
+    // plan today's dose a second time.
+    final since = DateTime.now().subtract(const Duration(days: 8));
+    final planned =
+        await (select(plannedInfusions)..where(
+              (t) => t.scheduleId.isNotNull() & t.date.isBiggerThanValue(since),
+            ))
+            .get();
+    for (final intake in planned) {
+      await (update(
+        plannedInfusions,
+      )..where((t) => t.id.equals(intake.id))).write(
+        PlannedInfusionsCompanion(date: Value(move(intake.date, from))),
+      );
+    }
+    for (final schedule in await select(infusionSchedules).get()) {
+      await (update(
+        infusionSchedules,
+      )..where((t) => t.id.equals(schedule.id))).write(
+        InfusionSchedulesCompanion(
+          startDate: Value(move(schedule.startDate, from)),
+        ),
+      );
+    }
+    await update(
+      planningZones,
+    ).write(PlanningZonesCompanion(name: Value(zone)));
+  });
 
   /// Removes open intakes that occupy the same slot of the same schedule as
   /// another one — left behind by overlapping syncs in earlier builds. A

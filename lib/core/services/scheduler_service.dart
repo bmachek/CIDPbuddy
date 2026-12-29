@@ -6,6 +6,7 @@ import '../../features/reminders/services/notification_service.dart';
 import '../l10n/l10n_ext.dart';
 import '../l10n/locale_provider.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'plan_time_zone.dart';
 
 class SchedulerService {
   final AppDatabase db;
@@ -56,6 +57,10 @@ class SchedulerService {
     // hours and intervals from when it was started.
     await (await SharedPreferences.getInstance()).reload();
 
+    // Before anything compares dates: after a flight the stored ones still
+    // stand for the time of day at home.
+    final canPlan = await PlanTimeZone(db).follow();
+
     // Self-heal: drop exact-duplicate active schedules from the old double-tap
     // bug and cancel their now-removed reminders. Without this, every duplicate
     // keeps generating its own valid planned infusions and alarms, so a single
@@ -99,8 +104,11 @@ class SchedulerService {
         .map((e) => '${e.scheduleId}_${e.date.toIso8601String()}')
         .toSet();
 
-    for (final schedule in validSchedules) {
-      final dates = _calculateDates(schedule, today, lookAhead);
+    // With the zone unclear, new slots would come on top of the existing ones
+    // instead of matching them. The plan reaches 90 days ahead, so waiting for
+    // the next sync costs nothing.
+    for (final schedule in canPlan ? validSchedules : <InfusionSchedule>[]) {
+      final dates = datesFor(schedule, today, lookAhead);
       for (final date in dates) {
         final key = '${schedule.id}_${date.toIso8601String()}';
 
@@ -255,7 +263,13 @@ class SchedulerService {
     await NotificationService().showMissedTreatmentsNotification(items);
   }
 
-  List<DateTime> _calculateDates(
+  /// Syncs if the phone has changed its time zone since the last sync.
+  Future<void> syncAfterTimeZoneChange() async {
+    if (await PlanTimeZone(db).hasChanged()) await syncPlannedInfusions();
+  }
+
+  /// Every intake of [schedule] from [start] (a midnight) up to [end].
+  static List<DateTime> datesFor(
     InfusionSchedule schedule,
     DateTime start,
     DateTime end,

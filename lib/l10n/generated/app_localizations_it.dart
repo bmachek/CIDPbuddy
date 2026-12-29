@@ -2165,4 +2165,112 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get recallClear => 'Cancella ricerca';
+
+  @override
+  String get travelTitle => 'Modalità viaggio';
+
+  @override
+  String get travelIntro =>
+      'Calcola dai tuoi piani quanto devi portare e se le scorte bastano.';
+
+  @override
+  String get travelPickDates => 'Scegli le date del viaggio';
+
+  @override
+  String get travelDates => 'Partenza e ritorno';
+
+  @override
+  String travelReserve(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Riserva: $count giorni',
+      one: 'Riserva: 1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get travelReserveHint => 'Se il rientro dovesse ritardare';
+
+  @override
+  String get travelReserveLess => 'Un giorno di riserva in meno';
+
+  @override
+  String get travelReserveMore => 'Un giorno di riserva in più';
+
+  @override
+  String travelPacked(String done, String total) {
+    return '$done di $total in valigia';
+  }
+
+  @override
+  String get travelMedication => 'Farmaci';
+
+  @override
+  String get travelSupplies => 'Materiale di consumo';
+
+  @override
+  String travelNeed(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$amount per $count somministrazioni',
+      one: '$amount per 1 somministrazione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String travelShort(String missing, String left) {
+    return 'Mancano $missing: alla partenza ti resteranno $left. Gli ordini aperti non sono inclusi.';
+  }
+
+  @override
+  String get travelNoDose =>
+      'Nessuna somministrazione prevista in questo periodo';
+
+  @override
+  String get travelAsNeeded => 'Senza piano: decidi tu la quantità';
+
+  @override
+  String get travelAlso => 'Da portare inoltre';
+
+  @override
+  String get travelCertificate =>
+      'Certificato medico per farmaci, siringhe e aghi';
+
+  @override
+  String get travelReport => 'Piano terapeutico o relazione medica';
+
+  @override
+  String get travelCooling =>
+      'Borsa termica, se richiesta dal foglietto illustrativo';
+
+  @override
+  String get travelSharps => 'Contenitore per aghi usati';
+
+  @override
+  String get travelContacts => 'Tessera sanitaria e contatti del tuo medico';
+
+  @override
+  String get travelCharger => 'Caricabatterie o pile per telefono e pompa';
+
+  @override
+  String get travelHandLuggage =>
+      'In aereo tieni i farmaci nel bagaglio a mano: le valigie in stiva possono perdersi o gelare. Chiedi le regole alla compagnia e all’ambasciata.';
+
+  @override
+  String get travelZoneTitle => 'Cambio di fuso orario';
+
+  @override
+  String get travelZoneBody =>
+      'Apri l’app una volta dopo l’atterraggio. Le assunzioni mantengono l’orario abituale, in ora locale. Verso est il primo intervallo si accorcia, verso ovest si allunga. Se per un farmaco contano gli intervalli esatti, chiedi prima al medico.';
+
+  @override
+  String get travelDelete => 'Elimina viaggio';
+
+  @override
+  String get travelDeleteBody =>
+      'Le date e le spunte della lista verranno rimosse. Farmaci e piani restano invariati.';
 }

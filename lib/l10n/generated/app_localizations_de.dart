@@ -2166,4 +2166,111 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get recallClear => 'Suche leeren';
+
+  @override
+  String get travelTitle => 'Reisemodus';
+
+  @override
+  String get travelIntro =>
+      'Berechnet aus deinen Zeitplänen, wie viel du mitnehmen musst und ob dein Bestand reicht.';
+
+  @override
+  String get travelPickDates => 'Reisedaten wählen';
+
+  @override
+  String get travelDates => 'Abreise und Rückkehr';
+
+  @override
+  String travelReserve(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Reserve: $count Tage',
+      one: 'Reserve: 1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get travelReserveHint => 'Falls sich die Rückreise verzögert';
+
+  @override
+  String get travelReserveLess => 'Einen Reservetag weniger';
+
+  @override
+  String get travelReserveMore => 'Einen Reservetag mehr';
+
+  @override
+  String travelPacked(String done, String total) {
+    return '$done von $total eingepackt';
+  }
+
+  @override
+  String get travelMedication => 'Medikamente';
+
+  @override
+  String get travelSupplies => 'Verbrauchsmaterial';
+
+  @override
+  String travelNeed(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$amount für $count Gaben',
+      one: '$amount für 1 Gabe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String travelShort(String missing, String left) {
+    return 'Es fehlen $missing: Bei der Abreise sind noch $left da. Offene Bestellungen sind nicht eingerechnet.';
+  }
+
+  @override
+  String get travelNoDose => 'Keine Gabe in diesem Zeitraum fällig';
+
+  @override
+  String get travelAsNeeded => 'Ohne Zeitplan: Menge selbst festlegen';
+
+  @override
+  String get travelAlso => 'Außerdem einpacken';
+
+  @override
+  String get travelCertificate =>
+      'Ärztliche Bescheinigung für Medikamente, Spritzen und Nadeln';
+
+  @override
+  String get travelReport => 'Medikationsplan oder Arztbericht';
+
+  @override
+  String get travelCooling => 'Kühltasche, falls laut Packungsbeilage nötig';
+
+  @override
+  String get travelSharps => 'Abwurfbehälter für Nadeln';
+
+  @override
+  String get travelContacts =>
+      'Versicherungskarte und Kontaktdaten deiner Arztpraxis';
+
+  @override
+  String get travelCharger => 'Ladegeräte oder Batterien für Handy und Pumpe';
+
+  @override
+  String get travelHandLuggage =>
+      'Flugreise? Medikamente gehören ins Handgepäck: Aufgegebene Koffer können verloren gehen oder einfrieren. Frag Airline und Botschaft nach den Regeln.';
+
+  @override
+  String get travelZoneTitle => 'Zeitzonenwechsel';
+
+  @override
+  String get travelZoneBody =>
+      'Öffne die App nach der Landung einmal. Deine Einnahmen behalten dann ihre gewohnte Uhrzeit, in Ortszeit. Nach Osten wird der erste Abstand dadurch kürzer, nach Westen länger. Wenn es bei einem Medikament auf genaue Abstände ankommt, frag vorher deine Arztpraxis.';
+
+  @override
+  String get travelDelete => 'Reise löschen';
+
+  @override
+  String get travelDeleteBody =>
+      'Reisedaten und Häkchen der Packliste werden entfernt. Medikamente und Zeitpläne bleiben unverändert.';
 }

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// What each schema version added, newest first. Undoing these steps turns a
 /// current database back into the one an old release left on the phone.
 const _undo = <int, List<String>>{
+  15: ['DROP TABLE planning_zones'],
   14: ['ALTER TABLE pending_orders DROP COLUMN confirmed_at'],
   13: ['ALTER TABLE accessories DROP COLUMN min_stock'],
   12: [
@@ -67,7 +68,7 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  for (var version = 1; version < 14; version++) {
+  for (var version = 1; version < 15; version++) {
     test('a version $version database opens with its data', () async {
       final file = File('${dir.path}/old.sqlite');
       final current = AppDatabase.forTesting(NativeDatabase(file));

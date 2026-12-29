@@ -2171,4 +2171,113 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recallClear => 'Effacer la recherche';
+
+  @override
+  String get travelTitle => 'Mode voyage';
+
+  @override
+  String get travelIntro =>
+      'Calcule d’après tes plannings ce que tu dois emporter et si ton stock suffit.';
+
+  @override
+  String get travelPickDates => 'Choisir les dates du voyage';
+
+  @override
+  String get travelDates => 'Départ et retour';
+
+  @override
+  String travelReserve(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Réserve : $count jours',
+      one: 'Réserve : 1 jour',
+      zero: 'Réserve : 0 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get travelReserveHint => 'Au cas où le retour serait retardé';
+
+  @override
+  String get travelReserveLess => 'Un jour de réserve en moins';
+
+  @override
+  String get travelReserveMore => 'Un jour de réserve en plus';
+
+  @override
+  String travelPacked(String done, String total) {
+    return '$done sur $total emballés';
+  }
+
+  @override
+  String get travelMedication => 'Médicaments';
+
+  @override
+  String get travelSupplies => 'Consommables';
+
+  @override
+  String travelNeed(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$amount pour $count prises',
+      one: '$amount pour 1 prise',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String travelShort(String missing, String left) {
+    return 'Il manque $missing : au départ, il te restera $left. Les commandes en cours ne sont pas comptées.';
+  }
+
+  @override
+  String get travelNoDose => 'Aucune prise prévue pendant cette période';
+
+  @override
+  String get travelAsNeeded => 'Sans planning : à toi de décider la quantité';
+
+  @override
+  String get travelAlso => 'À emporter aussi';
+
+  @override
+  String get travelCertificate =>
+      'Attestation médicale pour médicaments, seringues et aiguilles';
+
+  @override
+  String get travelReport => 'Plan de traitement ou rapport médical';
+
+  @override
+  String get travelCooling => 'Sac isotherme, si la notice l’exige';
+
+  @override
+  String get travelSharps => 'Collecteur d’aiguilles';
+
+  @override
+  String get travelContacts =>
+      'Carte d’assurance et coordonnées de ton médecin';
+
+  @override
+  String get travelCharger =>
+      'Chargeurs ou piles pour le téléphone et la pompe';
+
+  @override
+  String get travelHandLuggage =>
+      'En avion, garde tes médicaments en cabine : une valise en soute peut se perdre ou geler. Renseigne-toi auprès de la compagnie et de l’ambassade.';
+
+  @override
+  String get travelZoneTitle => 'Changement de fuseau horaire';
+
+  @override
+  String get travelZoneBody =>
+      'Ouvre l’app une fois après l’atterrissage. Tes prises gardent alors leur heure habituelle, en heure locale. Vers l’est, le premier intervalle est plus court ; vers l’ouest, plus long. Si l’intervalle exact compte pour un médicament, demande avant à ton médecin.';
+
+  @override
+  String get travelDelete => 'Supprimer le voyage';
+
+  @override
+  String get travelDeleteBody =>
+      'Les dates et les coches de la liste seront supprimées. Médicaments et plannings restent inchangés.';
 }

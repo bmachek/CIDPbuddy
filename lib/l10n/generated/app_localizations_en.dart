@@ -2146,4 +2146,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recallClear => 'Clear search';
+
+  @override
+  String get travelTitle => 'Travel mode';
+
+  @override
+  String get travelIntro =>
+      'Works out from your schedules how much you need to take along, and whether your stock covers it.';
+
+  @override
+  String get travelPickDates => 'Choose travel dates';
+
+  @override
+  String get travelDates => 'Departure and return';
+
+  @override
+  String travelReserve(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Reserve: $count days',
+      one: 'Reserve: 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get travelReserveHint => 'In case the return is delayed';
+
+  @override
+  String get travelReserveLess => 'One reserve day fewer';
+
+  @override
+  String get travelReserveMore => 'One reserve day more';
+
+  @override
+  String travelPacked(String done, String total) {
+    return '$done of $total packed';
+  }
+
+  @override
+  String get travelMedication => 'Medication';
+
+  @override
+  String get travelSupplies => 'Supplies';
+
+  @override
+  String travelNeed(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$amount for $count doses',
+      one: '$amount for 1 dose',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String travelShort(String missing, String left) {
+    return '$missing short: by departure you will have $left left. Open orders are not counted.';
+  }
+
+  @override
+  String get travelNoDose => 'No dose due in this period';
+
+  @override
+  String get travelAsNeeded => 'No schedule: decide yourself how much you need';
+
+  @override
+  String get travelAlso => 'Also pack';
+
+  @override
+  String get travelCertificate =>
+      'Doctor’s note for medication, syringes and needles';
+
+  @override
+  String get travelReport => 'Medication plan or doctor’s report';
+
+  @override
+  String get travelCooling => 'Cool bag, if the package leaflet calls for it';
+
+  @override
+  String get travelSharps => 'Sharps container';
+
+  @override
+  String get travelContacts =>
+      'Insurance card and your doctor’s contact details';
+
+  @override
+  String get travelCharger => 'Chargers or batteries for phone and pump';
+
+  @override
+  String get travelHandLuggage =>
+      'Flying? Take medication in your hand luggage: checked bags can get lost or freeze. Ask the airline and the country’s embassy about the rules.';
+
+  @override
+  String get travelZoneTitle => 'Changing time zones';
+
+  @override
+  String get travelZoneBody =>
+      'Open the app once after landing. Your doses then keep their usual time of day, in local time. Flying east makes the first gap shorter, flying west longer. If exact intervals matter for a medication, ask your doctor beforehand.';
+
+  @override
+  String get travelDelete => 'Delete trip';
+
+  @override
+  String get travelDeleteBody =>
+      'The dates and ticks of the packing list will be removed. Medication and schedules stay as they are.';
 }
