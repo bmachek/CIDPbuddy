@@ -25,7 +25,7 @@ import workmanager_apple
     // cancelled, so they kept firing every 15/30/45 min and +1/2/3 h.
     FlutterLocalNotificationsPlugin.setPluginRegistrantCallback { registry in
       GeneratedPluginRegistrant.register(with: registry)
-      Self.registerAppChannels(with: registry)
+      AppDelegate.registerAppChannels(with: registry)
     }
 
     // Same problem, same fix, for the WorkManager isolate: the backup task
@@ -34,7 +34,7 @@ import workmanager_apple
     // background backup into a picked folder dies with MissingPluginException.
     WorkmanagerPlugin.setPluginRegistrantCallback { registry in
       GeneratedPluginRegistrant.register(with: registry)
-      Self.registerAppChannels(with: registry)
+      AppDelegate.registerAppChannels(with: registry)
     }
 
     // BGTaskScheduler demands that every launch handler is registered before
