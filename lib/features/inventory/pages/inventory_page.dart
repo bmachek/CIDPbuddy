@@ -9,6 +9,7 @@ import 'package:cidpbuddy/core/theme/app_colors.dart';
 import 'add_item_page.dart';
 import 'medication_details_page.dart';
 import 'shopping_wizard_dialog.dart';
+import 'travel_page.dart';
 import 'discontinued_medications_page.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
@@ -55,6 +56,16 @@ class InventoryPage extends StatelessWidget {
                 title: Text(context.l10n.navMedication),
                 pinned: true,
                 actions: [
+                  IconButton(
+                    icon: const Icon(Icons.luggage_rounded),
+                    tooltip: context.l10n.travelTitle,
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const TravelPage(),
+                      ),
+                    ),
+                  ),
                   IconButton(
                     icon: Container(
                       padding: const EdgeInsets.all(8),

@@ -4810,6 +4810,189 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntry> {
   }
 }
 
+class $PlanningZonesTable extends PlanningZones
+    with TableInfo<$PlanningZonesTable, PlanningZone> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlanningZonesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'planning_zones';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlanningZone> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PlanningZone map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlanningZone(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+    );
+  }
+
+  @override
+  $PlanningZonesTable createAlias(String alias) {
+    return $PlanningZonesTable(attachedDatabase, alias);
+  }
+}
+
+class PlanningZone extends DataClass implements Insertable<PlanningZone> {
+  final int id;
+  final String name;
+  const PlanningZone({required this.id, required this.name});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    return map;
+  }
+
+  PlanningZonesCompanion toCompanion(bool nullToAbsent) {
+    return PlanningZonesCompanion(id: Value(id), name: Value(name));
+  }
+
+  factory PlanningZone.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlanningZone(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+    };
+  }
+
+  PlanningZone copyWith({int? id, String? name}) =>
+      PlanningZone(id: id ?? this.id, name: name ?? this.name);
+  PlanningZone copyWithCompanion(PlanningZonesCompanion data) {
+    return PlanningZone(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlanningZone(')
+          ..write('id: $id, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlanningZone && other.id == this.id && other.name == this.name);
+}
+
+class PlanningZonesCompanion extends UpdateCompanion<PlanningZone> {
+  final Value<int> id;
+  final Value<String> name;
+  const PlanningZonesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+  });
+  PlanningZonesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+  }) : name = Value(name);
+  static Insertable<PlanningZone> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+    });
+  }
+
+  PlanningZonesCompanion copyWith({Value<int>? id, Value<String>? name}) {
+    return PlanningZonesCompanion(id: id ?? this.id, name: name ?? this.name);
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlanningZonesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4827,6 +5010,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PendingOrderItemsTable pendingOrderItems =
       $PendingOrderItemsTable(this);
   late final $DiaryEntriesTable diaryEntries = $DiaryEntriesTable(this);
+  late final $PlanningZonesTable planningZones = $PlanningZonesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4841,6 +5025,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     pendingOrders,
     pendingOrderItems,
     diaryEntries,
+    planningZones,
   ];
 }
 
@@ -9344,6 +9529,138 @@ typedef $$DiaryEntriesTableProcessedTableManager =
       DiaryEntry,
       PrefetchHooks Function()
     >;
+typedef $$PlanningZonesTableCreateCompanionBuilder =
+    PlanningZonesCompanion Function({Value<int> id, required String name});
+typedef $$PlanningZonesTableUpdateCompanionBuilder =
+    PlanningZonesCompanion Function({Value<int> id, Value<String> name});
+
+class $$PlanningZonesTableFilterComposer
+    extends Composer<_$AppDatabase, $PlanningZonesTable> {
+  $$PlanningZonesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PlanningZonesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PlanningZonesTable> {
+  $$PlanningZonesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PlanningZonesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PlanningZonesTable> {
+  $$PlanningZonesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+}
+
+class $$PlanningZonesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PlanningZonesTable,
+          PlanningZone,
+          $$PlanningZonesTableFilterComposer,
+          $$PlanningZonesTableOrderingComposer,
+          $$PlanningZonesTableAnnotationComposer,
+          $$PlanningZonesTableCreateCompanionBuilder,
+          $$PlanningZonesTableUpdateCompanionBuilder,
+          (
+            PlanningZone,
+            BaseReferences<_$AppDatabase, $PlanningZonesTable, PlanningZone>,
+          ),
+          PlanningZone,
+          PrefetchHooks Function()
+        > {
+  $$PlanningZonesTableTableManager(_$AppDatabase db, $PlanningZonesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlanningZonesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlanningZonesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlanningZonesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+              }) => PlanningZonesCompanion(id: id, name: name),
+          createCompanionCallback:
+              ({Value<int> id = const Value.absent(), required String name}) =>
+                  PlanningZonesCompanion.insert(id: id, name: name),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PlanningZonesTable, PlanningZone>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PlanningZonesTable,
+                    PlanningZone
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PlanningZonesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PlanningZonesTable,
+      PlanningZone,
+      $$PlanningZonesTableFilterComposer,
+      $$PlanningZonesTableOrderingComposer,
+      $$PlanningZonesTableAnnotationComposer,
+      $$PlanningZonesTableCreateCompanionBuilder,
+      $$PlanningZonesTableUpdateCompanionBuilder,
+      (
+        PlanningZone,
+        BaseReferences<_$AppDatabase, $PlanningZonesTable, PlanningZone>,
+      ),
+      PlanningZone,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9366,4 +9683,6 @@ class $AppDatabaseManager {
       $$PendingOrderItemsTableTableManager(_db, _db.pendingOrderItems);
   $$DiaryEntriesTableTableManager get diaryEntries =>
       $$DiaryEntriesTableTableManager(_db, _db.diaryEntries);
+  $$PlanningZonesTableTableManager get planningZones =>
+      $$PlanningZonesTableTableManager(_db, _db.planningZones);
 }

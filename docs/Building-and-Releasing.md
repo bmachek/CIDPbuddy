@@ -248,7 +248,7 @@ Or in Xcode: Runner target → Signing & Capabilities → Team.
 For DB schema changes:
 
 1. Define the new fields/tables in `lib/core/database/database.dart` (add new tables to the `@DriftDatabase(tables: [...])` list as well)
-2. Raise the `schemaVersion` getter in `AppDatabase` (currently **14**)
+2. Raise the `schemaVersion` getter in `AppDatabase` (currently **15**)
 3. Add an `onUpgrade` step in `lib/core/database/database.dart`
 4. Regenerate the code:
    ```bash

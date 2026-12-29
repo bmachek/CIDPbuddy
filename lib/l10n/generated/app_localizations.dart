@@ -3743,6 +3743,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear search'**
   String get recallClear;
+
+  /// Title of the page that prepares a trip, and tooltip of the button leading there
+  ///
+  /// In en, this message translates to:
+  /// **'Travel mode'**
+  String get travelTitle;
+
+  /// Explains the travel page
+  ///
+  /// In en, this message translates to:
+  /// **'Works out from your schedules how much you need to take along, and whether your stock covers it.'**
+  String get travelIntro;
+
+  /// Button: choose departure and return date
+  ///
+  /// In en, this message translates to:
+  /// **'Choose travel dates'**
+  String get travelPickDates;
+
+  /// Label above the chosen dates
+  ///
+  /// In en, this message translates to:
+  /// **'Departure and return'**
+  String get travelDates;
+
+  /// Extra days on top of the trip
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Reserve: 1 day} other{Reserve: {count} days}}'**
+  String travelReserve(int count);
+
+  /// Explains travelReserve
+  ///
+  /// In en, this message translates to:
+  /// **'In case the return is delayed'**
+  String get travelReserveHint;
+
+  /// Tooltip: one reserve day fewer
+  ///
+  /// In en, this message translates to:
+  /// **'One reserve day fewer'**
+  String get travelReserveLess;
+
+  /// Tooltip: one reserve day more
+  ///
+  /// In en, this message translates to:
+  /// **'One reserve day more'**
+  String get travelReserveMore;
+
+  /// Progress of the packing list; both numbers are already formatted
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} packed'**
+  String travelPacked(String done, String total);
+
+  /// Section heading of the packing list
+  ///
+  /// In en, this message translates to:
+  /// **'Medication'**
+  String get travelMedication;
+
+  /// Section heading of the packing list
+  ///
+  /// In en, this message translates to:
+  /// **'Supplies'**
+  String get travelSupplies;
+
+  /// Amount to pack; amount includes the unit
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{amount} for 1 dose} other{{amount} for {count} doses}}'**
+  String travelNeed(String amount, int count);
+
+  /// Warning: stock does not cover the trip; both amounts include the unit
+  ///
+  /// In en, this message translates to:
+  /// **'{missing} short: by departure you will have {left} left. Open orders are not counted.'**
+  String travelShort(String missing, String left);
+
+  /// Medication with a schedule but no dose during the trip
+  ///
+  /// In en, this message translates to:
+  /// **'No dose due in this period'**
+  String get travelNoDose;
+
+  /// Medication without a schedule
+  ///
+  /// In en, this message translates to:
+  /// **'No schedule: decide yourself how much you need'**
+  String get travelAsNeeded;
+
+  /// Section heading of the packing list: other things
+  ///
+  /// In en, this message translates to:
+  /// **'Also pack'**
+  String get travelAlso;
+
+  /// Packing list item
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor’s note for medication, syringes and needles'**
+  String get travelCertificate;
+
+  /// Packing list item
+  ///
+  /// In en, this message translates to:
+  /// **'Medication plan or doctor’s report'**
+  String get travelReport;
+
+  /// Packing list item
+  ///
+  /// In en, this message translates to:
+  /// **'Cool bag, if the package leaflet calls for it'**
+  String get travelCooling;
+
+  /// Packing list item
+  ///
+  /// In en, this message translates to:
+  /// **'Sharps container'**
+  String get travelSharps;
+
+  /// Packing list item
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance card and your doctor’s contact details'**
+  String get travelContacts;
+
+  /// Packing list item
+  ///
+  /// In en, this message translates to:
+  /// **'Chargers or batteries for phone and pump'**
+  String get travelCharger;
+
+  /// Tip below the packing list
+  ///
+  /// In en, this message translates to:
+  /// **'Flying? Take medication in your hand luggage: checked bags can get lost or freeze. Ask the airline and the country’s embassy about the rules.'**
+  String get travelHandLuggage;
+
+  /// Section heading
+  ///
+  /// In en, this message translates to:
+  /// **'Changing time zones'**
+  String get travelZoneTitle;
+
+  /// Explains what happens to reminders in another time zone
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app once after landing. Your doses then keep their usual time of day, in local time. Flying east makes the first gap shorter, flying west longer. If exact intervals matter for a medication, ask your doctor beforehand.'**
+  String get travelZoneBody;
+
+  /// Button: remove the trip and its packing list
+  ///
+  /// In en, this message translates to:
+  /// **'Delete trip'**
+  String get travelDelete;
+
+  /// Confirmation before deleting a trip
+  ///
+  /// In en, this message translates to:
+  /// **'The dates and ticks of the packing list will be removed. Medication and schedules stay as they are.'**
+  String get travelDeleteBody;
 }
 
 class _AppLocalizationsDelegate

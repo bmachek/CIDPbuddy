@@ -132,6 +132,18 @@ and works out **exact order quantities** (in whole packages) for every item that
 
 The result is stored as a `PendingOrder` with individual line items.
 
+### Travel mode (`travel_page.dart`)
+
+Opened from the inventory's app bar. For a trip with dates and reserve days it lists what to pack; the trip and its ticks are stored in `SharedPreferences` (`services/travel_plan.dart`).
+
+- Amounts come from the same dates the scheduler plans (`SchedulerService.datesFor`), plus appointments made by hand. Linked supplies count once per dose.
+- The stock is reduced by what is used until departure. Open orders are not counted.
+- A tick belongs to an amount: when more is needed, the item has to be ticked again.
+
+### Changing time zones (`core/services/plan_time_zone.dart`)
+
+Planned intakes are stored as points in time. `PlanTimeZone` compares the phone's zone with the one the plan was made for and moves scheduled intakes and schedule starts to the same time of day, before each sync and when the app is opened. Appointments made by hand stay at their point in time. While the zone cannot be told (background isolate), no new intakes are planned.
+
 ---
 
 ## Reminders (`lib/features/reminders/`)

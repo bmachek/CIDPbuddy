@@ -13,6 +13,8 @@ import 'package:cidpbuddy/features/inventory/pages/add_item_page.dart';
 import 'package:cidpbuddy/features/inventory/pages/discontinued_medications_page.dart';
 import 'package:cidpbuddy/features/inventory/pages/medication_details_page.dart';
 import 'package:cidpbuddy/features/inventory/pages/shopping_wizard_dialog.dart';
+import 'package:cidpbuddy/features/inventory/pages/travel_page.dart';
+import 'package:cidpbuddy/features/inventory/services/travel_plan.dart';
 import 'package:cidpbuddy/main_screen.dart';
 
 import 'app_harness.dart';
@@ -60,6 +62,16 @@ final List<PageCase> allPages = [
     'DiscontinuedMedicationsPage',
     (_) => const DiscontinuedMedicationsPage(),
   ),
+  PageCase('TravelPage (no trip)', (_) => const TravelPage()),
+  PageCase('TravelPage', (_) {
+    final now = DateTime.now();
+    return TravelPage(
+      initialTrip: Trip(
+        from: DateTime(now.year, now.month, now.day + 3),
+        to: DateTime(now.year, now.month, now.day + 17),
+      ),
+    );
+  }),
   PageCase('AddItemPage', (_) => const AddItemPage()),
   PageCase(
     'AddInfusionPage',

@@ -3127,5 +3127,142 @@
   "recallClear": "Clear search",
   "@recallClear": {
     "description": "Tooltip: empties the search field"
+  },
+  "travelTitle": "Travel mode",
+  "@travelTitle": {
+    "description": "Title of the page that prepares a trip, and tooltip of the button leading there"
+  },
+  "travelIntro": "Works out from your schedules how much you need to take along, and whether your stock covers it.",
+  "@travelIntro": {
+    "description": "Explains the travel page"
+  },
+  "travelPickDates": "Choose travel dates",
+  "@travelPickDates": {
+    "description": "Button: choose departure and return date"
+  },
+  "travelDates": "Departure and return",
+  "@travelDates": {
+    "description": "Label above the chosen dates"
+  },
+  "travelReserve": "{count, plural, =1{Reserve: 1 day} other{Reserve: {count} days}}",
+  "@travelReserve": {
+    "description": "Extra days on top of the trip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "travelReserveHint": "In case the return is delayed",
+  "@travelReserveHint": {
+    "description": "Explains travelReserve"
+  },
+  "travelReserveLess": "One reserve day fewer",
+  "@travelReserveLess": {
+    "description": "Tooltip: one reserve day fewer"
+  },
+  "travelReserveMore": "One reserve day more",
+  "@travelReserveMore": {
+    "description": "Tooltip: one reserve day more"
+  },
+  "travelPacked": "{done} of {total} packed",
+  "@travelPacked": {
+    "description": "Progress of the packing list; both numbers are already formatted",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "travelMedication": "Medication",
+  "@travelMedication": {
+    "description": "Section heading of the packing list"
+  },
+  "travelSupplies": "Supplies",
+  "@travelSupplies": {
+    "description": "Section heading of the packing list"
+  },
+  "travelNeed": "{count, plural, =1{{amount} for 1 dose} other{{amount} for {count} doses}}",
+  "@travelNeed": {
+    "description": "Amount to pack; amount includes the unit",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "travelShort": "{missing} short: by departure you will have {left} left. Open orders are not counted.",
+  "@travelShort": {
+    "description": "Warning: stock does not cover the trip; both amounts include the unit",
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "travelNoDose": "No dose due in this period",
+  "@travelNoDose": {
+    "description": "Medication with a schedule but no dose during the trip"
+  },
+  "travelAsNeeded": "No schedule: decide yourself how much you need",
+  "@travelAsNeeded": {
+    "description": "Medication without a schedule"
+  },
+  "travelAlso": "Also pack",
+  "@travelAlso": {
+    "description": "Section heading of the packing list: other things"
+  },
+  "travelCertificate": "Doctor’s note for medication, syringes and needles",
+  "@travelCertificate": {
+    "description": "Packing list item"
+  },
+  "travelReport": "Medication plan or doctor’s report",
+  "@travelReport": {
+    "description": "Packing list item"
+  },
+  "travelCooling": "Cool bag, if the package leaflet calls for it",
+  "@travelCooling": {
+    "description": "Packing list item"
+  },
+  "travelSharps": "Sharps container",
+  "@travelSharps": {
+    "description": "Packing list item"
+  },
+  "travelContacts": "Insurance card and your doctor’s contact details",
+  "@travelContacts": {
+    "description": "Packing list item"
+  },
+  "travelCharger": "Chargers or batteries for phone and pump",
+  "@travelCharger": {
+    "description": "Packing list item"
+  },
+  "travelHandLuggage": "Flying? Take medication in your hand luggage: checked bags can get lost or freeze. Ask the airline and the country’s embassy about the rules.",
+  "@travelHandLuggage": {
+    "description": "Tip below the packing list"
+  },
+  "travelZoneTitle": "Changing time zones",
+  "@travelZoneTitle": {
+    "description": "Section heading"
+  },
+  "travelZoneBody": "Open the app once after landing. Your doses then keep their usual time of day, in local time. Flying east makes the first gap shorter, flying west longer. If exact intervals matter for a medication, ask your doctor beforehand.",
+  "@travelZoneBody": {
+    "description": "Explains what happens to reminders in another time zone"
+  },
+  "travelDelete": "Delete trip",
+  "@travelDelete": {
+    "description": "Button: remove the trip and its packing list"
+  },
+  "travelDeleteBody": "The dates and ticks of the packing list will be removed. Medication and schedules stay as they are.",
+  "@travelDeleteBody": {
+    "description": "Confirmation before deleting a trip"
   }
 }

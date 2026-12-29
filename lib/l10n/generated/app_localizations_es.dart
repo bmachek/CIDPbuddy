@@ -2164,4 +2164,111 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recallClear => 'Borrar búsqueda';
+
+  @override
+  String get travelTitle => 'Modo viaje';
+
+  @override
+  String get travelIntro =>
+      'Calcula a partir de tus planes cuánto debes llevar y si tus existencias alcanzan.';
+
+  @override
+  String get travelPickDates => 'Elegir las fechas del viaje';
+
+  @override
+  String get travelDates => 'Salida y regreso';
+
+  @override
+  String travelReserve(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Reserva: $count días',
+      one: 'Reserva: 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get travelReserveHint => 'Por si se retrasa el regreso';
+
+  @override
+  String get travelReserveLess => 'Un día de reserva menos';
+
+  @override
+  String get travelReserveMore => 'Un día de reserva más';
+
+  @override
+  String travelPacked(String done, String total) {
+    return '$done de $total en la maleta';
+  }
+
+  @override
+  String get travelMedication => 'Medicación';
+
+  @override
+  String get travelSupplies => 'Material';
+
+  @override
+  String travelNeed(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$amount para $count dosis',
+      one: '$amount para 1 dosis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String travelShort(String missing, String left) {
+    return 'Faltan $missing: a la salida te quedarán $left. Los pedidos abiertos no están incluidos.';
+  }
+
+  @override
+  String get travelNoDose => 'Ninguna dosis prevista en este período';
+
+  @override
+  String get travelAsNeeded => 'Sin plan: decide tú la cantidad';
+
+  @override
+  String get travelAlso => 'Lleva también';
+
+  @override
+  String get travelCertificate =>
+      'Certificado médico para medicación, jeringas y agujas';
+
+  @override
+  String get travelReport => 'Plan de medicación o informe médico';
+
+  @override
+  String get travelCooling => 'Bolsa isotérmica, si lo indica el prospecto';
+
+  @override
+  String get travelSharps => 'Contenedor para agujas';
+
+  @override
+  String get travelContacts =>
+      'Tarjeta sanitaria y datos de contacto de tu médico';
+
+  @override
+  String get travelCharger => 'Cargadores o pilas para el teléfono y la bomba';
+
+  @override
+  String get travelHandLuggage =>
+      'En avión, lleva la medicación en el equipaje de mano: las maletas facturadas pueden perderse o congelarse. Consulta las normas con la aerolínea y la embajada.';
+
+  @override
+  String get travelZoneTitle => 'Cambio de zona horaria';
+
+  @override
+  String get travelZoneBody =>
+      'Abre la app una vez después de aterrizar. Tus tomas conservan su hora habitual, en hora local. Hacia el este, el primer intervalo se acorta; hacia el oeste, se alarga. Si en un medicamento importa el intervalo exacto, pregunta antes a tu médico.';
+
+  @override
+  String get travelDelete => 'Eliminar viaje';
+
+  @override
+  String get travelDeleteBody =>
+      'Se eliminarán las fechas y las marcas de la lista. La medicación y los planes no cambian.';
 }

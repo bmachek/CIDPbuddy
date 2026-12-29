@@ -86,6 +86,12 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       // their follow-up alarms pending here, and on iOS nothing else re-runs
       // the sweep between cold starts — so they would keep firing all day.
       unawaited(scheduler.sweepStaleReminders());
+      // Landed somewhere else: move the reminders to local time right away.
+      unawaited(
+        scheduler.syncAfterTimeZoneChange().catchError(
+          (Object e) => debugPrint('Sync after time zone change failed: $e'),
+        ),
+      );
     }
   }
 

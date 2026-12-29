@@ -57,8 +57,8 @@ Beyond the analyzer, CI fails on: an `IconButton` without `tooltip:`, an empty `
 - **RxDart `combineLatest`** merges multiple streams (see `DiaryProvider.combinedEntriesStream` — infusion logs, diary entries, *delivered* orders, and medication create/discontinue events; planned infusions are deliberately not in the diary)
 
 ### Database (`lib/core/database/`)
-- **Drift ORM** with schema version 14 and explicit migration steps (no step 8 — the number was skipped)
-- Tables: `Medications`, `Accessories`, `MedicationAccessories`, `InfusionLog`, `InfusionSchedules`, `PlannedInfusions`, `PendingOrders`, `PendingOrderItems`, `DiaryEntries`
+- **Drift ORM** with schema version 15 and explicit migration steps (no step 8 — the number was skipped)
+- Tables: `Medications`, `Accessories`, `MedicationAccessories`, `InfusionLog`, `InfusionSchedules`, `PlannedInfusions`, `PendingOrders`, `PendingOrderItems`, `DiaryEntries`, `PlanningZones`
 - **Singleton pattern** (`AppDatabase`) — critical for backup/restore to avoid connection leaks
 - Auto-backup triggers from `tableUpdates().debounceTime(30s)`
 

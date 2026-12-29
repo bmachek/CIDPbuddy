@@ -1,6 +1,6 @@
 # Database schema
 
-CIDPbuddy uses **Drift ORM** with SQLite. The current schema version is **14**. All migrations are declared explicitly as `onUpgrade` steps in `lib/core/database/database.dart`.
+CIDPbuddy uses **Drift ORM** with SQLite. The current schema version is **15**. All migrations are declared explicitly as `onUpgrade` steps in `lib/core/database/database.dart`.
 
 ## Table overview
 
@@ -151,17 +151,30 @@ Health diary: vital signs and CIDP symptom scores.
 | `balanceScore` | INTEGER? | Balance/coordination (0–10) |
 | `notes` | TEXT? | Free text |
 
+### `PlanningZones`
+
+One row with the time zone the planned appointments were calculated for (since schema 15).
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | INTEGER PK | Always 1 |
+| `name` | TEXT | IANA name such as `Europe/Berlin`, or `offset:<minutes>` for a zone without one |
+
+Dates are stored as points in time, while a schedule means the clock on the wall. When the phone
+changes its zone, `AppDatabase.movePlanToZone` moves the scheduled appointments and the schedule
+starts to the same wall-clock time there. Without it, every intake would be planned a second time.
+
 ## A note on stored text and language
 
 Some columns hold text the user sees but that is written by the app, not typed: `unit` is seeded from a translated default (`Bottle` / `Flasche` / `Flacon` …) when an item is created, and `notes` can receive an appended marker such as `[Skipped via notification]`. These are stored verbatim in whatever language was active at the time and are **not** re-translated when the language changes — they are user data, not UI strings.
 
 ## Migrations
 
-Explicit `onUpgrade` steps run up to version **14** and preserve backwards compatibility.
+Explicit `onUpgrade` steps run up to version **15** and preserve backwards compatibility.
 Each step adds only what the new version needs (new columns, new tables, data migration).
 There is no step for version **8** — the number was skipped.
 
-The last migration (13 → 14) is the only one with real data migration: it creates
+Version 15 adds the empty table `planning_zones`. The migration before it (13 → 14) is the only one with real data migration: it creates
 `pending_orders.confirmed_at`, copies `delivery_date` for orders that were already confirmed,
 and for orders with no delivery date estimates the latest delivery date of an older order as a
 lower bound.
