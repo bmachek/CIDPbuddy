@@ -73,7 +73,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String timerSubtitle(int minutes) {
-    return 'Pin jede Minute • $minutes Min. Timer';
+    return 'Ping jede Minute • $minutes Min. Timer';
   }
 
   @override
@@ -1126,13 +1126,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSectionAppearance => 'Erscheinungsbild';
-
-  @override
-  String get settingsDarkMode => 'Dunkles Design';
-
-  @override
-  String get settingsDarkModeHint =>
-      'Wechsle zwischen hellem und dunklem Modus';
 
   @override
   String get settingsLanguage => 'Sprache';
@@ -2273,4 +2266,21 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get travelDeleteBody =>
       'Reisedaten und Häkchen der Packliste werden entfernt. Medikamente und Zeitpläne bleiben unverändert.';
+
+  @override
+  String get settingsTheme => 'Design';
+
+  @override
+  String get settingsThemeSystem => 'Wie das Gerät';
+
+  @override
+  String get settingsThemeLight => 'Hell';
+
+  @override
+  String get settingsThemeDark => 'Dunkel';
+
+  @override
+  String inventoryOverdueSince(String date) {
+    return 'Überfällig seit $date';
+  }
 }

@@ -93,7 +93,10 @@ class InventoryPage extends StatelessWidget {
             ],
           ),
           floatingActionButton: Padding(
-            padding: const EdgeInsets.only(bottom: 120),
+            // The height of the navigation bar the page extends behind.
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.paddingOf(context).bottom,
+            ),
             child: FloatingActionButton.extended(
               heroTag: 'medication_fab',
               onPressed: () {
@@ -329,7 +332,8 @@ class InventoryPage extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: 120),
+        // Clearance for the FAB and the translucent navigation bar.
+        SizedBox(height: 104 + MediaQuery.paddingOf(context).bottom),
       ],
     );
   }
@@ -350,22 +354,29 @@ class InventoryPage extends StatelessWidget {
         final isLowStock =
             daysRemaining != null &&
             daysRemaining <= med.minStock &&
-            med.minStock > 0 &&
-            !hasPendingOrder;
+            med.minStock > 0;
 
-        return FutureBuilder<PlannedInfusion?>(
+        // As far back as the reminder about missed intakes looks.
+        final now = DateTime.now();
+        final since = now.subtract(const Duration(days: 7));
+
+        return FutureBuilder<List<PlannedInfusion>>(
           future:
               (db.select(db.plannedInfusions)
                     ..where(
                       (t) =>
                           t.medicationId.equals(med.id) &
-                          t.isCompleted.equals(false),
+                          t.isCompleted.equals(false) &
+                          t.date.isBiggerThanValue(since),
                     )
-                    ..orderBy([(t) => OrderingTerm(expression: t.date)])
-                    ..limit(1))
-                  .getSingleOrNull(),
+                    ..orderBy([(t) => OrderingTerm(expression: t.date)]))
+                  .get(),
           builder: (context, nextInfSnapshot) {
-            final nextInf = nextInfSnapshot.data;
+            final open = nextInfSnapshot.data ?? [];
+            final overdue = open.where((t) => t.date.isBefore(now)).firstOrNull;
+            final nextInf = open
+                .where((t) => !t.date.isBefore(now))
+                .firstOrNull;
 
             final reachText = daysRemaining != null
                 ? context.l10n.inventoryLastsUntil(
@@ -374,11 +385,9 @@ class InventoryPage extends StatelessWidget {
                       DateTime.now().add(Duration(days: daysRemaining.floor())),
                     ),
                   )
-                : (isLowStock
-                      ? context.l10n.inventoryLowStock
-                      : (hasPendingOrder
-                            ? context.l10n.inventoryOrderOnTheWay
-                            : context.l10n.inventoryPzn(med.pzn ?? '-')));
+                : (hasPendingOrder
+                      ? context.l10n.inventoryOrderOnTheWay
+                      : context.l10n.inventoryPzn(med.pzn ?? '-'));
 
             return StreamBuilder<List<MedicationAccessory>>(
               stream: db.watchAccessoriesForMedication(med.id),
@@ -390,7 +399,9 @@ class InventoryPage extends StatelessWidget {
                   context,
                   reachText: reachText,
                   isLowStock: isLowStock,
+                  isOrdered: isLowStock && hasPendingOrder,
                   daysRemaining: daysRemaining,
+                  overdue: overdue,
                   nextInfusion: nextInf,
                 );
 
@@ -503,7 +514,9 @@ class InventoryPage extends StatelessWidget {
     BuildContext context, {
     required String reachText,
     required bool isLowStock,
+    required bool isOrdered,
     required double? daysRemaining,
+    required PlannedInfusion? overdue,
     required PlannedInfusion? nextInfusion,
   }) {
     final status = AppStatusColors.of(context);
@@ -527,6 +540,17 @@ class InventoryPage extends StatelessWidget {
               fontWeight: emphasised ? FontWeight.bold : FontWeight.normal,
             ),
           ),
+          if (isOrdered)
+            TextSpan(text: '\n${context.l10n.inventoryOrderOnTheWay}'),
+          if (overdue != null)
+            TextSpan(
+              text:
+                  '\n${context.l10n.inventoryOverdueSince(AppDateFormat.dayMonthTime(context, overdue.date))}',
+              style: TextStyle(
+                color: status.warning,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           if (nextInfusion != null)
             TextSpan(
               text:

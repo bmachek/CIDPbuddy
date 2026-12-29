@@ -16,6 +16,19 @@ class AppTheme {
   static const Color cardLight = Colors.white;
   static const Color cardDark = Color(0xFF16182D);
 
+  /// Switched off, thumb and outline would take the outline colour, which is
+  /// too faint here to tell them from the track.
+  static SwitchThemeData _switchTheme(Color off) {
+    final color = WidgetStateProperty.resolveWith<Color?>(
+      (states) =>
+          states.contains(WidgetState.selected) ||
+              states.contains(WidgetState.disabled)
+          ? null
+          : off,
+    );
+    return SwitchThemeData(thumbColor: color, trackOutlineColor: color);
+  }
+
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     extensions: const [AppStatusColors.light],
@@ -108,6 +121,7 @@ class AppTheme {
         return const IconThemeData(color: Color(0xFF5A5A5A), size: 24);
       }),
     ),
+    switchTheme: _switchTheme(const Color(0xFF5A5A5A)),
     dividerTheme: DividerThemeData(
       color: primaryBase.withValues(alpha: 0.1),
       thickness: 1,
@@ -200,6 +214,7 @@ class AppTheme {
         return const IconThemeData(color: Color(0xFFB0B0B0), size: 24);
       }),
     ),
+    switchTheme: _switchTheme(const Color(0xFFB0B0B0)),
     dividerTheme: DividerThemeData(
       color: Colors.white.withValues(alpha: 0.1),
       thickness: 1,

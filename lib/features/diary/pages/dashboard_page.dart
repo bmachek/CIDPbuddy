@@ -228,7 +228,9 @@ class _DashboardPageState extends State<DashboardPage> {
 
                         // Clearance for the FAB and the translucent
                         // navigation bar (extendBody).
-                        const SizedBox(height: 160),
+                        SizedBox(
+                          height: 104 + MediaQuery.paddingOf(context).bottom,
+                        ),
                       ]),
                     ),
                   );
@@ -239,7 +241,8 @@ class _DashboardPageState extends State<DashboardPage> {
         ],
       ),
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 16),
+        // The height of the navigation bar the page extends behind.
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         child: FloatingActionButton.extended(
           onPressed: () => _showAddAppointmentDialog(context, db),
           icon: const Icon(Icons.add_rounded),

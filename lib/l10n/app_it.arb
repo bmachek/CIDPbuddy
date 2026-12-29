@@ -323,8 +323,6 @@
   "backupSkippedRecent": "Saltato: esiste già un backup recente.",
   "backupWriteError": "Errore di scrittura: {error}",
   "settingsSectionAppearance": "Aspetto",
-  "settingsDarkMode": "Tema scuro",
-  "settingsDarkModeHint": "Passa tra modalità chiara e scura",
   "settingsLanguage": "Lingua",
   "settingsLanguageSystem": "Lingua di sistema",
   "languageEnglish": "English",
@@ -631,5 +629,10 @@
   "travelZoneTitle": "Cambio di fuso orario",
   "travelZoneBody": "Apri l’app una volta dopo l’atterraggio. Le assunzioni mantengono l’orario abituale, in ora locale. Verso est il primo intervallo si accorcia, verso ovest si allunga. Se per un farmaco contano gli intervalli esatti, chiedi prima al medico.",
   "travelDelete": "Elimina viaggio",
-  "travelDeleteBody": "Le date e le spunte della lista verranno rimosse. Farmaci e piani restano invariati."
+  "travelDeleteBody": "Le date e le spunte della lista verranno rimosse. Farmaci e piani restano invariati.",
+  "settingsTheme": "Tema",
+  "settingsThemeSystem": "Come il dispositivo",
+  "settingsThemeLight": "Chiaro",
+  "settingsThemeDark": "Scuro",
+  "inventoryOverdueSince": "In ritardo dal {date}"
 }

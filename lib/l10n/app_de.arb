@@ -18,7 +18,7 @@
   "discontinuedEmpty": "Keine abgesetzten Medikamente vorhanden.",
   "discontinuedOn": "Abgesetzt am: {date}",
   "timerTitle": "Vormedikation Timer",
-  "timerSubtitle": "Pin jede Minute • {minutes} Min. Timer",
+  "timerSubtitle": "Ping jede Minute • {minutes} Min. Timer",
   "timerRemainingLabel": "verbleibend",
   "timerSyringeProgress": "Spritzen-Fortschritt",
   "timerVolumePickerTitle": "Vormedikation Menge (ml)",
@@ -323,8 +323,6 @@
   "backupSkippedRecent": "Übersprungen: aktuelles Backup vorhanden.",
   "backupWriteError": "Schreibfehler: {error}",
   "settingsSectionAppearance": "Erscheinungsbild",
-  "settingsDarkMode": "Dunkles Design",
-  "settingsDarkModeHint": "Wechsle zwischen hellem und dunklem Modus",
   "settingsLanguage": "Sprache",
   "settingsLanguageSystem": "Systemsprache",
   "languageEnglish": "English",
@@ -631,5 +629,10 @@
   "travelZoneTitle": "Zeitzonenwechsel",
   "travelZoneBody": "Öffne die App nach der Landung einmal. Deine Einnahmen behalten dann ihre gewohnte Uhrzeit, in Ortszeit. Nach Osten wird der erste Abstand dadurch kürzer, nach Westen länger. Wenn es bei einem Medikament auf genaue Abstände ankommt, frag vorher deine Arztpraxis.",
   "travelDelete": "Reise löschen",
-  "travelDeleteBody": "Reisedaten und Häkchen der Packliste werden entfernt. Medikamente und Zeitpläne bleiben unverändert."
+  "travelDeleteBody": "Reisedaten und Häkchen der Packliste werden entfernt. Medikamente und Zeitpläne bleiben unverändert.",
+  "settingsTheme": "Design",
+  "settingsThemeSystem": "Wie das Gerät",
+  "settingsThemeLight": "Hell",
+  "settingsThemeDark": "Dunkel",
+  "inventoryOverdueSince": "Überfällig seit {date}"
 }

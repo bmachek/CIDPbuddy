@@ -323,8 +323,6 @@
   "backupSkippedRecent": "Omitido: ya existe una copia reciente.",
   "backupWriteError": "Error de escritura: {error}",
   "settingsSectionAppearance": "Apariencia",
-  "settingsDarkMode": "Tema oscuro",
-  "settingsDarkModeHint": "Alterna entre modo claro y oscuro",
   "settingsLanguage": "Idioma",
   "settingsLanguageSystem": "Idioma del sistema",
   "languageEnglish": "English",
@@ -631,5 +629,10 @@
   "travelZoneTitle": "Cambio de zona horaria",
   "travelZoneBody": "Abre la app una vez después de aterrizar. Tus tomas conservan su hora habitual, en hora local. Hacia el este, el primer intervalo se acorta; hacia el oeste, se alarga. Si en un medicamento importa el intervalo exacto, pregunta antes a tu médico.",
   "travelDelete": "Eliminar viaje",
-  "travelDeleteBody": "Se eliminarán las fechas y las marcas de la lista. La medicación y los planes no cambian."
+  "travelDeleteBody": "Se eliminarán las fechas y las marcas de la lista. La medicación y los planes no cambian.",
+  "settingsTheme": "Tema",
+  "settingsThemeSystem": "Igual que el dispositivo",
+  "settingsThemeLight": "Claro",
+  "settingsThemeDark": "Oscuro",
+  "inventoryOverdueSince": "Atrasado desde el {date}"
 }
