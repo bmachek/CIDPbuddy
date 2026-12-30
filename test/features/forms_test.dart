@@ -1,10 +1,13 @@
 import 'package:cidpbuddy/core/database/database.dart';
 import 'package:cidpbuddy/features/diary/pages/add_diary_entry_page.dart';
 import 'package:cidpbuddy/features/diary/pages/statistics_page.dart';
+import 'package:cidpbuddy/features/diary/services/symptoms.dart';
 import 'package:cidpbuddy/features/inventory/pages/shopping_wizard_dialog.dart';
+import 'package:cidpbuddy/l10n/generated/app_localizations.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/app_harness.dart';
 
@@ -43,6 +46,9 @@ void main() {
       await tester.tap(find.text('7').first);
       await AppHarness.settle(tester);
       expect(find.text('Not rated'), findsNWidgets(4));
+      // Skipping the question about the scale keeps the score.
+      await tester.tap(find.text('Skip'));
+      await AppHarness.settle(tester);
 
       await tester.tap(find.byType(ElevatedButton));
       await AppHarness.settle(tester);
@@ -51,6 +57,65 @@ void main() {
       expect(entry.sensoryScore, isNull);
       expect(entry.painScore, isNull);
       await app.unmount(tester);
+    });
+
+    testWidgets('fatigue and pain explain their scale without asking', (
+      tester,
+    ) async {
+      await open(tester, const AddDiaryEntryPage());
+      expect(find.text('1 = hardly any · 10 = very severe'), findsNWidgets(2));
+      expect(find.textContaining('10 = '), findsNWidgets(2));
+
+      await tester.tap(find.text('7').at(Symptom.pain.index));
+      await AppHarness.settle(tester);
+      expect(find.byType(AlertDialog), findsNothing);
+      await app.unmount(tester);
+    });
+
+    for (final (answer, legend, highIsGood) in [
+      ('10 = full strength', '1 = very weak · 10 = full strength', true),
+      ('10 = very weak', '1 = full strength · 10 = very weak', false),
+    ]) {
+      testWidgets('asks once what a 10 means: $answer', (tester) async {
+        await open(tester, const AddDiaryEntryPage());
+        await tester.tap(find.text('7').first);
+        await AppHarness.settle(tester);
+        await tester.tap(find.text(answer));
+        await AppHarness.settle(tester);
+        expect(find.text(legend), findsOneWidget);
+        final prefs = await SharedPreferences.getInstance();
+        expect(Symptom.strength.highIsGood(prefs), highIsGood);
+        expect(Symptom.balance.highIsGood(prefs), isNull);
+
+        await tester.tap(find.text('3').first);
+        await AppHarness.settle(tester);
+        expect(find.byType(AlertDialog), findsNothing);
+        await app.unmount(tester);
+      });
+    }
+
+    testWidgets('the question fits a small phone with large text', (
+      tester,
+    ) async {
+      for (final locale in AppLocalizations.supportedLocales) {
+        await app.pumpPage(
+          tester,
+          const AddDiaryEntryPage(),
+          locale: locale,
+          size: const Size(320, 568),
+          textScale: 1.3,
+        );
+        final seven = find.text('7').at(Symptom.sensory.index);
+        await tester.ensureVisible(seven);
+        await AppHarness.settle(tester);
+        await tester.tap(seven);
+        await AppHarness.settle(tester);
+        expect(find.byType(AlertDialog), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await app.unmount(tester);
+      }
     });
 
     testWidgets('a rating can be removed again', (tester) async {

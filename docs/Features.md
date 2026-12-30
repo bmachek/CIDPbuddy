@@ -78,7 +78,7 @@ Opened from the insights page. Shows one symptom over the days since the last in
 - Infusions on consecutive days are one course; a cycle runs from the end of one course to the next. The usual length is the median, and up to 12 recent cycles count.
 - Each cycle is compared only with itself: its last third against the days before.
 - "Worse towards the end" needs at least 3 comparable cycles, an average change of at least 1 point, and at least 75 % of the cycles getting worse. This is a rule of thumb, not a statistical test.
-- Whether 10 is good or bad is ambiguous for strength, sensation and balance. The page asks once per symptom (`DiaryProvider.highIsGood`, stored in `SharedPreferences`) and draws no conclusion before that. The diary cards use the same answer for their colours and stay neutral until it is given.
+- Whether 10 is good or bad is ambiguous for strength, sensation and balance. The diary form asks at the first rating, and this page asks too while there is no answer (`DiaryProvider.highIsGood`, stored in `SharedPreferences`); it draws no conclusion before that. The form then shows what 1 and 10 mean above the buttons; for fatigue and pain, where 10 is always bad, it does so from the start. The diary cards use the same answer for their colours and stay neutral until it is given.
 
 ### Nerd stats (`nerd_stats_page.dart`)
 
