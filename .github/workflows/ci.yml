@@ -1,9 +1,20 @@
 name: CI
 
 on:
+  # Changes that only touch documentation cannot break the app.
   push:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'screenshots/**'
+      - '.github/ISSUE_TEMPLATE/**'
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'screenshots/**'
+      - '.github/ISSUE_TEMPLATE/**'
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -13,8 +24,11 @@ on:
         default: false
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # The event is part of the group so that a push to main cannot cancel the gate
+  # of a release trial run started by hand.
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  # Tags never cancel; on a branch only the newest commit matters.
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 permissions:
   contents: read
@@ -28,9 +42,37 @@ jobs:
   verify:
     name: Analyze & test
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      android: ${{ steps.changes.outputs.android }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # A pull request is checked out as its merge commit; the first parent
+          # is the base branch, which the next step compares against.
+          fetch-depth: 2
+
+      # The APK build is the most expensive job, and what it catches comes from
+      # the native side or the plugins. Dart code is covered by this job.
+      # Pushes to main do not build: the pull request did, and the weekly
+      # CodeQL run and every release compile main again.
+      - name: Decide whether the Android build is needed
+        id: changes
+        run: |
+          case "$GITHUB_EVENT_NAME" in
+            workflow_dispatch) android=true ;;
+            pull_request)
+              changed=$(git diff --name-only HEAD^1 HEAD)
+              if grep -qE '^(android/|pubspec\.(yaml|lock)$|\.github/workflows/ci\.yml$)' <<< "$changed"; then
+                android=true
+              else
+                android=false
+              fi ;;
+            *) android=false ;;
+          esac
+          echo "Android build needed: $android"
+          echo "android=$android" >> "$GITHUB_OUTPUT"
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -47,11 +89,12 @@ jobs:
   build-android:
     name: Build Android (debug)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: verify
     # Phrased as a skip flag on purpose: for push/pull_request the `inputs`
     # context is null, and GitHub coerces both null and false to 0, so
     # `inputs.build-android != false` would silently skip this job on every PR.
-    if: ${{ !inputs.skip-android-build }}
+    if: ${{ !inputs.skip-android-build && needs.verify.outputs.android == 'true' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -73,8 +116,8 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
-      - name: Run build_runner
-        run: dart run build_runner build --delete-conflicting-outputs
+      # No build_runner here: the generated code is committed, and the verify
+      # job has just checked that it is current.
 
       # The analyzer does not catch everything the Gradle/Kotlin build does —
       # a broken release build has shipped before (tag v1.8.1).

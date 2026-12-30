@@ -29,17 +29,17 @@ If `flutter` is not on your `PATH`, the script falls back to `/opt/homebrew/bin/
 
 | Workflow | Trigger | What it does |
 |----------|---------|--------------|
-| **CI** (`ci.yml`) | push to `main`, every PR, manual, and called by Release | `tool/verify.sh --check-generated`, then a debug APK build |
+| **CI** (`ci.yml`) | push to `main` and PRs (not for documentation-only changes), manual, and called by Release | `tool/verify.sh --check-generated`, plus a debug APK build when the native side changed |
 | **Release** (`release.yml`) | `v*` tags | Runs CI first, then builds and publishes the signed release APK |
-| **CodeQL** (`codeql.yml`) | push to `main`, PRs, weekly (Mon 05:17 UTC), manual | Static security analysis of the workflows and the Android sources |
-| **OSV-Scanner** (`osv-scanner.yml`) | push to `main`, PRs, weekly (Tue 06:23 UTC), manual | Known vulnerabilities in `pubspec.lock` |
+| **CodeQL** (`codeql.yml`) | weekly (Mon 05:17 UTC), manual; workflow files also on push to `main` and PRs that touch them | Static security analysis of the workflows and the Android sources |
+| **OSV-Scanner** (`osv-scanner.yml`) | weekly (Tue 06:23 UTC), manual; push to `main` and PRs that touch `pubspec.lock` | Known vulnerabilities in `pubspec.lock` |
 | **Publish Wiki** (`publish-wiki.yml`) | push to `main` touching `docs/**` | Mirrors `docs/*.md` into this wiki |
 
 ### CI
 
-Two jobs. `verify` runs the script above. `build-android` then compiles a debug APK — the analyzer does not exercise the Gradle/Kotlin side, and a release build has broken on exactly that before (tag `v1.8.1`). CI is also a reusable workflow (`workflow_call`) with a `skip-android-build` input, which is how Release reuses it without building the app twice. The input is phrased as a *skip* flag deliberately: for `push` and `pull_request` the `inputs` context is null, and GitHub coerces both `null` and `false` to `0`, so a `build-android != false` guard would silently skip the job on every PR.
+Two jobs. `verify` runs the script above. `build-android` then compiles a debug APK, but only for PRs that touch `android/`, `pubspec.yaml`, `pubspec.lock` or `ci.yml`, and on manual runs. Pushes to `main` do not build it; the weekly CodeQL run and every release compile `main` anyway. The build exists because the analyzer does not exercise the Gradle/Kotlin side, and a release build has broken on exactly that before (tag `v1.8.1`). CI is also a reusable workflow (`workflow_call`) with a `skip-android-build` input, which is how Release reuses it without building the app twice. The input is phrased as a *skip* flag deliberately: for `push` and `pull_request` the `inputs` context is null, and GitHub coerces both `null` and `false` to `0`, so a `build-android != false` guard would silently skip the job on every PR.
 
-On pull requests, a new push cancels the in-flight run (`concurrency`). On `main` and on tags, runs are never cancelled.
+On pull requests and on `main`, a new push cancels the in-flight run (`concurrency`). On tags, runs are never cancelled.
 
 ### Release
 
@@ -55,10 +55,10 @@ The iOS job is present but disabled (`if: false`) until the App Store Connect se
 
 ### CodeQL
 
-Two languages in a matrix:
+Two jobs, one per language:
 
-- `actions` — the workflow files themselves: script injection, over-broad permissions, unpinned actions. Needs no build.
-- `java-kotlin` — `android/app/src/main/kotlin`. Kotlin cannot be analyzed without a build, so this job sets up Java and Flutter and compiles a debug APK between `init` and `analyze` (`build-mode: manual`).
+- `actions` — the workflow files themselves: script injection, over-broad permissions, unpinned actions. Needs no build; runs weekly and whenever a workflow file changes.
+- `java-kotlin` — `android/app/src/main/kotlin`. Kotlin cannot be analyzed without a build, so this job sets up Java and Flutter and compiles a debug APK between `init` and `analyze` (`build-mode: manual`). That makes it the slowest job in the repository, so it runs weekly and by hand only.
 
 Dart is not a CodeQL-supported language, so the Flutter code itself is not covered; the analyzer and the tests are what guard it.
 
@@ -72,8 +72,8 @@ The two `Podfile.lock`s are deliberately left out: OSV-Scanner has no CocoaPods 
 
 Two modes:
 
-- **Full scan** on `main` and weekly, with `fail-on-vuln: false` — an advisory in a transitive package is not a reason for `main` to go red, and the alert is mailed out regardless.
-- **PR scan**, which compares against the base branch and reports only what the PR *newly* introduces. That one does fail, because it is a change someone is about to merge.
+- **Full scan** weekly and when `pubspec.lock` changes on `main`, with `fail-on-vuln: false` — an advisory in a transitive package is not a reason for `main` to go red, and the alert is mailed out regardless.
+- **PR scan** for PRs that change `pubspec.lock`, which compares against the base branch and reports only what the PR *newly* introduces. That one does fail, because it is a change someone is about to merge.
 
 It complements Dependabot rather than duplicating it: Dependabot opens the upgrade PR, OSV-Scanner tells you what is exposed right now, including packages with no fix available yet.
 
@@ -91,8 +91,8 @@ The version is pinned in `ci.yml` (`FLUTTER_VERSION`) and repeated in `release.y
 
 | Ecosystem | Directory | Schedule | Grouping |
 |-----------|-----------|----------|----------|
-| `github-actions` | `/` | weekly (Mon) | one PR for all actions |
-| `pub` | `/` | weekly (Mon) | one PR for all minor/patch bumps; majors get their own |
+| `github-actions` | `/` | monthly | one PR for all actions |
+| `pub` | `/` | monthly | one PR for all minor/patch bumps; majors get their own |
 | `gradle` | `/android` | monthly | one PR for minor/patch bumps |
 
 Majors are deliberately left ungrouped — on a medical app they need a real look, and the pinned Flutter version means an SDK-coupled package can go out of step.
@@ -145,7 +145,7 @@ CodeQL has no Dart support, so the app's own Dart code gets no taint or data-flo
 
 Not configurable from the repository, so set it under **Settings → Branches → `main`**:
 
-- require the **Analyze & test** and **Build Android (debug)** checks to pass
+- require the **Analyze & test** check to pass — with one caveat: a documentation-only PR does not start CI, so the check stays pending there and an admin has to merge past it
 - require branches to be up to date before merging
 
-Leave CodeQL out of the required checks — the weekly schedule and the longer Android build make it a poor merge gate; read its findings in the Security tab instead.
+Leave CodeQL and OSV-Scanner out of the required checks — they do not run on every PR; read its findings in the Security tab instead.

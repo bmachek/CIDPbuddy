@@ -1,10 +1,16 @@
 name: CodeQL
 
+# Kotlin needs a full APK build and is by far the slowest job in this repository,
+# for two small source files that rarely change — so it only runs weekly and by
+# hand. The workflow files are also checked whenever they change.
+
 on:
   push:
     branches: [main]
+    paths: ['.github/workflows/**']
   pull_request:
     branches: [main]
+    paths: ['.github/workflows/**']
   schedule:
     # Mondays 05:17 UTC — off the hour to avoid the scheduling rush.
     - cron: '17 5 * * 1'
@@ -12,31 +18,22 @@ on:
 
 concurrency:
   group: codeql-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  analyze:
-    name: Analyze ${{ matrix.language }}
+  # The workflow files themselves — injection, unpinned actions, over-broad
+  # permissions.
+  analyze-actions:
+    name: Analyze actions
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       security-events: write
       actions: read
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # The workflow files themselves — injection, unpinned actions,
-          # over-broad permissions.
-          - language: actions
-            build-mode: none
-          # android/app/src/main/kotlin — Kotlin needs a real build, so the
-          # Flutter toolchain is set up and the APK is compiled below.
-          - language: java-kotlin
-            build-mode: manual
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -44,11 +41,36 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
         with:
-          languages: ${{ matrix.language }}
-          build-mode: ${{ matrix.build-mode }}
+          languages: actions
+          build-mode: none
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:actions
+
+  # android/app/src/main/kotlin — Kotlin needs a real build, so the Flutter
+  # toolchain is set up and the APK is compiled below.
+  analyze-kotlin:
+    name: Analyze java-kotlin
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: java-kotlin
+          build-mode: manual
 
       - name: Setup Java
-        if: matrix.build-mode == 'manual'
         uses: actions/setup-java@v6
         with:
           distribution: zulu
@@ -56,7 +78,6 @@ jobs:
           cache: gradle
 
       - name: Setup Flutter
-        if: matrix.build-mode == 'manual'
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.7'
@@ -64,13 +85,11 @@ jobs:
           cache: true
 
       - name: Build Android sources
-        if: matrix.build-mode == 'manual'
         run: |
           flutter pub get
-          dart run build_runner build --delete-conflicting-outputs
           flutter build apk --debug
 
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@v4
         with:
-          category: /language:${{ matrix.language }}
+          category: /language:java-kotlin

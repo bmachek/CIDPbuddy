@@ -8,13 +8,16 @@ name: OSV-Scanner
 # a file it cannot parse, which fails the whole scan rather than skipping it.
 
 on:
+  # The result only depends on the lockfile; new advisories for unchanged
+  # packages are found by the weekly scan.
   push:
     branches: [main]
+    paths: ['pubspec.lock', '.github/workflows/osv-scanner.yml']
   pull_request:
     branches: [main]
+    paths: ['pubspec.lock', '.github/workflows/osv-scanner.yml']
   schedule:
-    # Tuesdays 06:23 UTC — a day after Dependabot, so a fresh advisory that
-    # Dependabot already has a fix PR for does not arrive as a surprise.
+    # Tuesdays 06:23 UTC.
     - cron: '23 6 * * 2'
   workflow_dispatch:
 
