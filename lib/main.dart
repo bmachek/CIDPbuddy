@@ -12,12 +12,12 @@ import 'package:cidpbuddy/core/services/scheduler_service.dart';
 import 'package:cidpbuddy/core/services/medication_service.dart';
 import 'package:cidpbuddy/core/services/background_service.dart';
 import 'package:cidpbuddy/features/settings/services/backup_service.dart';
+import 'package:cidpbuddy/features/settings/services/reliability_service.dart';
 import 'package:cidpbuddy/features/settings/services/backup_worker.dart';
 import 'package:cidpbuddy/core/l10n/locale_provider.dart';
 import 'package:cidpbuddy/l10n/generated/app_localizations.dart';
 import 'package:cidpbuddy/main_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:disable_battery_optimization/disable_battery_optimization.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:intl/date_symbol_data_local.dart';
@@ -154,14 +154,16 @@ Future<void> _initDeferred(AppDatabase db) async {
   await step('checkMissedTreatments', scheduler.checkMissedTreatments);
 
   if (Platform.isAndroid) {
-    await step('batteryOptimization', () async {
-      final disabled =
-          await DisableBatteryOptimization.isBatteryOptimizationDisabled ??
-          false;
-      if (!disabled) {
-        await DisableBatteryOptimization.showDisableBatteryOptimizationSettings();
-      }
-    });
+    // Not awaited: the request only completes once the patient has answered the
+    // system dialog, and the steps below must not wait for that.
+    unawaited(
+      step('batteryOptimization', () async {
+        final reliability = ReliabilityService();
+        if (!await reliability.isBatteryOptimizationDisabled()) {
+          await reliability.openBatteryOptimizationSettings();
+        }
+      }),
+    );
   }
 
   await step('backupReminder', () async {

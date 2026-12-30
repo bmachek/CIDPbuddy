@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:disable_battery_optimization/disable_battery_optimization.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'backup_service.dart';
 
@@ -28,8 +27,7 @@ class ReliabilityService {
 
   Future<bool> isBatteryOptimizationDisabled() async {
     if (!Platform.isAndroid) return true;
-    return await DisableBatteryOptimization.isBatteryOptimizationDisabled ??
-        false;
+    return await Permission.ignoreBatteryOptimizations.isGranted;
   }
 
   Future<void> requestNotificationPermission() async {
@@ -61,7 +59,7 @@ class ReliabilityService {
 
   Future<void> openBatteryOptimizationSettings() async {
     if (!Platform.isAndroid) return;
-    await DisableBatteryOptimization.showDisableBatteryOptimizationSettings();
+    await Permission.ignoreBatteryOptimizations.request();
   }
 
   Future<bool> isBackupSetup() async {
