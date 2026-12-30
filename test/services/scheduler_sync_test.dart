@@ -128,6 +128,178 @@ void main() {
     expect(left.map((p) => p.id), [confirmed, ...manual]);
   });
 
+  group('planning around now', () {
+    final now = DateTime.now();
+    DateTime at(int hour, int minute, {int day = 0}) =>
+        DateTime(now.year, now.month, now.day + day, hour, minute);
+
+    Future<InfusionSchedule> schedule(int id) => (db.select(
+      db.infusionSchedules,
+    )..where((t) => t.id.equals(id))).getSingle();
+
+    Future<int> plan(int scheduleId, DateTime date, {bool done = false}) => db
+        .into(db.plannedInfusions)
+        .insert(
+          PlannedInfusionsCompanion.insert(
+            date: date,
+            medicationId: 1,
+            dosage: 4,
+            scheduleId: Value(scheduleId),
+            isCompleted: Value(done),
+          ),
+        );
+
+    /// The open intakes up to the end of today.
+    Future<List<DateTime>> open() async => [
+      for (final p in await db.select(db.plannedInfusions).get())
+        if (!p.isCompleted && p.date.isBefore(at(0, 0, day: 1))) p.date,
+    ]..sort();
+
+    Future<void> edit(int id, String times) async {
+      final edited = (await schedule(id)).copyWith(intakeTimes: Value(times));
+      await SchedulerService(db).updateSchedule(edited);
+      await SchedulerService(db).syncPlannedInfusions();
+    }
+
+    test('a new schedule starts with the next intake', () async {
+      await addSchedule(times: '00:01,23:59');
+      await SchedulerService(db).syncPlannedInfusions();
+      expect(await open(), [at(23, 59)]);
+    });
+
+    test('a confirmed dose is not asked for again at the new time', () async {
+      final id = await addSchedule(times: '00:01');
+      await plan(id, at(0, 1), done: true);
+      await edit(id, '23:59');
+      expect(await open(), isEmpty);
+      // Tomorrow it is due at the new time.
+      final dates = (await db.select(db.plannedInfusions).get()).map(
+        (p) => p.date,
+      );
+      expect(dates, contains(at(23, 59, day: 1)));
+      expect(dates, isNot(contains(at(0, 1, day: 1))));
+    });
+
+    test('with two doses a day the other one stays due', () async {
+      final id = await addSchedule(times: '00:01,23:59');
+      await plan(id, at(0, 1), done: true);
+      await plan(id, at(23, 59));
+      await edit(id, '00:02,23:58');
+      expect(await open(), [at(23, 58)]);
+    });
+
+    test('missed intakes survive an edit', () async {
+      final id = await addSchedule(times: '00:01');
+      await plan(id, at(8, 0, day: -2));
+      await plan(id, at(0, 1));
+      await edit(id, '00:02');
+      expect(await open(), [at(8, 0, day: -2), at(0, 2)]);
+    });
+
+    test('a skipped or moved intake is not planned again', () async {
+      await addSchedule(times: '23:59');
+      final service = SchedulerService(db);
+      await service.syncPlannedInfusions();
+      Future<PlannedInfusion> on(DateTime date) => (db.select(
+        db.plannedInfusions,
+      )..where((t) => t.date.equals(date))).getSingle();
+
+      await service.moveTreatment(
+        await on(at(23, 59, day: 1)),
+        at(12, 0, day: 2),
+        'moved',
+      );
+      final skipped = await on(at(23, 59));
+      await service.skipTreatment(skipped, 'skipped');
+      await service.syncPlannedInfusions();
+      expect(await open(), isEmpty);
+      expect((await on(at(23, 59, day: 1))).isCompleted, isTrue);
+      final moved = await on(at(12, 0, day: 2));
+      expect(moved.isCompleted, isFalse);
+      expect(moved.scheduleId, isNull);
+
+      await service.restoreTreatment(skipped);
+      expect(await open(), [at(23, 59)]);
+    });
+  });
+
+  group('tapping a reminder', () {
+    Future<int> planned() async {
+      final schedule = await addSchedule();
+      return db
+          .into(db.plannedInfusions)
+          .insert(
+            PlannedInfusionsCompanion.insert(
+              date: DateTime.now().subtract(const Duration(hours: 1)),
+              medicationId: 1,
+              dosage: 4,
+              scheduleId: Value(schedule),
+            ),
+          );
+    }
+
+    Future<void> tap(String action, int id) async {
+      notificationTapBackground(
+        NotificationResponse(
+          notificationResponseType:
+              NotificationResponseType.selectedNotificationAction,
+          actionId: action,
+          payload: '$id',
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    }
+
+    Future<PlannedInfusion> intake(int id) => (db.select(
+      db.plannedInfusions,
+    )..where((t) => t.id.equals(id))).getSingle();
+
+    test('done logs the intake and cancels the follow-ups', () async {
+      final id = await planned();
+      await tap('complete_infusion', id);
+      expect((await intake(id)).isCompleted, isTrue);
+      expect(await db.select(db.infusionLog).get(), hasLength(1));
+      expect(idsOf('cancel'), contains(id * 100 + 1));
+    });
+
+    test('a failure is shown and the follow-ups stay', () async {
+      final id = await planned();
+      await db.customStatement('DROP TABLE infusion_log');
+      await tap('complete_infusion', id);
+      expect((await intake(id)).isCompleted, isFalse);
+      expect(idsOf('cancel'), isEmpty);
+      expect(idsOf('show'), [id * 100]);
+    });
+
+    test('skip leaves an intake alone that is already done', () async {
+      final id = await planned();
+      await db.completePlannedInfusion(id);
+      await tap('skip_infusion', id);
+      expect((await intake(id)).notes, isNull);
+    });
+  });
+
+  test('reminders name the medication and the dose', () async {
+    await addSchedule();
+    final med = (await db.getAllMedications()).single;
+    await NotificationService().scheduleTreatmentReminders(
+      PlannedInfusion(
+        id: 7,
+        date: DateTime(2100, 1, 1, 10),
+        medicationId: med.id,
+        dosage: 2.5,
+        isCompleted: false,
+      ),
+      medication: med,
+    );
+    final bodies = [
+      for (final call in calls.where((c) => c.method == 'zonedSchedule'))
+        (call.arguments as Map)['body'] as String,
+    ];
+    expect(bodies, hasLength(7));
+    expect(bodies, everyElement(contains('Hizentra (2.5 g)')));
+  });
+
   test('the premedication timer leaves treatment reminders alone', () async {
     await NotificationService().cancelPremedicationTimer();
     expect(idsOf('cancel'), unorderedEquals([9998, 9999]));

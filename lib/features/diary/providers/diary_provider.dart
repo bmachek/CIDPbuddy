@@ -106,6 +106,9 @@ class DiaryProvider extends ChangeNotifier {
     return DateTime.now();
   }
 
+  /// Records an infusion and deducts the stock. [plannedInfusionId] is the
+  /// planned intake it fulfils; both are saved together, so that it cannot stay
+  /// due after it has been logged.
   Future<void> logInfusion({
     required int medicationId,
     required double dosage,
@@ -114,6 +117,7 @@ class DiaryProvider extends ChangeNotifier {
     double? bodyWeight,
     DateTime? date,
     String? photoPath,
+    int? plannedInfusionId,
   }) async {
     // 1. Transaction to ensure database integrity
     await _db.transaction(() async {
@@ -148,6 +152,9 @@ class DiaryProvider extends ChangeNotifier {
           photoPath: Value(photoPath),
         ),
       );
+      if (plannedInfusionId != null) {
+        await _db.completePlannedInfusion(plannedInfusionId);
+      }
     });
 
     notifyListeners();

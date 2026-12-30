@@ -88,11 +88,14 @@ class BackgroundService {
     final AudioPlayer audioPlayer = AudioPlayer();
     final prefs = await SharedPreferences.getInstance();
 
-    void broadcastState() {
+    /// [finished] is only sent once, at the moment the timer runs out: a sheet
+    /// opened later starts with a fresh timer.
+    void broadcastState({bool finished = false}) {
       service.invoke('timerUpdate', {
         'secondsRemaining': secondsRemaining,
         'isRunning': isRunning,
         'sessionActive': sessionActive,
+        'finished': finished,
       });
     }
 
@@ -192,8 +195,14 @@ class BackgroundService {
         } else {
           secondsRemaining = 0;
           await endSession();
-          // Final signal (ping sound) — the exact-alarm notification was already
-          // cancelled by endSession so we don't double-alert
+          broadcastState(finished: true);
+          // endSession cancelled the notification scheduled for this moment. It
+          // has to be there for a patient who does not hear the ping.
+          try {
+            await notifService.showTimerFinished();
+          } catch (e) {
+            debugPrint('Background Timer Notification Error: $e');
+          }
           try {
             await audioPlayer.play(AssetSource('audio/ping.mp3'));
           } catch (e) {

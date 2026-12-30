@@ -9,7 +9,10 @@ import 'package:cidpbuddy/core/services/background_service.dart';
 import 'package:cidpbuddy/features/diary/services/premed_timer_settings.dart';
 
 class PremedicationTimerModal extends StatefulWidget {
-  const PremedicationTimerModal({super.key});
+  const PremedicationTimerModal({super.key, this.autoStart = false});
+
+  /// Start counting right away, unless a session is already under way.
+  final bool autoStart;
 
   @override
   State<PremedicationTimerModal> createState() =>
@@ -20,7 +23,13 @@ class _PremedicationTimerModalState extends State<PremedicationTimerModal> {
   int _totalSeconds = 15 * 60;
   int _secondsRemaining = 15 * 60;
   bool _isRunning = false;
+
+  /// The timer ran out while this sheet was open.
+  bool _isFinished = false;
   StreamSubscription? _serviceSubscription;
+
+  /// Still to be started once the service has reported its state.
+  late bool _startPending = widget.autoStart;
 
   /// The countdown runs inside the background service, which only exists on
   /// Android and iOS. Elsewhere `FlutterBackgroundService()` throws, so every
@@ -55,12 +64,21 @@ class _PremedicationTimerModalState extends State<PremedicationTimerModal> {
       final running = event['isRunning'] as bool? ?? false;
       final sessionActive = event['sessionActive'] as bool? ?? running;
       final remaining = event['secondsRemaining'] as int?;
+      final finished = event['finished'] as bool? ?? false;
+      if (finished) WakelockPlus.disable();
       setState(() {
         _isRunning = running;
-        if (sessionActive && remaining != null) {
+        if (finished) {
+          _isFinished = true;
+          _secondsRemaining = 0;
+        } else if (sessionActive && remaining != null) {
           _secondsRemaining = remaining;
         }
       });
+      if (_startPending) {
+        _startPending = false;
+        if (!sessionActive && !finished) _startTimer();
+      }
     });
 
     // Ask the background service for the actual timer state (not the
@@ -101,6 +119,7 @@ class _PremedicationTimerModalState extends State<PremedicationTimerModal> {
     }
     setState(() {
       _isRunning = false;
+      _isFinished = false;
       _secondsRemaining = _totalSeconds;
     });
     WakelockPlus.disable();
@@ -120,7 +139,7 @@ class _PremedicationTimerModalState extends State<PremedicationTimerModal> {
     final progress =
         1 - (_secondsRemaining / (_totalSeconds > 0 ? _totalSeconds : 1));
     final totalMl = (_totalSeconds ~/ 60) + 1;
-    final remainingMl = (minutes + 1);
+    final remainingMl = _isFinished ? 0 : minutes + 1;
     final numberFormat = NumberFormat.decimalPattern(context.localeTag);
     final remainingMlText = context.l10n.millilitersShort(
       numberFormat.format(remainingMl),
@@ -154,17 +173,24 @@ class _PremedicationTimerModalState extends State<PremedicationTimerModal> {
                 ),
               ),
               const SizedBox(height: 24),
-              Text(
-                context.l10n.timerTitle,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _isFinished
+                      ? context.l10n.timerFinishedTitle
+                      : context.l10n.timerTitle,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
-                context.l10n.timerSubtitle(_totalSeconds ~/ 60),
+                _isFinished
+                    ? context.l10n.timerFinishedBody
+                    : context.l10n.timerSubtitle(_totalSeconds ~/ 60),
                 style: TextStyle(color: colorScheme.onSurfaceVariant),
                 textAlign: TextAlign.center,
               ),
@@ -336,13 +362,19 @@ class _PremedicationTimerModalState extends State<PremedicationTimerModal> {
                   ),
                   const SizedBox(width: 24),
                   _buildControlButton(
-                    icon: _isRunning
+                    icon: _isFinished
+                        ? Icons.check_rounded
+                        : _isRunning
                         ? Icons.pause_rounded
                         : Icons.play_arrow_rounded,
-                    tooltip: _isRunning
+                    tooltip: _isFinished
+                        ? context.l10n.actionClose
+                        : _isRunning
                         ? context.l10n.tooltipTimerPause
                         : context.l10n.tooltipTimerStart,
-                    onPressed: !_hasService
+                    onPressed: _isFinished
+                        ? () => Navigator.pop(context)
+                        : !_hasService
                         ? null
                         : (_isRunning ? _stopTimer : _startTimer),
                     color: colorScheme.tertiary,
@@ -458,6 +490,7 @@ class _PremedicationTimerModalState extends State<PremedicationTimerModal> {
                           onSelected: (selected) {
                             if (!selected) return;
                             setState(() {
+                              _isFinished = false;
                               _totalSeconds = (m - 1) * 60;
                               _secondsRemaining = _totalSeconds;
                             });

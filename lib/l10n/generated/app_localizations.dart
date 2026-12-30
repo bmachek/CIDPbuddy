@@ -746,18 +746,6 @@ abstract class AppLocalizations {
   /// **'Permanently delete all planned appointments in the past?\n\nThis does not create any diary entries.'**
   String get planningDeletePastBody;
 
-  /// Title of the dialog confirming that an appointment is skipped
-  ///
-  /// In en, this message translates to:
-  /// **'Skip appointment?'**
-  String get planningSkipTitle;
-
-  /// Body of the skip-appointment dialog
-  ///
-  /// In en, this message translates to:
-  /// **'Skip this appointment? It will be marked as done but not recorded in the diary.'**
-  String get planningSkipBody;
-
   /// Marker appended to an appointment's notes when it is skipped from the app
   ///
   /// In en, this message translates to:
@@ -997,30 +985,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Received'**
   String get dashboardReceived;
-
-  /// Status of a pill dose whose time has passed
-  ///
-  /// In en, this message translates to:
-  /// **'Missed (planned for {time})'**
-  String dashboardMissedAt(String time);
-
-  /// Status of a pill dose due later today
-  ///
-  /// In en, this message translates to:
-  /// **'Today at {time}'**
-  String dashboardTodayAt(String time);
-
-  /// Status of an infusion that was planned for today but not logged
-  ///
-  /// In en, this message translates to:
-  /// **'Missed infusion (planned for today)'**
-  String get dashboardMissedInfusion;
-
-  /// Status of an infusion planned for today
-  ///
-  /// In en, this message translates to:
-  /// **'Planned today ({amount} {unit})'**
-  String dashboardPlannedToday(String amount, String unit);
 
   /// Snackbar after confirming a dose
   ///
@@ -1858,8 +1822,8 @@ abstract class AppLocalizations {
   /// Body of the repeated reminder
   ///
   /// In en, this message translates to:
-  /// **'You haven\'t marked your dose as done yet.'**
-  String get reminderSnoozeBody;
+  /// **'You haven\'t marked {medication} as done yet.'**
+  String reminderSnoozeBody(String medication);
 
   /// Title of the hourly follow-up reminder
   ///
@@ -1870,8 +1834,8 @@ abstract class AppLocalizations {
   /// Body of the hourly follow-up reminder
   ///
   /// In en, this message translates to:
-  /// **'Please don\'t forget your dose.'**
-  String get reminderHourlyBody;
+  /// **'Please don\'t forget: {medication}.'**
+  String reminderHourlyBody(String medication);
 
   /// Note stored on a dose confirmed from a notification action
   ///
@@ -4013,6 +3977,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Diastolic'**
   String get fieldDiastolicShort;
+
+  /// Status of a planned intake whose time has passed. {when} is dashboardTreatmentSubtitle: date, time and dose
+  ///
+  /// In en, this message translates to:
+  /// **'Missed: {when}'**
+  String dashboardMissedIntake(String when);
+
+  /// Confirmation after skipping a planned intake; shown with an undo button
+  ///
+  /// In en, this message translates to:
+  /// **'{name} skipped'**
+  String dashboardSkipped(String name);
+
+  /// Confirmation after moving a planned intake to another date and time
+  ///
+  /// In en, this message translates to:
+  /// **'{name} moved to {date}'**
+  String dashboardMoved(String name, String date);
+
+  /// Shown when a planned intake is moved to a time that has already passed
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a time in the future.'**
+  String get dashboardMoveNeedsFuture;
+
+  /// Menu item: move a planned intake to another date and time
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get actionMove;
+
+  /// Button that loads the data again after an error
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get actionTryAgain;
+
+  /// Tooltip and screen-reader label of the menu with further actions for a planned intake
+  ///
+  /// In en, this message translates to:
+  /// **'More actions for {name}'**
+  String tooltipMoreActionsFor(String name);
+
+  /// Note stored with the planned intake of a schedule that was moved to another time
+  ///
+  /// In en, this message translates to:
+  /// **'[Moved via app]'**
+  String get planningMovedNote;
+
+  /// Title of the question whether a logged infusion is the planned one
+  ///
+  /// In en, this message translates to:
+  /// **'Was this the planned infusion?'**
+  String get addInfusionPlannedTitle;
+
+  /// Asks whether the infusion being logged is the planned one; {date} includes the time
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is planned for {date}. If this was that infusion, it will be marked as done and you will not be reminded again.'**
+  String addInfusionPlannedBody(String name, String date);
+
+  /// Answer: the logged infusion was an additional one, the planned one stays open
+  ///
+  /// In en, this message translates to:
+  /// **'No, an extra one'**
+  String get addInfusionPlannedNo;
+
+  /// Answer: the logged infusion was the planned one
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, mark as done'**
+  String get addInfusionPlannedYes;
+
+  /// Title of the notification shown when tapping Done or Skip on a reminder could not be saved
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved'**
+  String get reminderActionFailedTitle;
+
+  /// Body of the notification shown when tapping Done or Skip on a reminder could not be saved
+  ///
+  /// In en, this message translates to:
+  /// **'Your entry could not be saved. Please open the app and confirm the dose there.'**
+  String get reminderActionFailedBody;
 }
 
 class _AppLocalizationsDelegate

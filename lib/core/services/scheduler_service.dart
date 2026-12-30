@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../database/database.dart';
 import '../../features/reminders/services/notification_service.dart';
@@ -82,11 +83,9 @@ class SchedulerService {
     // backup referenced an absent medication). Generating for them would
     // recreate orphaned planned infusions on every sync — actionless rows that
     // can neither be confirmed nor permanently removed.
-    final existingMedIds = (await db.getAllMedications())
-        .map((m) => m.id)
-        .toSet();
+    final medications = {for (final m in await db.getAllMedications()) m.id: m};
     final validSchedules = activeSchedules
-        .where((s) => existingMedIds.contains(s.medicationId))
+        .where((s) => medications.containsKey(s.medicationId))
         .toList();
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -110,6 +109,11 @@ class SchedulerService {
     for (final schedule in canPlan ? validSchedules : <InfusionSchedule>[]) {
       final dates = datesFor(schedule, today, lookAhead);
       for (final date in dates) {
+        // A time that has already passed when it is first planned was never
+        // announced, so it cannot have been missed: a schedule set up in the
+        // afternoon starts with the next intake. Midnight stands for "no
+        // time" and means the whole day.
+        if (date.isBefore(now) && date != today) continue;
         final key = '${schedule.id}_${date.toIso8601String()}';
 
         if (!existingSet.contains(key)) {
@@ -175,7 +179,10 @@ class SchedulerService {
         if (remainingIosBudget <= 0) break;
         remainingIosBudget -= 7;
       }
-      await NotificationService().scheduleTreatmentReminders(treatment);
+      await NotificationService().scheduleTreatmentReminders(
+        treatment,
+        medication: medications[treatment.medicationId],
+      );
     }
 
     // Phase 3: Sweep stale OS alarms — see [sweepStaleReminders].
@@ -202,6 +209,141 @@ class SchedulerService {
     await NotificationService().cancelStaleTreatmentReminders(openIds);
   }
 
+  /// Saves an edited schedule and re-plans its open intakes.
+  ///
+  /// Doses of today that are already confirmed keep counting: they move to the
+  /// new times in order, so that shifting the time never asks for a second
+  /// dose on the same day. Intakes missed on earlier days stay open.
+  Future<void> updateSchedule(InfusionSchedule schedule) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final removed = await db.transaction(() async {
+      await db.updateSchedule(schedule);
+      final slots =
+          await (db.select(db.plannedInfusions)
+                ..where(
+                  (t) =>
+                      t.scheduleId.equals(schedule.id) &
+                      t.date.isBiggerOrEqualValue(today),
+                )
+                ..orderBy([(t) => OrderingTerm(expression: t.date)]))
+              .get();
+      final open = slots.where((s) => !s.isCompleted).toList();
+      await (db.delete(
+        db.plannedInfusions,
+      )..where((t) => t.id.isIn([for (final s in open) s.id]))).go();
+
+      final times = datesFor(schedule, today, tomorrow).toSet().toList()
+        ..sort();
+      final done = slots
+          .where(
+            (s) =>
+                s.isCompleted &&
+                s.date.isBefore(tomorrow) &&
+                s.medicationId == schedule.medicationId,
+          )
+          .toList();
+      final openTimes = [
+        for (final time in times)
+          if (!done.any((s) => s.date == time)) time,
+      ];
+      for (final slot in done.where((s) => !times.contains(s.date))) {
+        if (openTimes.isEmpty) break;
+        await db.updatePlannedInfusion(
+          slot.copyWith(date: openTimes.removeAt(0)),
+        );
+      }
+
+      // An intake still due today stays due, even if its new time is already
+      // over; the sync only plans what is ahead.
+      final due = open.where((s) => s.date.isBefore(now)).length;
+      final passed = [
+        for (final time in openTimes)
+          if (time.isBefore(now)) time,
+      ];
+      for (final time in passed.reversed.take(due)) {
+        await db.insertPlannedSlotIfMissing(
+          scheduleId: schedule.id,
+          date: time,
+          medicationId: schedule.medicationId,
+          dosage: schedule.dosage,
+        );
+      }
+      return [for (final s in open) s.id];
+    });
+    for (final id in removed) {
+      try {
+        await NotificationService().cancelTreatmentReminders(id);
+      } catch (_) {
+        // Best-effort: the next sync sweeps what is left.
+      }
+    }
+  }
+
+  /// Takes [treatment] off the list without a diary entry. [note] records why.
+  Future<void> skipTreatment(PlannedInfusion treatment, String note) async {
+    await db.skipPlannedInfusion(treatment.id, note);
+    await _clearReminders(treatment.id);
+  }
+
+  /// Removes an appointment that no schedule plans, with its reminders.
+  Future<void> deleteTreatment(int treatmentId) async {
+    await db.deletePlannedInfusion(treatmentId);
+    await _clearReminders(treatmentId);
+  }
+
+  /// Puts a skipped [treatment] back on the list as it was.
+  Future<void> restoreTreatment(PlannedInfusion treatment) async {
+    await db.updatePlannedInfusion(treatment);
+    await _registerReminders();
+  }
+
+  Future<void> _registerReminders() async {
+    try {
+      await syncPlannedInfusions();
+    } catch (e) {
+      debugPrint('SchedulerService: registering reminders failed: $e');
+    }
+  }
+
+  /// Moves this one [treatment] to [date]. The intake of a schedule is closed
+  /// and replaced by an appointment: the schedule would otherwise plan the old
+  /// time again with the next sync.
+  Future<void> moveTreatment(
+    PlannedInfusion treatment,
+    DateTime date,
+    String note,
+  ) async {
+    if (treatment.scheduleId == null) {
+      await db.updatePlannedInfusion(treatment.copyWith(date: date));
+    } else {
+      await db.transaction(() async {
+        await db.skipPlannedInfusion(treatment.id, note);
+        await db.insertPlannedInfusion(
+          PlannedInfusionsCompanion.insert(
+            date: date,
+            medicationId: treatment.medicationId,
+            dosage: treatment.dosage,
+          ),
+        );
+      });
+    }
+    await _clearReminders(treatment.id);
+    await _registerReminders();
+  }
+
+  /// The change itself is saved by then; a reminder that could not be
+  /// cancelled is caught by the next sweep and must not look like a failure.
+  Future<void> _clearReminders(int treatmentId) async {
+    try {
+      await NotificationService().cancelTreatmentReminders(treatmentId);
+      await checkMissedTreatments();
+    } catch (e) {
+      debugPrint('SchedulerService: clearing reminders failed: $e');
+    }
+  }
+
   /// Marks a planned treatment as done and clears everything the OS still
   /// holds for it: its own reminder block plus the "Verpasste Einnahmen"
   /// summary.
@@ -215,8 +357,7 @@ class SchedulerService {
   /// "verpasst" banner sat in Notification Center until the next cold start.
   Future<void> completeTreatment(int treatmentId) async {
     await db.completePlannedInfusion(treatmentId);
-    await NotificationService().cancelTreatmentReminders(treatmentId);
-    await checkMissedTreatments();
+    await _clearReminders(treatmentId);
   }
 
   /// Surfaces past-due Einnahmen that were never confirmed or skipped.

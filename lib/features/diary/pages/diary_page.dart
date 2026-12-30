@@ -14,8 +14,19 @@ import 'insights_page.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
 import 'package:cidpbuddy/core/theme/app_colors.dart';
 
-class DiaryPage extends StatelessWidget {
+class DiaryPage extends StatefulWidget {
   const DiaryPage({super.key});
+
+  @override
+  State<DiaryPage> createState() => _DiaryPageState();
+}
+
+class _DiaryPageState extends State<DiaryPage> {
+  /// Names and units for the infusion cards, which only carry an id.
+  late final Stream<List<Medication>> _medications = Provider.of<AppDatabase>(
+    context,
+    listen: false,
+  ).watchAllMedications();
 
   @override
   Widget build(BuildContext context) {
@@ -23,68 +34,78 @@ class DiaryPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: StreamBuilder<List<dynamic>>(
-        stream: diaryProvider.combinedEntriesStream,
-        builder: (context, snapshot) {
-          final entries = snapshot.data ?? [];
+      body: StreamBuilder<List<Medication>>(
+        stream: _medications,
+        builder: (context, medications) => StreamBuilder<List<dynamic>>(
+          stream: diaryProvider.combinedEntriesStream,
+          builder: (context, snapshot) {
+            final medicationMap = {
+              for (final m in medications.data ?? const <Medication>[]) m.id: m,
+            };
+            final entries = snapshot.data ?? [];
 
-          return CustomScrollView(
-            slivers: [
-              SliverAppBar.large(
-                title: Text(context.l10n.diaryTitle),
-                actions: [
-                  TextButton.icon(
-                    icon: const Icon(Icons.insights_rounded),
-                    label: Text(context.l10n.insightsTitle),
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => const InsightsPage(),
+            return CustomScrollView(
+              slivers: [
+                SliverAppBar.large(
+                  title: Text(context.l10n.diaryTitle),
+                  actions: [
+                    TextButton.icon(
+                      icon: const Icon(Icons.insights_rounded),
+                      label: Text(context.l10n.insightsTitle),
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => const InsightsPage(),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-              ),
-              if (snapshot.hasError)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: _buildErrorState(context),
-                )
-              else if (entries.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: _buildEmptyState(context),
-                )
-              else
-                SliverPadding(
-                  // The bottom clearance keeps the last entry above the
-                  // translucent navigation bar (extendBody) and the FABs.
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    8,
-                    16,
-                    172 + MediaQuery.paddingOf(context).bottom,
-                  ),
-                  sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate((context, index) {
-                      final entry = entries[index];
-                      if (entry is InfusionLogData) {
-                        return _buildLogCard(context, entry);
-                      } else if (entry is DiaryEntry) {
-                        return _buildDiaryEntryCard(context, entry);
-                      } else if (entry is PendingOrder) {
-                        return _buildOrderHistoryCard(context, entry);
-                      } else if (entry is MedicationEvent) {
-                        return _buildMedicationEventCard(context, entry);
-                      }
-                      return const SizedBox();
-                    }, childCount: entries.length),
-                  ),
+                    const SizedBox(width: 8),
+                  ],
                 ),
-            ],
-          );
-        },
+                if (snapshot.hasError)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _buildErrorState(context),
+                  )
+                else if (entries.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _buildEmptyState(context),
+                  )
+                else
+                  SliverPadding(
+                    // The bottom clearance keeps the last entry above the
+                    // translucent navigation bar (extendBody) and the FABs.
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      8,
+                      16,
+                      172 + MediaQuery.paddingOf(context).bottom,
+                    ),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final entry = entries[index];
+                        if (entry is InfusionLogData) {
+                          return _buildLogCard(
+                            context,
+                            entry,
+                            medicationMap[entry.medicationId],
+                          );
+                        } else if (entry is DiaryEntry) {
+                          return _buildDiaryEntryCard(context, entry);
+                        } else if (entry is PendingOrder) {
+                          return _buildOrderHistoryCard(context, entry);
+                        } else if (entry is MedicationEvent) {
+                          return _buildMedicationEventCard(context, entry);
+                        }
+                        return const SizedBox();
+                      }, childCount: entries.length),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
       ),
       floatingActionButton: Padding(
         // The height of the navigation bar the page extends behind.
@@ -417,7 +438,16 @@ class DiaryPage extends StatelessWidget {
     );
   }
 
-  Widget _buildLogCard(BuildContext context, InfusionLogData log) {
+  Widget _buildLogCard(
+    BuildContext context,
+    InfusionLogData log,
+    Medication? med,
+  ) {
+    final name = med?.name ?? context.l10n.dashboardUnknownMedication;
+    final dose = [
+      NumberFormat.decimalPattern(context.localeTag).format(log.dosage),
+      ?med?.unit,
+    ].join(' ');
     final dateStr = AppDateFormat.longDate(context, log.date);
     final timeStr = AppDateFormat.time(context, log.date);
     final accentText = AppStatusColors.of(context).accentText;
@@ -442,7 +472,9 @@ class DiaryPage extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  Icons.vaccines_rounded,
+                  med?.type == MedicationType.pill
+                      ? Icons.medication_rounded
+                      : Icons.vaccines_rounded,
                   color: Theme.of(context).colorScheme.primary,
                   size: 24,
                 ),
@@ -453,10 +485,19 @@ class DiaryPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      dateStr,
+                      name,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      dose,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
@@ -471,7 +512,7 @@ class DiaryPage extends StatelessWidget {
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
-                            timeStr,
+                            '$dateStr • $timeStr',
                             style: TextStyle(
                               color: accentText,
                               fontWeight: FontWeight.w700,
@@ -572,35 +613,10 @@ class DiaryPage extends StatelessWidget {
                           context,
                           Provider.of<AppDatabase>(context, listen: false),
                           log,
+                          '$name, $dose, $dateStr',
                         ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.primary.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.primary.withValues(alpha: 0.1),
-                      ),
-                    ),
-                    child: Text(
-                      oneDecimal.format(log.dosage),
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        color: accentText,
-                        fontSize: 14,
-                      ),
-                    ),
                   ),
                 ],
               ),
@@ -776,13 +792,26 @@ class DiaryPage extends StatelessWidget {
     BuildContext context,
     AppDatabase db,
     InfusionLogData log,
+    String description,
   ) {
     var deleting = false;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(context.l10n.diaryDeleteEntryTitle),
-        content: Text(context.l10n.diaryDeleteEntryBody),
+        scrollable: true,
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              description,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            Text(context.l10n.diaryDeleteEntryBody),
+          ],
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),

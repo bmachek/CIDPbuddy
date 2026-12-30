@@ -1,5 +1,6 @@
 import 'package:cidpbuddy/core/database/database.dart';
 import 'package:cidpbuddy/features/diary/pages/add_diary_entry_page.dart';
+import 'package:cidpbuddy/features/diary/pages/add_infusion_page.dart';
 import 'package:cidpbuddy/features/diary/pages/statistics_page.dart';
 import 'package:cidpbuddy/features/diary/services/symptoms.dart';
 import 'package:cidpbuddy/features/inventory/pages/shopping_wizard_dialog.dart';
@@ -132,6 +133,64 @@ void main() {
       expect(saved.painScore, entry.painScore);
       await app.unmount(tester);
     });
+  });
+
+  group('logging an infusion', () {
+    Future<PlannedInfusion> planned() => (app.db.select(
+      app.db.plannedInfusions,
+    )..where((t) => t.id.equals(app.seeded.plannedInfusionId))).getSingle();
+
+    Future<void> pickMedication(WidgetTester tester) async {
+      await tester.tap(find.byType(DropdownButtonFormField<int>));
+      await AppHarness.settle(tester);
+      await tester.tap(find.textContaining('Hizentra').last);
+      await AppHarness.settle(tester);
+    }
+
+    TextField doseField(WidgetTester tester) => tester.widget<TextField>(
+      find.byWidgetPredicate(
+        (w) => w is TextField && w.decoration?.labelText == 'Dosage / units',
+      ),
+    );
+
+    for (final (answer, isDone) in [
+      ('Yes, mark as done', true),
+      ('No, an extra one', false),
+    ]) {
+      testWidgets('asks whether it was the planned one: $answer', (
+        tester,
+      ) async {
+        await open(tester, const AddInfusionPage());
+        expect(doseField(tester).controller!.text, isEmpty);
+        await pickMedication(tester);
+        // The dose and the unit of the schedule, not an invented 1.
+        expect(doseField(tester).controller!.text, '4');
+        expect(doseField(tester).decoration!.suffixText, 'Flasche');
+
+        await tester.tap(find.byType(ElevatedButton));
+        await AppHarness.settle(tester);
+        expect((await planned()).isCompleted, isFalse);
+        await tester.tap(find.text(answer));
+        await AppHarness.settle(tester);
+        expect((await planned()).isCompleted, isDone);
+        expect(await app.db.select(app.db.infusionLog).get(), hasLength(7));
+        await app.unmount(tester);
+      });
+    }
+  });
+
+  testWidgets('supplies are counted per infusion, not per bottle', (
+    tester,
+  ) async {
+    final med = (await app.db.getAllMedications()).first;
+    await open(tester, ShoppingWizardDialog(initialMedication: med));
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.first, '38');
+    await AppHarness.settle(tester);
+    // 2 + 38 bottles at 4 each are 10 infusions; 3 sets are there, 7 are
+    // missing, and they come in tens.
+    expect(tester.widget<TextField>(fields.last).controller!.text, '10');
+    await app.unmount(tester);
   });
 
   group('editing an order', () {

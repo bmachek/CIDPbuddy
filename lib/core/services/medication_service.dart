@@ -17,35 +17,58 @@ class MedicationService {
 
   /// Average consumption per day of [activeSchedules], which all have to
   /// belong to the same medication.
-  static double dailyRequirement(Iterable<InfusionSchedule> activeSchedules) {
-    double dailyReq = 0;
-    for (var s in activeSchedules) {
-      final intakeCount =
-          s.intakeTimes?.split(',').where((t) => t.isNotEmpty).length ?? 1;
-      final dosagePerDay = s.dosage * intakeCount;
+  static double dailyRequirement(Iterable<InfusionSchedule> activeSchedules) =>
+      activeSchedules.fold(0, (sum, s) => sum + s.dosage * dailyIntakes(s));
 
-      switch (s.frequencyType) {
-        case 'daily':
-          dailyReq += dosagePerDay;
-          break;
-        case 'interval':
-          dailyReq += dosagePerDay / s.safeInterval;
-          break;
-        case 'weekly':
-          dailyReq += dosagePerDay / (7 * s.safeInterval);
-          break;
-        case 'weekdays':
-          final weekdayCount =
-              s.selectedWeekdays
-                  ?.split(',')
-                  .where((t) => t.isNotEmpty)
-                  .length ??
-              0;
-          dailyReq += (dosagePerDay * weekdayCount) / 7.0;
-          break;
-      }
+  /// How often [s] is due per day on average, regardless of the dose.
+  static double dailyIntakes(InfusionSchedule s) {
+    final perDay =
+        s.intakeTimes?.split(',').where((t) => t.isNotEmpty).length ?? 1;
+    return switch (s.frequencyType) {
+      'daily' => perDay.toDouble(),
+      'interval' => perDay / s.safeInterval,
+      'weekly' => perDay / (7 * s.safeInterval),
+      'weekdays' =>
+        perDay *
+            (s.selectedWeekdays?.split(',').where((t) => t.isNotEmpty).length ??
+                0) /
+            7,
+      _ => 0,
+    };
+  }
+
+  /// How often [medicationId] is given per day, and how much each time.
+  ///
+  /// Supplies are used once per intake, not once per unit of medication.
+  /// Without a schedule the latest logged dose stands in, and failing that a
+  /// dose of one unit.
+  Future<({double intakesPerDay, double dose})> intakePattern(
+    int medicationId,
+  ) async {
+    final schedules = [
+      for (final s in await db.getAllActiveSchedules())
+        if (s.medicationId == medicationId) s,
+    ];
+    final intakes = schedules.fold<double>(
+      0,
+      (sum, s) => sum + dailyIntakes(s),
+    );
+    if (intakes > 0) {
+      return (
+        intakesPerDay: intakes,
+        dose: dailyRequirement(schedules) / intakes,
+      );
     }
-    return dailyReq;
+    final last =
+        await (db.select(db.infusionLog)
+              ..where((t) => t.medicationId.equals(medicationId))
+              ..orderBy([
+                (t) =>
+                    OrderingTerm(expression: t.date, mode: OrderingMode.desc),
+              ])
+              ..limit(1))
+            .getSingleOrNull();
+    return (intakesPerDay: 0.0, dose: last?.dosage ?? 1);
   }
 
   Future<DateTime?> calculateReachDate(
