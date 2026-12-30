@@ -98,7 +98,7 @@ class _AddSchedulePageState extends State<AddSchedulePage> {
     super.initState();
     final s = widget.initialSchedule;
     _dosageController = TextEditingController(
-      text: s == null ? '1' : _numberText(s.dosage),
+      text: s == null ? '' : _numberText(s.dosage),
     );
     _intervalController = TextEditingController(
       text: s?.intervalValue?.toString() ?? '2',
@@ -287,6 +287,7 @@ class _AddSchedulePageState extends State<AddSchedulePage> {
                         decoration: InputDecoration(
                           labelText: context.l10n.fieldUnitsPerInfusion,
                           prefixIcon: const Icon(Icons.scale_rounded),
+                          suffixText: _selectedMedication?.unit,
                         ),
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
@@ -614,7 +615,7 @@ class _AddSchedulePageState extends State<AddSchedulePage> {
     try {
       if (widget.initialSchedule != null) {
         // Update existing schedule
-        await db.updateSchedule(
+        await SchedulerService(db).updateSchedule(
           widget.initialSchedule!.copyWith(
             medicationId: medication.id,
             dosage: dosage,
@@ -627,9 +628,6 @@ class _AddSchedulePageState extends State<AddSchedulePage> {
             intakeTimes: drift.Value(intakeTimesStr),
           ),
         );
-
-        // Clear out future entries to force regeneration
-        await db.deletePlannedInfusionsForSchedule(widget.initialSchedule!.id);
       } else {
         // Insert new schedule
         await db.insertSchedule(

@@ -5,6 +5,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:intl/intl.dart' show NumberFormat;
 import '../../../core/database/database.dart';
 import '../../../core/services/scheduler_service.dart';
 import 'package:drift/drift.dart' show Value;
@@ -301,61 +302,33 @@ class NotificationService {
     }
   }
 
-  static Future<void> _handleCompleteInfusion(int treatmentId) async {
-    try {
-      final l10n = await LocaleProvider.l10nForBackground();
-      await NotificationService()._notificationsPlugin.cancel(
-        id: treatmentId * 100,
-      );
-      final db = AppDatabase();
-      await _logCompletedTreatment(db, l10n, treatmentId);
-
-      // Cancel other reminders for this treatment and refresh the missed-intake
-      // summary so it does not keep listing a treatment that is now done.
-      await NotificationService().cancelTreatmentReminders(treatmentId);
-      await SchedulerService(db).checkMissedTreatments();
-      debugPrint(
-        'NotificationService: Treatment $treatmentId marked as completed via notification action.',
-      );
-    } catch (e) {
-      debugPrint('NotificationService: Error handling complete infusion: $e');
-    }
-  }
-
-  static Future<void> _handleSkipInfusion(int treatmentId) async {
-    try {
-      final l10n = await LocaleProvider.l10nForBackground();
-      await NotificationService()._notificationsPlugin.cancel(
-        id: treatmentId * 100,
-      );
-      final db = AppDatabase();
-      // Mark as completed but with a note that it was skipped
-      final treatment = await (db.select(
-        db.plannedInfusions,
-      )..where((t) => t.id.equals(treatmentId))).getSingle();
-      await db.updatePlannedInfusion(
-        treatment.copyWith(
-          isCompleted: true,
-          notes: Value(
-            '${treatment.notes ?? ''} ${l10n.notificationSkippedNote}'.trim(),
-          ),
-        ),
+  static Future<void> _handleCompleteInfusion(int treatmentId) =>
+      _runReminderAction(
+        NotificationService()._notificationsPlugin,
+        treatmentId,
+        _logCompletedTreatment,
       );
 
-      // Cancel other reminders
-      await NotificationService().cancelTreatmentReminders(treatmentId);
-      await SchedulerService(db).checkMissedTreatments();
-      debugPrint(
-        'NotificationService: Treatment $treatmentId skipped via notification action.',
+  static Future<void> _handleSkipInfusion(int treatmentId) =>
+      _runReminderAction(
+        NotificationService()._notificationsPlugin,
+        treatmentId,
+        _skipTreatment,
       );
-    } catch (e) {
-      debugPrint('NotificationService: Error handling skip infusion: $e');
-    }
-  }
 
-  Future<void> scheduleTreatmentReminders(PlannedInfusion treatment) async {
+  /// Registers the reminders for [treatment]. They name [medication] and the
+  /// dose: with two intakes due together, "Done" must not be a guess.
+  Future<void> scheduleTreatmentReminders(
+    PlannedInfusion treatment, {
+    Medication? medication,
+  }) async {
     final now = DateTime.now();
     final l10n = await _l10n;
+    final name = medication == null
+        ? l10n.reminderGenericMedication
+        : '${medication.name} '
+              '(${NumberFormat.decimalPattern(l10n.localeName).format(treatment.dosage)}'
+              ' ${medication.unit})';
 
     final prefs = await SharedPreferences.getInstance();
     final quietStart = prefs.getInt('quiet_hours_start') ?? 22;
@@ -389,7 +362,7 @@ class NotificationService {
       await scheduleNotification(
         id: baseId,
         title: l10n.reminderDueTitle,
-        body: l10n.reminderDueBody(l10n.reminderGenericMedication),
+        body: l10n.reminderDueBody(name),
         scheduledTime: treatment.date,
         payload: treatment.id.toString(),
       );
@@ -410,7 +383,7 @@ class NotificationService {
           await scheduleNotification(
             id: baseId + i,
             title: l10n.reminderSnoozeTitle,
-            body: l10n.reminderSnoozeBody,
+            body: l10n.reminderSnoozeBody(name),
             scheduledTime: time,
             payload: treatment.id.toString(),
           );
@@ -426,7 +399,7 @@ class NotificationService {
           await scheduleNotification(
             id: baseId + 10 + i,
             title: l10n.reminderHourlyTitle,
-            body: l10n.reminderHourlyBody,
+            body: l10n.reminderHourlyBody(name),
             scheduledTime: time,
             payload: treatment.id.toString(),
           );
@@ -536,6 +509,27 @@ class NotificationService {
         'NotificationService: Failed to schedule timer completion: $e',
       );
     }
+  }
+
+  /// Says now that the timer has run out, in place of the scheduled
+  /// notification, which may or may not have fired in this very second.
+  Future<void> showTimerFinished() async {
+    await cancelPremedicationTimer();
+    final l10n = await _l10n;
+    await _notificationsPlugin.show(
+      id: _timerCompletionId,
+      title: l10n.timerFinishedTitle,
+      body: l10n.timerFinishedBody,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'premed_timer',
+          l10n.timerTitle,
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+        iOS: const DarwinNotificationDetails(),
+      ),
+    );
   }
 
   Future<void> cancelTimerCompletionNotification() async {
@@ -805,33 +799,82 @@ Future<void> _cancelTreatmentBlock(
 }
 
 @pragma('vm:entry-point')
-Future<void> _handleSkipInfusionInBackground(int treatmentId) async {
-  try {
-    final l10n = await LocaleProvider.l10nForBackground();
-    final notifPlugin = FlutterLocalNotificationsPlugin();
-    await _initBackgroundPlugin(notifPlugin);
-    await _cancelTreatmentBlock(notifPlugin, treatmentId);
-    final db = AppDatabase();
-    final treatment = await (db.select(
-      db.plannedInfusions,
-    )..where((t) => t.id.equals(treatmentId))).getSingle();
-    await db.updatePlannedInfusion(
-      treatment.copyWith(
-        isCompleted: true,
-        notes: Value(
-          '${treatment.notes ?? ''} ${l10n.notificationSkippedNote}'.trim(),
-        ),
-      ),
-    );
-    await SchedulerService(db).checkMissedTreatments();
+Future<void> _handleSkipInfusionInBackground(int treatmentId) =>
+    _runReminderActionInBackground(treatmentId, _skipTreatment);
 
-    debugPrint(
-      'NotificationService: Background: Treatment $treatmentId skipped.',
-    );
+typedef _ReminderAction =
+    Future<void> Function(AppDatabase db, AppLocalizations l10n, int id);
+
+Future<void> _runReminderActionInBackground(
+  int treatmentId,
+  _ReminderAction action,
+) async {
+  final plugin = FlutterLocalNotificationsPlugin();
+  try {
+    await _initBackgroundPlugin(plugin);
   } catch (e) {
-    debugPrint('NotificationService: Background: Error skipping: $e');
+    // Saving the intake matters more than the notifications around it.
+    debugPrint('NotificationService: Background: init failed: $e');
+  }
+  await _runReminderAction(plugin, treatmentId, action);
+}
+
+/// Saves what the patient tapped on a reminder and only then cancels its
+/// follow-ups. The tap has already closed the notification, so if saving fails
+/// it is shown again with that message; the follow-ups stay registered.
+Future<void> _runReminderAction(
+  FlutterLocalNotificationsPlugin plugin,
+  int treatmentId,
+  _ReminderAction action,
+) async {
+  final AppDatabase db;
+  try {
+    db = AppDatabase();
+    await action(db, await LocaleProvider.l10nForBackground(), treatmentId);
+  } catch (e) {
+    debugPrint('NotificationService: Saving intake $treatmentId failed: $e');
+    try {
+      await _showActionFailed(plugin, treatmentId);
+    } catch (e) {
+      debugPrint('NotificationService: Showing the failure failed: $e');
+    }
+    return;
+  }
+  try {
+    await _cancelTreatmentBlock(plugin, treatmentId);
+    // Refreshes the summary of missed intakes, which may still list this one.
+    await SchedulerService(db).checkMissedTreatments();
+  } catch (e) {
+    debugPrint('NotificationService: Clearing $treatmentId failed: $e');
   }
 }
+
+Future<void> _showActionFailed(
+  FlutterLocalNotificationsPlugin plugin,
+  int treatmentId,
+) async {
+  final l10n = await LocaleProvider.l10nForBackground();
+  await plugin.show(
+    // The reminder's own id: confirming the intake in the app clears it.
+    id: treatmentId * 100,
+    title: l10n.reminderActionFailedTitle,
+    body: l10n.reminderActionFailedBody,
+    notificationDetails: NotificationDetails(
+      android: AndroidNotificationDetails(
+        'med_reminders',
+        l10n.channelMedReminders,
+        importance: Importance.max,
+        priority: Priority.high,
+        styleInformation: const BigTextStyleInformation(''),
+      ),
+      iOS: const DarwinNotificationDetails(),
+      macOS: const DarwinNotificationDetails(),
+    ),
+  );
+}
+
+Future<void> _skipTreatment(AppDatabase db, AppLocalizations l10n, int id) =>
+    db.skipPlannedInfusion(id, l10n.notificationSkippedNote);
 
 /// Marks [treatmentId] as done and records it the way the in-app flow does:
 /// one infusion log plus the medication and supply stock deductions, all in
@@ -848,15 +891,14 @@ Future<void> _logCompletedTreatment(
   AppLocalizations l10n,
   int treatmentId,
 ) async {
-  final treatment = await (db.select(
-    db.plannedInfusions,
-  )..where((t) => t.id.equals(treatmentId))).getSingleOrNull();
-  if (treatment == null || treatment.isCompleted) return;
-  final med = await (db.select(
-    db.medications,
-  )..where((t) => t.id.equals(treatment.medicationId))).getSingleOrNull();
-
   await db.transaction(() async {
+    final treatment = await (db.select(
+      db.plannedInfusions,
+    )..where((t) => t.id.equals(treatmentId))).getSingleOrNull();
+    if (treatment == null || treatment.isCompleted) return;
+    final med = await (db.select(
+      db.medications,
+    )..where((t) => t.id.equals(treatment.medicationId))).getSingleOrNull();
     await db.completePlannedInfusion(treatmentId);
     // The medication may have been deleted since the reminder was scheduled;
     // the intake is still marked done so its follow-ups stop.
@@ -887,20 +929,5 @@ Future<void> _logCompletedTreatment(
 }
 
 @pragma('vm:entry-point')
-Future<void> _handleCompleteInfusionInBackground(int treatmentId) async {
-  try {
-    final l10n = await LocaleProvider.l10nForBackground();
-    final notifPlugin = FlutterLocalNotificationsPlugin();
-    await _initBackgroundPlugin(notifPlugin);
-    await _cancelTreatmentBlock(notifPlugin, treatmentId);
-    final db = AppDatabase();
-    await _logCompletedTreatment(db, l10n, treatmentId);
-    await SchedulerService(db).checkMissedTreatments();
-
-    debugPrint(
-      'NotificationService: Background: Treatment $treatmentId processed.',
-    );
-  } catch (e) {
-    debugPrint('NotificationService: Background: Error: $e');
-  }
-}
+Future<void> _handleCompleteInfusionInBackground(int treatmentId) =>
+    _runReminderActionInBackground(treatmentId, _logCompletedTreatment);

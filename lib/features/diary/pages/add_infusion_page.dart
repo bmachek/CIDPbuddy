@@ -12,10 +12,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/diary_provider.dart';
 import '../../inventory/providers/inventory_provider.dart';
 import 'package:cidpbuddy/core/database/database.dart';
+import 'package:cidpbuddy/core/services/scheduler_service.dart';
 import 'package:cidpbuddy/core/utils/number_text.dart';
 import '../services/batch_number_parser.dart';
 import '../services/label_photos.dart';
 import '../services/premed_timer_settings.dart';
+import '../services/usual_dose.dart';
 import '../widgets/premedication_timer_modal.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
 import 'package:cidpbuddy/core/widgets/section_heading.dart';
@@ -26,11 +28,15 @@ class AddInfusionPage extends StatefulWidget {
   final double? initialDosage;
   final DateTime? initialDate;
 
+  /// The planned intake this page was opened for; saving marks it as done.
+  final int? plannedInfusionId;
+
   const AddInfusionPage({
     super.key,
     this.initialMedicationId,
     this.initialDosage,
     this.initialDate,
+    this.plannedInfusionId,
   });
 
   @override
@@ -42,6 +48,7 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
   Medication? _selectedMed;
   final _batchController = TextEditingController();
   late final TextEditingController _dosageController;
+  late final UsualDosePrefill _usualDose;
   final _notesController = TextEditingController();
   final _weightController = TextEditingController();
   late DateTime _selectedDate;
@@ -84,9 +91,11 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
   void initState() {
     super.initState();
     _dosageController = TextEditingController(
-      text: widget.initialDosage == null
-          ? '1'
-          : numberText(widget.initialDosage),
+      text: numberText(widget.initialDosage),
+    );
+    _usualDose = UsualDosePrefill(
+      Provider.of<AppDatabase>(context, listen: false),
+      _dosageController,
     );
     _selectedDate = widget.initialDate ?? DateTime.now();
     _initialState = _snapshot();
@@ -109,6 +118,7 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
 
   @override
   void dispose() {
+    _usualDose.dispose();
     for (final c in _controllers) {
       c.dispose();
     }
@@ -207,8 +217,8 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
 
                     final items = meds
                         .map(
-                          (m) => DropdownMenuItem<Medication>(
-                            value: m,
+                          (m) => DropdownMenuItem<int>(
+                            value: m.id,
                             child: Text(
                               m.name,
                               overflow: TextOverflow.ellipsis,
@@ -222,8 +232,8 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
                     if (_selectedMed != null &&
                         !meds.any((m) => m.id == _selectedMed!.id)) {
                       items.add(
-                        DropdownMenuItem<Medication>(
-                          value: _selectedMed!,
+                        DropdownMenuItem<int>(
+                          value: _selectedMed!.id,
                           child: Text(
                             _selectedMed!.name,
                             overflow: TextOverflow.ellipsis,
@@ -249,15 +259,24 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
                       );
                     }
 
-                    return DropdownButtonFormField<Medication>(
-                      initialValue: _selectedMed,
+                    // By id: the row itself changes when its stock does, which
+                    // happens while this page is still open during saving.
+                    return DropdownButtonFormField<int>(
+                      initialValue: _selectedMed?.id,
                       isExpanded: true,
                       decoration: _fieldDecoration(
                         labelText: context.l10n.addInfusionPickMedication,
                         icon: Icons.medication_rounded,
                       ),
                       items: items,
-                      onChanged: (val) => setState(() => _selectedMed = val),
+                      onChanged: (id) {
+                        if (id == null || id == _selectedMed?.id) return;
+                        setState(
+                          () =>
+                              _selectedMed = meds.firstWhere((m) => m.id == id),
+                        );
+                        unawaited(_usualDose.select(id));
+                      },
                       validator: (val) =>
                           val == null ? context.l10n.validationPickOne : null,
                     );
@@ -342,6 +361,7 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
                   decoration: _fieldDecoration(
                     labelText: context.l10n.fieldDosageUnits,
                     icon: Icons.scale_rounded,
+                    suffixText: _selectedMed?.unit,
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -642,7 +662,25 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
     // screen the patient returns to.
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
+    final db = Provider.of<AppDatabase>(context, listen: false);
+    var plannedId = widget.plannedInfusionId;
     try {
+      if (plannedId == null) {
+        final planned = await db.findOpenIntakeNear(
+          medication.id,
+          _selectedDate,
+        );
+        if (!mounted) return;
+        if (planned != null) {
+          final fulfilled = await _askWhetherPlanned(medication, planned);
+          if (!mounted) return;
+          if (fulfilled == null) {
+            setState(() => _isSaving = false);
+            return;
+          }
+          if (fulfilled) plannedId = planned.id;
+        }
+      }
       await provider.logInfusion(
         medicationId: medication.id,
         dosage: dosage,
@@ -653,6 +691,7 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
         photoPath: _capturedPhotoPath == null
             ? null
             : LabelPhotos.storedName(_capturedPhotoPath!),
+        plannedInfusionId: plannedId,
       );
     } catch (e) {
       // Re-enable the button so the user can retry instead of being stuck —
@@ -663,6 +702,9 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
       return;
     }
 
+    if (plannedId != null) {
+      unawaited(SchedulerService(db).completeTreatment(plannedId));
+    }
     if (!mounted) return;
     final showTimer = _shouldShowTimer;
     // Pop first so the patient is back on the list; the timer sheet then
@@ -672,12 +714,42 @@ class _AddInfusionPageState extends State<AddInfusionPage> {
     if (showTimer) _showTimer(context);
   }
 
+  /// An infusion logged from the diary usually is the planned one, given
+  /// earlier or later. If it stayed open, its reminders would go on and
+  /// confirming it would deduct the stock again. Null when the patient backs
+  /// out.
+  Future<bool?> _askWhetherPlanned(Medication med, PlannedInfusion planned) =>
+      showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          scrollable: true,
+          title: Text(context.l10n.addInfusionPlannedTitle),
+          content: Text(
+            context.l10n.addInfusionPlannedBody(
+              med.name,
+              AppDateFormat.dateTime(context, planned.date),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(context.l10n.addInfusionPlannedNo),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(context.l10n.addInfusionPlannedYes),
+            ),
+          ],
+        ),
+      );
+
   void _showTimer(BuildContext context) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => const PremedicationTimerModal(),
+      builder: (context) => const PremedicationTimerModal(autoStart: true),
     );
   }
 

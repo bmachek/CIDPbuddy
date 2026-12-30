@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:cidpbuddy/features/diary/services/schedule_label.dart';
+import 'package:cidpbuddy/features/diary/services/usual_dose.dart';
 import 'package:cidpbuddy/core/utils/number_text.dart';
 import 'package:cidpbuddy/core/services/scheduler_service.dart';
 import 'package:cidpbuddy/core/theme/app_colors.dart';
@@ -1193,8 +1194,10 @@ class MedicationDetailsPage extends StatelessWidget {
   ) async {
     final formKey = GlobalKey<FormState>();
     DateTime selectedDate = DateTime.now().add(const Duration(days: 1));
-    final dosageController = TextEditingController(text: '1.0');
     final messenger = ScaffoldMessenger.of(context);
+    final dosageController = TextEditingController();
+    final usualDose = UsualDosePrefill(db, dosageController);
+    unawaited(usualDose.select(med.id));
 
     await showDialog(
       context: context,
@@ -1310,6 +1313,7 @@ class MedicationDetailsPage extends StatelessWidget {
         );
       },
     );
+    usualDose.dispose();
     dosageController.dispose();
   }
 

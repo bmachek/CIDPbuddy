@@ -499,14 +499,6 @@
   "@planningDeletePastBody": {
     "description": "Body of the bulk-delete dialog"
   },
-  "planningSkipTitle": "Skip appointment?",
-  "@planningSkipTitle": {
-    "description": "Title of the dialog confirming that an appointment is skipped"
-  },
-  "planningSkipBody": "Skip this appointment? It will be marked as done but not recorded in the diary.",
-  "@planningSkipBody": {
-    "description": "Body of the skip-appointment dialog"
-  },
   "planningSkippedNote": "[Skipped via app]",
   "@planningSkippedNote": {
     "description": "Marker appended to an appointment's notes when it is skipped from the app"
@@ -709,44 +701,6 @@
   "dashboardReceived": "Received",
   "@dashboardReceived": {
     "description": "Button on an order card that marks it as delivered"
-  },
-  "dashboardMissedAt": "Missed (planned for {time})",
-  "@dashboardMissedAt": {
-    "description": "Status of a pill dose whose time has passed",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "8:00 AM"
-      }
-    }
-  },
-  "dashboardTodayAt": "Today at {time}",
-  "@dashboardTodayAt": {
-    "description": "Status of a pill dose due later today",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "8:00 PM"
-      }
-    }
-  },
-  "dashboardMissedInfusion": "Missed infusion (planned for today)",
-  "@dashboardMissedInfusion": {
-    "description": "Status of an infusion that was planned for today but not logged"
-  },
-  "dashboardPlannedToday": "Planned today ({amount} {unit})",
-  "@dashboardPlannedToday": {
-    "description": "Status of an infusion planned for today",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "10.0"
-      },
-      "unit": {
-        "type": "String",
-        "example": "ml"
-      }
-    }
   },
   "dashboardMarkedDone": "{name} done!",
   "@dashboardMarkedDone": {
@@ -1438,17 +1392,29 @@
   "@reminderSnoozeTitle": {
     "description": "Title of the repeated reminder shown a few minutes later"
   },
-  "reminderSnoozeBody": "You haven't marked your dose as done yet.",
+  "reminderSnoozeBody": "You haven't marked {medication} as done yet.",
   "@reminderSnoozeBody": {
-    "description": "Body of the repeated reminder"
+    "description": "Body of the repeated reminder",
+    "placeholders": {
+      "medication": {
+        "type": "String",
+        "example": "Hizentra (4 vials)"
+      }
+    }
   },
   "reminderHourlyTitle": "Reminder (hourly)",
   "@reminderHourlyTitle": {
     "description": "Title of the hourly follow-up reminder"
   },
-  "reminderHourlyBody": "Please don't forget your dose.",
+  "reminderHourlyBody": "Please don't forget: {medication}.",
   "@reminderHourlyBody": {
-    "description": "Body of the hourly follow-up reminder"
+    "description": "Body of the hourly follow-up reminder",
+    "placeholders": {
+      "medication": {
+        "type": "String",
+        "example": "Hizentra (4 vials)"
+      }
+    }
   },
   "notificationCompletedNote": "Completed via notification",
   "@notificationCompletedNote": {
@@ -3349,5 +3315,99 @@
   "fieldDiastolicShort": "Diastolic",
   "@fieldDiastolicShort": {
     "description": "Blood pressure field; the unit stands above it"
+  },
+  "dashboardMissedIntake": "Missed: {when}",
+  "@dashboardMissedIntake": {
+    "description": "Status of a planned intake whose time has passed. {when} is dashboardTreatmentSubtitle: date, time and dose",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Today at 8:00 AM • 4 vials"
+      }
+    }
+  },
+  "dashboardSkipped": "{name} skipped",
+  "@dashboardSkipped": {
+    "description": "Confirmation after skipping a planned intake; shown with an undo button",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Hizentra"
+      }
+    }
+  },
+  "dashboardMoved": "{name} moved to {date}",
+  "@dashboardMoved": {
+    "description": "Confirmation after moving a planned intake to another date and time",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Hizentra"
+      },
+      "date": {
+        "type": "String",
+        "example": "9/15/2026 8:00 AM"
+      }
+    }
+  },
+  "dashboardMoveNeedsFuture": "Please choose a time in the future.",
+  "@dashboardMoveNeedsFuture": {
+    "description": "Shown when a planned intake is moved to a time that has already passed"
+  },
+  "actionMove": "Move",
+  "@actionMove": {
+    "description": "Menu item: move a planned intake to another date and time"
+  },
+  "actionTryAgain": "Try again",
+  "@actionTryAgain": {
+    "description": "Button that loads the data again after an error"
+  },
+  "tooltipMoreActionsFor": "More actions for {name}",
+  "@tooltipMoreActionsFor": {
+    "description": "Tooltip and screen-reader label of the menu with further actions for a planned intake",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Hizentra"
+      }
+    }
+  },
+  "planningMovedNote": "[Moved via app]",
+  "@planningMovedNote": {
+    "description": "Note stored with the planned intake of a schedule that was moved to another time"
+  },
+  "addInfusionPlannedTitle": "Was this the planned infusion?",
+  "@addInfusionPlannedTitle": {
+    "description": "Title of the question whether a logged infusion is the planned one"
+  },
+  "addInfusionPlannedBody": "{name} is planned for {date}. If this was that infusion, it will be marked as done and you will not be reminded again.",
+  "@addInfusionPlannedBody": {
+    "description": "Asks whether the infusion being logged is the planned one; {date} includes the time",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Hizentra"
+      },
+      "date": {
+        "type": "String",
+        "example": "9/15/2026 8:00 AM"
+      }
+    }
+  },
+  "addInfusionPlannedNo": "No, an extra one",
+  "@addInfusionPlannedNo": {
+    "description": "Answer: the logged infusion was an additional one, the planned one stays open"
+  },
+  "addInfusionPlannedYes": "Yes, mark as done",
+  "@addInfusionPlannedYes": {
+    "description": "Answer: the logged infusion was the planned one"
+  },
+  "reminderActionFailedTitle": "Not saved",
+  "@reminderActionFailedTitle": {
+    "description": "Title of the notification shown when tapping Done or Skip on a reminder could not be saved"
+  },
+  "reminderActionFailedBody": "Your entry could not be saved. Please open the app and confirm the dose there.",
+  "@reminderActionFailedBody": {
+    "description": "Body of the notification shown when tapping Done or Skip on a reminder could not be saved"
   }
 }

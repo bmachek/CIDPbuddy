@@ -362,13 +362,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Supprimer définitivement tous les rendez-vous planifiés passés ?\n\nAucune entrée de journal ne sera créée.';
 
   @override
-  String get planningSkipTitle => 'Ignorer le rendez-vous ?';
-
-  @override
-  String get planningSkipBody =>
-      'Ignorer ce rendez-vous ? Il sera marqué comme effectué mais ne sera pas consigné dans le journal.';
-
-  @override
   String get planningSkippedNote => '[Ignoré via l\'application]';
 
   @override
@@ -507,25 +500,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dashboardReceived => 'Reçue';
-
-  @override
-  String dashboardMissedAt(String time) {
-    return 'Manqué (prévu à $time)';
-  }
-
-  @override
-  String dashboardTodayAt(String time) {
-    return 'Aujourd\'hui à $time';
-  }
-
-  @override
-  String get dashboardMissedInfusion =>
-      'Perfusion manquée (prévue aujourd\'hui)';
-
-  @override
-  String dashboardPlannedToday(String amount, String unit) {
-    return 'Prévu aujourd\'hui ($amount $unit)';
-  }
 
   @override
   String dashboardMarkedDone(String name) {
@@ -1006,14 +980,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reminderSnoozeTitle => 'Rappel (répétition)';
 
   @override
-  String get reminderSnoozeBody =>
-      'Vous n\'avez pas encore marqué votre prise comme effectuée.';
+  String reminderSnoozeBody(String medication) {
+    return 'Vous n\'avez pas encore marqué $medication comme effectué.';
+  }
 
   @override
   String get reminderHourlyTitle => 'Rappel (horaire)';
 
   @override
-  String get reminderHourlyBody => 'N\'oubliez pas votre prise.';
+  String reminderHourlyBody(String medication) {
+    return 'N\'oubliez pas : $medication.';
+  }
 
   @override
   String get notificationCompletedNote => 'Effectué via la notification';
@@ -2339,4 +2316,57 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fieldDiastolicShort => 'Diastolique';
+
+  @override
+  String dashboardMissedIntake(String when) {
+    return 'Manqué : $when';
+  }
+
+  @override
+  String dashboardSkipped(String name) {
+    return '$name : prise ignorée';
+  }
+
+  @override
+  String dashboardMoved(String name, String date) {
+    return '$name : reporté au $date';
+  }
+
+  @override
+  String get dashboardMoveNeedsFuture => 'Veuillez choisir un moment à venir.';
+
+  @override
+  String get actionMove => 'Déplacer';
+
+  @override
+  String get actionTryAgain => 'Réessayer';
+
+  @override
+  String tooltipMoreActionsFor(String name) {
+    return 'Autres actions pour $name';
+  }
+
+  @override
+  String get planningMovedNote => '[Déplacé via l\'application]';
+
+  @override
+  String get addInfusionPlannedTitle => 'Était-ce la perfusion prévue ?';
+
+  @override
+  String addInfusionPlannedBody(String name, String date) {
+    return '$name est prévu pour le $date. S\'il s\'agissait de cette perfusion, elle sera marquée comme effectuée et vous ne recevrez plus de rappel.';
+  }
+
+  @override
+  String get addInfusionPlannedNo => 'Non, supplémentaire';
+
+  @override
+  String get addInfusionPlannedYes => 'Oui, effectuée';
+
+  @override
+  String get reminderActionFailedTitle => 'Non enregistré';
+
+  @override
+  String get reminderActionFailedBody =>
+      'Votre saisie n\'a pas pu être enregistrée. Veuillez ouvrir l\'application et y confirmer la prise.';
 }

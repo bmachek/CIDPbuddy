@@ -360,13 +360,6 @@ class AppLocalizationsEs extends AppLocalizations {
       '¿Eliminar definitivamente todas las citas planificadas pasadas?\n\nEsto no crea ninguna entrada en el diario.';
 
   @override
-  String get planningSkipTitle => '¿Omitir la cita?';
-
-  @override
-  String get planningSkipBody =>
-      '¿Omitir esta cita? Se marcará como realizada pero no se registrará en el diario.';
-
-  @override
   String get planningSkippedNote => '[Omitida desde la app]';
 
   @override
@@ -505,24 +498,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dashboardReceived => 'Recibido';
-
-  @override
-  String dashboardMissedAt(String time) {
-    return 'Omitida (prevista a las $time)';
-  }
-
-  @override
-  String dashboardTodayAt(String time) {
-    return 'Hoy a las $time';
-  }
-
-  @override
-  String get dashboardMissedInfusion => 'Infusión omitida (prevista para hoy)';
-
-  @override
-  String dashboardPlannedToday(String amount, String unit) {
-    return 'Previsto hoy ($amount $unit)';
-  }
 
   @override
   String dashboardMarkedDone(String name) {
@@ -1003,13 +978,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reminderSnoozeTitle => 'Recordatorio (repetición)';
 
   @override
-  String get reminderSnoozeBody => 'Aún no has marcado tu toma como realizada.';
+  String reminderSnoozeBody(String medication) {
+    return 'Aún no has marcado $medication como realizado.';
+  }
 
   @override
   String get reminderHourlyTitle => 'Recordatorio (cada hora)';
 
   @override
-  String get reminderHourlyBody => 'No olvides tu toma.';
+  String reminderHourlyBody(String medication) {
+    return 'No olvides: $medication.';
+  }
 
   @override
   String get notificationCompletedNote => 'Completado desde la notificación';
@@ -2330,4 +2309,57 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fieldDiastolicShort => 'Diastólica';
+
+  @override
+  String dashboardMissedIntake(String when) {
+    return 'Omitida: $when';
+  }
+
+  @override
+  String dashboardSkipped(String name) {
+    return '$name: toma omitida';
+  }
+
+  @override
+  String dashboardMoved(String name, String date) {
+    return '$name: aplazado al $date';
+  }
+
+  @override
+  String get dashboardMoveNeedsFuture => 'Elige un momento futuro.';
+
+  @override
+  String get actionMove => 'Cambiar fecha';
+
+  @override
+  String get actionTryAgain => 'Reintentar';
+
+  @override
+  String tooltipMoreActionsFor(String name) {
+    return 'Más acciones para $name';
+  }
+
+  @override
+  String get planningMovedNote => '[Aplazado desde la app]';
+
+  @override
+  String get addInfusionPlannedTitle => '¿Era la infusión prevista?';
+
+  @override
+  String addInfusionPlannedBody(String name, String date) {
+    return '$name está previsto para el $date. Si era esa infusión, se marcará como realizada y no recibirás más recordatorios.';
+  }
+
+  @override
+  String get addInfusionPlannedNo => 'No, adicional';
+
+  @override
+  String get addInfusionPlannedYes => 'Sí, realizada';
+
+  @override
+  String get reminderActionFailedTitle => 'No guardado';
+
+  @override
+  String get reminderActionFailedBody =>
+      'No se ha podido guardar. Abre la app y confirma la toma allí.';
 }

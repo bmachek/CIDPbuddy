@@ -602,7 +602,14 @@ class _ShoppingWizardDialogState extends State<ShoppingWizardDialog> {
     final orderQty = _parseNumber(_qtyController.text) ?? 0.0;
     final medService = Provider.of<MedicationService>(context, listen: false);
 
-    final dailyReq = await medService.getDailyRequirement(selectedMed.id);
+    // A supply is used once per infusion, however many bottles that takes.
+    final (:intakesPerDay, :dose) = await medService.intakePattern(
+      selectedMed.id,
+    );
+    final units = math.max(0.0, selectedMed.stock) + orderQty;
+    // Rounded up: a started infusion needs its set too. The tolerance keeps
+    // binary noise from adding one.
+    final infusions = dose > 0 ? (units / dose - 1e-6).ceil() : 0;
 
     // Med reach date
     final reachDate = await medService.calculateReachDate(
@@ -629,12 +636,8 @@ class _ShoppingWizardDialogState extends State<ShoppingWizardDialog> {
         db.accessories,
       )..where((t) => t.id.equals(link.accessoryId))).getSingle();
 
-      // Calculate how much accessory is "reserved" for current med stock
-      final reservedForExisting = selectedMed.stock * link.defaultQuantity;
-      final availableStock = acc.stock - reservedForExisting;
-
-      final neededForOrder = orderQty * link.defaultQuantity;
-      final shortfall = neededForOrder - availableStock;
+      // Enough for the medication at home and the ordered one together.
+      final shortfall = infusions * link.defaultQuantity - acc.stock;
 
       double plannedQty = 0;
       bool isSystemRecommended = false;
@@ -666,7 +669,7 @@ class _ShoppingWizardDialogState extends State<ShoppingWizardDialog> {
         }
       }
 
-      final accDailyReq = dailyReq * link.defaultQuantity;
+      final accDailyReq = intakesPerDay * link.defaultQuantity;
       final item = _ShoppingItem(
         acc.id,
         acc.name,

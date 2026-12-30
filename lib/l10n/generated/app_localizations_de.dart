@@ -360,13 +360,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Möchtest du alle geplanten Termine aus der Vergangenheit unwiderruflich löschen?\n\nDies erstellt keine Einträge im Tagebuch.';
 
   @override
-  String get planningSkipTitle => 'Termin überspringen?';
-
-  @override
-  String get planningSkipBody =>
-      'Möchtest du diesen Termin überspringen? Er wird als erledigt markiert, aber nicht im Tagebuch protokolliert.';
-
-  @override
   String get planningSkippedNote => '[Übersprungen via App]';
 
   @override
@@ -506,25 +499,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dashboardReceived => 'Erhalten';
-
-  @override
-  String dashboardMissedAt(String time) {
-    return 'Verpasst (geplant $time Uhr)';
-  }
-
-  @override
-  String dashboardTodayAt(String time) {
-    return 'Heute um $time Uhr';
-  }
-
-  @override
-  String get dashboardMissedInfusion =>
-      'Verpasste Infusion (geplant für heute)';
-
-  @override
-  String dashboardPlannedToday(String amount, String unit) {
-    return 'Heute geplant ($amount $unit)';
-  }
 
   @override
   String dashboardMarkedDone(String name) {
@@ -997,24 +971,27 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String reminderDueBody(String medication) {
-    return 'Es ist Zeit für deine Einnahme von $medication.';
+    return 'Es ist Zeit für deine Einnahme: $medication.';
   }
 
   @override
-  String get reminderGenericMedication => 'deines Medikaments';
+  String get reminderGenericMedication => 'dein Medikament';
 
   @override
   String get reminderSnoozeTitle => 'Erinnerung (Wiederholung)';
 
   @override
-  String get reminderSnoozeBody =>
-      'Du hast deine Einnahme noch nicht als erledigt markiert.';
+  String reminderSnoozeBody(String medication) {
+    return 'Du hast $medication noch nicht als erledigt markiert.';
+  }
 
   @override
   String get reminderHourlyTitle => 'Erinnerung (Stündlich)';
 
   @override
-  String get reminderHourlyBody => 'Bitte vergiss deine Einnahme nicht.';
+  String reminderHourlyBody(String medication) {
+    return 'Bitte nicht vergessen: $medication.';
+  }
 
   @override
   String get notificationCompletedNote => 'Via Benachrichtigung erledigt';
@@ -2332,4 +2309,58 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fieldDiastolicShort => 'Diastolisch';
+
+  @override
+  String dashboardMissedIntake(String when) {
+    return 'Verpasst: $when';
+  }
+
+  @override
+  String dashboardSkipped(String name) {
+    return '$name übersprungen';
+  }
+
+  @override
+  String dashboardMoved(String name, String date) {
+    return '$name verschoben auf $date';
+  }
+
+  @override
+  String get dashboardMoveNeedsFuture =>
+      'Bitte wähle einen Zeitpunkt in der Zukunft.';
+
+  @override
+  String get actionMove => 'Verschieben';
+
+  @override
+  String get actionTryAgain => 'Erneut versuchen';
+
+  @override
+  String tooltipMoreActionsFor(String name) {
+    return 'Weitere Aktionen für $name';
+  }
+
+  @override
+  String get planningMovedNote => '[Verschoben via App]';
+
+  @override
+  String get addInfusionPlannedTitle => 'War das die geplante Infusion?';
+
+  @override
+  String addInfusionPlannedBody(String name, String date) {
+    return '$name ist für $date geplant. Wenn das diese Infusion war, wird sie als erledigt markiert und du wirst nicht mehr daran erinnert.';
+  }
+
+  @override
+  String get addInfusionPlannedNo => 'Nein, zusätzlich';
+
+  @override
+  String get addInfusionPlannedYes => 'Ja, erledigt';
+
+  @override
+  String get reminderActionFailedTitle => 'Nicht gespeichert';
+
+  @override
+  String get reminderActionFailedBody =>
+      'Deine Eingabe konnte nicht gespeichert werden. Bitte öffne die App und bestätige die Einnahme dort.';
 }

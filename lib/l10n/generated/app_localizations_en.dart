@@ -359,13 +359,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Permanently delete all planned appointments in the past?\n\nThis does not create any diary entries.';
 
   @override
-  String get planningSkipTitle => 'Skip appointment?';
-
-  @override
-  String get planningSkipBody =>
-      'Skip this appointment? It will be marked as done but not recorded in the diary.';
-
-  @override
   String get planningSkippedNote => '[Skipped via app]';
 
   @override
@@ -503,24 +496,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardReceived => 'Received';
-
-  @override
-  String dashboardMissedAt(String time) {
-    return 'Missed (planned for $time)';
-  }
-
-  @override
-  String dashboardTodayAt(String time) {
-    return 'Today at $time';
-  }
-
-  @override
-  String get dashboardMissedInfusion => 'Missed infusion (planned for today)';
-
-  @override
-  String dashboardPlannedToday(String amount, String unit) {
-    return 'Planned today ($amount $unit)';
-  }
 
   @override
   String dashboardMarkedDone(String name) {
@@ -995,13 +970,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderSnoozeTitle => 'Reminder (repeat)';
 
   @override
-  String get reminderSnoozeBody => 'You haven\'t marked your dose as done yet.';
+  String reminderSnoozeBody(String medication) {
+    return 'You haven\'t marked $medication as done yet.';
+  }
 
   @override
   String get reminderHourlyTitle => 'Reminder (hourly)';
 
   @override
-  String get reminderHourlyBody => 'Please don\'t forget your dose.';
+  String reminderHourlyBody(String medication) {
+    return 'Please don\'t forget: $medication.';
+  }
 
   @override
   String get notificationCompletedNote => 'Completed via notification';
@@ -2312,4 +2291,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldDiastolicShort => 'Diastolic';
+
+  @override
+  String dashboardMissedIntake(String when) {
+    return 'Missed: $when';
+  }
+
+  @override
+  String dashboardSkipped(String name) {
+    return '$name skipped';
+  }
+
+  @override
+  String dashboardMoved(String name, String date) {
+    return '$name moved to $date';
+  }
+
+  @override
+  String get dashboardMoveNeedsFuture => 'Please choose a time in the future.';
+
+  @override
+  String get actionMove => 'Move';
+
+  @override
+  String get actionTryAgain => 'Try again';
+
+  @override
+  String tooltipMoreActionsFor(String name) {
+    return 'More actions for $name';
+  }
+
+  @override
+  String get planningMovedNote => '[Moved via app]';
+
+  @override
+  String get addInfusionPlannedTitle => 'Was this the planned infusion?';
+
+  @override
+  String addInfusionPlannedBody(String name, String date) {
+    return '$name is planned for $date. If this was that infusion, it will be marked as done and you will not be reminded again.';
+  }
+
+  @override
+  String get addInfusionPlannedNo => 'No, an extra one';
+
+  @override
+  String get addInfusionPlannedYes => 'Yes, mark as done';
+
+  @override
+  String get reminderActionFailedTitle => 'Not saved';
+
+  @override
+  String get reminderActionFailedBody =>
+      'Your entry could not be saved. Please open the app and confirm the dose there.';
 }

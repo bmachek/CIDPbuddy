@@ -9,6 +9,7 @@ import '../providers/diary_provider.dart';
 import 'add_infusion_page.dart';
 import '../../reminders/services/notification_service.dart';
 import '../../inventory/pages/shopping_wizard_dialog.dart';
+import '../services/usual_dose.dart';
 import '../widgets/active_timer_banner.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:cidpbuddy/core/services/medication_service.dart';
@@ -16,6 +17,7 @@ import 'package:cidpbuddy/core/services/scheduler_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cidpbuddy/core/l10n/l10n_ext.dart';
 import 'package:cidpbuddy/core/theme/app_colors.dart';
+import 'package:cidpbuddy/l10n/generated/app_localizations.dart';
 import 'package:cidpbuddy/main_screen.dart';
 import 'package:cidpbuddy/core/widgets/section_heading.dart';
 
@@ -45,10 +47,18 @@ class _DashboardPageState extends State<DashboardPage> {
   static String _dose(BuildContext context, double dosage) =>
       NumberFormat.decimalPattern(context.localeTag).format(dosage);
 
-  SnackBar _confirmationSnackBar(BuildContext context, String text) {
+  SnackBar _confirmationSnackBar(
+    BuildContext context,
+    String text, {
+    SnackBarAction? action,
+  }) {
     final status = AppStatusColors.of(context);
     return SnackBar(
       content: Text(text, style: TextStyle(color: status.onSuccess)),
+      action: action,
+      // Long enough to read and reach the undo, but it does go away.
+      duration: Duration(seconds: action == null ? 4 : 10),
+      persist: false,
       backgroundColor: status.success,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -117,7 +127,23 @@ class _DashboardPageState extends State<DashboardPage> {
                   daysForward: 30,
                 ),
                 builder: (context, snapshot) {
-                  final allTreatments = snapshot.data ?? [];
+                  // Never "All done!" for a plan that could not be read.
+                  if (medsSnapshot.hasError || snapshot.hasError) {
+                    return SliverToBoxAdapter(child: _buildErrorState(context));
+                  }
+                  if (!medsSnapshot.hasData || !snapshot.hasData) {
+                    return SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 60),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            semanticsLabel: context.l10n.loading,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                  final allTreatments = snapshot.data!;
                   final now = DateTime.now();
                   final todayStart = DateTime(now.year, now.month, now.day);
                   final todayEnd = todayStart.add(const Duration(days: 1));
@@ -166,66 +192,64 @@ class _DashboardPageState extends State<DashboardPage> {
                         if (focusTreatments.isEmpty &&
                             futureTreatments.isEmpty &&
                             pastTreatments.isEmpty)
-                          _buildEmptyState(context)
-                        else ...[
-                          ...focusTreatments.map(
-                            (t) => _buildFocusTreatmentCard(
+                          _buildEmptyState(context),
+
+                        ...focusTreatments.map(
+                          (t) => _buildFocusTreatmentCard(
+                            context,
+                            db,
+                            t,
+                            medicationMap[t.medicationId],
+                          ),
+                        ),
+
+                        const SizedBox(height: 24),
+
+                        // Notification Center - Now below upcoming focus items
+                        _buildNotificationCenter(db, medications),
+                        const SizedBox(height: 24),
+
+                        if (futureTreatments.isNotEmpty)
+                          _buildExpansionSection(
+                            context: context,
+                            title: context.l10n.dashboardSectionLater(
+                              futureTreatments.length,
+                            ),
+                            icon: Icons.event_repeat_rounded,
+                            isExpanded: _showFuture,
+                            onToggle: (val) =>
+                                setState(() => _showFuture = val),
+                            children: _groupAndBuildFutureList(
                               context,
                               db,
-                              t,
-                              medicationMap[t.medicationId],
+                              futureTreatments,
+                              medicationMap,
                             ),
                           ),
 
-                          const SizedBox(height: 24),
-
-                          // Notification Center - Now below upcoming focus items
-                          _buildNotificationCenter(db, medications),
-                          const SizedBox(height: 24),
-
-                          if (futureTreatments.isNotEmpty)
-                            _buildExpansionSection(
-                              context: context,
-                              title: context.l10n.dashboardSectionLater(
-                                futureTreatments.length,
-                              ),
-                              icon: Icons.event_repeat_rounded,
-                              isExpanded: _showFuture,
-                              onToggle: (val) =>
-                                  setState(() => _showFuture = val),
-                              children: _groupAndBuildFutureList(
-                                context,
-                                db,
-                                futureTreatments,
-                                medicationMap,
-                              ),
+                        if (pastTreatments.isNotEmpty)
+                          _buildExpansionSection(
+                            context: context,
+                            title: context.l10n.dashboardSectionPast(
+                              pastTreatments.length,
                             ),
+                            icon: Icons.history_rounded,
+                            isExpanded: _showPast,
+                            onToggle: (val) => setState(() => _showPast = val),
+                            children: pastTreatments
+                                .map(
+                                  (t) => _buildDatedTreatmentCard(
+                                    context,
+                                    db,
+                                    t,
+                                    medicationMap[t.medicationId],
+                                  ),
+                                )
+                                .toList(),
+                          ),
 
-                          if (pastTreatments.isNotEmpty)
-                            _buildExpansionSection(
-                              context: context,
-                              title: context.l10n.dashboardSectionPast(
-                                pastTreatments.length,
-                              ),
-                              icon: Icons.history_rounded,
-                              isExpanded: _showPast,
-                              onToggle: (val) =>
-                                  setState(() => _showPast = val),
-                              children: pastTreatments
-                                  .map(
-                                    (t) => _buildDatedTreatmentCard(
-                                      context,
-                                      db,
-                                      t,
-                                      medicationMap[t.medicationId],
-                                    ),
-                                  )
-                                  .toList(),
-                            ),
-
-                          const SizedBox(height: 32),
-                          _buildPendingOrdersSection(db, medicationMap),
-                        ],
+                        const SizedBox(height: 32),
+                        _buildPendingOrdersSection(db, medicationMap),
 
                         // Clearance for the FAB and the translucent
                         // navigation bar (extendBody).
@@ -519,6 +543,7 @@ class _DashboardPageState extends State<DashboardPage> {
     double iconSize = 24,
     double leadingSize = 48,
     bool isMainAction = false,
+    Widget? menu,
   }) {
     final scheme = Theme.of(context).colorScheme;
     return Column(
@@ -526,44 +551,51 @@ class _DashboardPageState extends State<DashboardPage> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
-          child: MergeSemantics(
-            child: Row(
-              children: [
-                Container(
-                  width: leadingSize,
-                  height: leadingSize,
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(icon, color: accentColor, size: iconSize),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
+            children: [
+              Expanded(
+                child: MergeSemantics(
+                  child: Row(
                     children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                      Container(
+                        width: leadingSize,
+                        height: leadingSize,
+                        decoration: BoxDecoration(
+                          color: accentColor.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
                         ),
+                        child: Icon(icon, color: accentColor, size: iconSize),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          color: subtitleColor,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              subtitle,
+                              style: TextStyle(
+                                color: subtitleColor,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
-              ],
-            ),
+              ),
+              ?menu,
+            ],
           ),
         ),
         ElevatedButton(
@@ -594,6 +626,222 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
+  /// When and how much: "Today at 08:00 • 4 vials", or the date if the intake
+  /// is from another day.
+  String _treatmentDetails(
+    BuildContext context,
+    PlannedInfusion treatment,
+    Medication med,
+  ) => context.l10n.dashboardTreatmentSubtitle(
+    DateUtils.isSameDay(treatment.date, DateTime.now())
+        ? context.l10n.today
+        : AppDateFormat.dayMonth(context, treatment.date),
+    AppDateFormat.time(context, treatment.date),
+    _dose(context, treatment.dosage),
+    med.unit,
+  );
+
+  Future<void> _confirmTreatment(
+    AppDatabase db,
+    PlannedInfusion treatment,
+    Medication med,
+  ) async {
+    if (med.trackBatchNumber || med.trackWeight || med.useTimer) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => AddInfusionPage(
+            initialMedicationId: treatment.medicationId,
+            initialDosage: treatment.dosage,
+            initialDate: treatment.date,
+            plannedInfusionId: treatment.id,
+          ),
+        ),
+      );
+      return;
+    }
+    final diaryProvider = Provider.of<DiaryProvider>(context, listen: false);
+    await _changeTreatment(() async {
+      await diaryProvider.logInfusion(
+        medicationId: treatment.medicationId,
+        dosage: treatment.dosage,
+        date: treatment.date,
+        plannedInfusionId: treatment.id,
+      );
+      await SchedulerService(db).completeTreatment(treatment.id);
+    }, (l10n) => l10n.dashboardMarkedDone(med.name));
+  }
+
+  /// Runs [change] and confirms it, or says what went wrong.
+  ///
+  /// Guarded against double-taps: a second tap while the first still runs
+  /// would log the infusion and deduct the stock twice.
+  Future<void> _changeTreatment(
+    Future<void> Function() change,
+    String Function(AppLocalizations l10n) confirmation, {
+    Future<void> Function()? undo,
+  }) async {
+    if (_treatmentActionInFlight) return;
+    _treatmentActionInFlight = true;
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    try {
+      await change();
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.saveFailed('$e'))));
+      return;
+    } finally {
+      _treatmentActionInFlight = false;
+    }
+    if (!mounted) return;
+    messenger.showSnackBar(
+      _confirmationSnackBar(
+        context,
+        confirmation(l10n),
+        action: undo == null
+            ? null
+            : SnackBarAction(
+                label: l10n.actionUndo,
+                textColor: AppStatusColors.of(context).onSuccess,
+                onPressed: () async {
+                  try {
+                    await undo();
+                  } catch (e) {
+                    messenger.showSnackBar(
+                      SnackBar(content: Text(l10n.saveFailed('$e'))),
+                    );
+                  }
+                },
+              ),
+      ),
+    );
+  }
+
+  Widget _buildTreatmentMenu(
+    BuildContext context,
+    AppDatabase db,
+    PlannedInfusion treatment,
+    Medication med,
+  ) {
+    PopupMenuItem<VoidCallback> item(
+      IconData icon,
+      String label,
+      VoidCallback action,
+    ) => PopupMenuItem(
+      value: action,
+      child: Row(
+        children: [
+          Icon(icon),
+          const SizedBox(width: 12),
+          Flexible(child: Text(label)),
+        ],
+      ),
+    );
+    final l10n = context.l10n;
+    return PopupMenuButton<VoidCallback>(
+      tooltip: l10n.tooltipMoreActionsFor(med.name),
+      icon: const Icon(Icons.more_vert_rounded),
+      onSelected: (action) => action(),
+      itemBuilder: (_) => [
+        item(
+          Icons.edit_calendar_rounded,
+          l10n.actionMove,
+          () => _moveTreatment(db, treatment, med),
+        ),
+        // An appointment added by hand is deleted. The intake of a schedule is
+        // skipped: deleted, it would be planned again by the next sync.
+        if (treatment.scheduleId == null)
+          item(
+            Icons.delete_outline_rounded,
+            l10n.actionDelete,
+            () => _deleteAppointment(db, treatment),
+          )
+        else
+          item(
+            Icons.skip_next_rounded,
+            l10n.actionSkip,
+            () => _changeTreatment(
+              () => SchedulerService(
+                db,
+              ).skipTreatment(treatment, l10n.planningSkippedNote),
+              (l10n) => l10n.dashboardSkipped(med.name),
+              undo: () => SchedulerService(db).restoreTreatment(treatment),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _moveTreatment(
+    AppDatabase db,
+    PlannedInfusion treatment,
+    Medication med,
+  ) async {
+    final now = DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: treatment.date.isBefore(now) ? now : treatment.date,
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365)),
+    );
+    if (date == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(treatment.date),
+    );
+    if (time == null || !mounted) return;
+    final target = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    );
+    if (!target.isAfter(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.dashboardMoveNeedsFuture)),
+      );
+      return;
+    }
+    final when = AppDateFormat.dateTime(context, target);
+    final note = context.l10n.planningMovedNote;
+    await _changeTreatment(
+      () => SchedulerService(db).moveTreatment(treatment, target, note),
+      (l10n) => l10n.dashboardMoved(med.name, when),
+    );
+  }
+
+  Future<void> _deleteAppointment(
+    AppDatabase db,
+    PlannedInfusion treatment,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.planningDeleteAppointmentTitle),
+        content: Text(context.l10n.planningDeleteAppointmentBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.l10n.actionCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
+            child: Text(context.l10n.actionDelete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _changeTreatment(
+      () => SchedulerService(db).deleteTreatment(treatment.id),
+      (l10n) => l10n.deletedGeneric,
+    );
+  }
+
   Widget _buildFocusTreatmentCard(
     BuildContext context,
     AppDatabase db,
@@ -617,75 +865,6 @@ class _DashboardPageState extends State<DashboardPage> {
         ? Theme.of(context).colorScheme.error
         : AppStatusColors.of(context).accentText;
 
-    // Status text
-    String statusText;
-    if (isPill) {
-      final time = AppDateFormat.time(context, medDate);
-      statusText = isMissed
-          ? context.l10n.dashboardMissedAt(time)
-          : context.l10n.dashboardTodayAt(time);
-    } else {
-      // Infusion Forecast
-      statusText = isMissed
-          ? context.l10n.dashboardMissedInfusion
-          : context.l10n.dashboardPlannedToday(
-              _dose(context, treatment.dosage),
-              med.unit,
-            );
-    }
-
-    Future<void> onAction() async {
-      if (!med.trackBatchNumber && !med.trackWeight && !med.useTimer) {
-        // Guard against double-taps: logging and completing run asynchronously,
-        // so a second tap would log the infusion and deduct the stock twice.
-        if (_treatmentActionInFlight) return;
-        _treatmentActionInFlight = true;
-        final messenger = ScaffoldMessenger.of(context);
-        final l10n = context.l10n;
-        try {
-          final diaryProvider = Provider.of<DiaryProvider>(
-            context,
-            listen: false,
-          );
-          await diaryProvider.logInfusion(
-            medicationId: treatment.medicationId,
-            dosage: treatment.dosage,
-            date: treatment.date,
-          );
-          await SchedulerService(db).completeTreatment(treatment.id);
-        } catch (e) {
-          messenger.showSnackBar(
-            SnackBar(content: Text(l10n.saveFailed('$e'))),
-          );
-          return;
-        } finally {
-          _treatmentActionInFlight = false;
-        }
-
-        if (context.mounted) {
-          messenger.showSnackBar(
-            _confirmationSnackBar(context, l10n.dashboardMarkedDone(med.name)),
-          );
-        }
-        return;
-      }
-
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => AddInfusionPage(
-            initialMedicationId: treatment.medicationId,
-            initialDosage: treatment.dosage,
-            initialDate: treatment.date,
-          ),
-        ),
-      ).then((result) async {
-        if (result == true) {
-          await SchedulerService(db).completeTreatment(treatment.id);
-        }
-      });
-    }
-
     return _buildTreatmentRow(
       context: context,
       accentColor: accentColor,
@@ -694,7 +873,11 @@ class _DashboardPageState extends State<DashboardPage> {
       leadingSize: 52,
       isMainAction: true,
       title: med.name,
-      subtitle: statusText,
+      subtitle: isMissed
+          ? context.l10n.dashboardMissedIntake(
+              _treatmentDetails(context, treatment, med),
+            )
+          : _treatmentDetails(context, treatment, med),
       subtitleColor: statusColor,
       buttonLabel: isPill
           ? context.l10n.actionDone
@@ -702,7 +885,33 @@ class _DashboardPageState extends State<DashboardPage> {
       buttonSemanticLabel: isPill
           ? context.l10n.dashboardMarkDoneFor(med.name)
           : context.l10n.dashboardLogInfusionFor(med.name),
-      onPressed: onAction,
+      onPressed: () => _confirmTreatment(db, treatment, med),
+      menu: _buildTreatmentMenu(context, db, treatment, med),
+    );
+  }
+
+  Widget _buildErrorState(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 60),
+      child: Column(
+        children: [
+          Icon(Icons.error_outline_rounded, size: 48, color: scheme.error),
+          const SizedBox(height: 16),
+          Text(
+            context.l10n.errorLoadingData,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 16, color: scheme.onSurface),
+          ),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            // The streams are created in build, so this asks the database anew.
+            onPressed: () => setState(() {}),
+            icon: const Icon(Icons.refresh_rounded),
+            label: Text(context.l10n.actionTryAgain),
+          ),
+        ],
+      ),
     );
   }
 
@@ -764,79 +973,14 @@ class _DashboardPageState extends State<DashboardPage> {
     if (med == null) {
       return _buildOrphanedTreatmentCard(context, db, treatment);
     }
-    final medDate = treatment.date;
-    final now = DateTime.now();
-    final isToday =
-        medDate.year == now.year &&
-        medDate.month == now.month &&
-        medDate.day == now.day;
-    final dateStr = isToday
-        ? context.l10n.today
-        : AppDateFormat.dayMonth(context, medDate);
-    final timeStr = AppDateFormat.time(context, medDate);
     final isPill = med.type == MedicationType.pill;
-
-    Future<void> onAction() async {
-      if (!med.trackBatchNumber && !med.trackWeight && !med.useTimer) {
-        if (_treatmentActionInFlight) return;
-        _treatmentActionInFlight = true;
-        final messenger = ScaffoldMessenger.of(context);
-        final l10n = context.l10n;
-        try {
-          final diaryProvider = Provider.of<DiaryProvider>(
-            context,
-            listen: false,
-          );
-          await diaryProvider.logInfusion(
-            medicationId: treatment.medicationId,
-            dosage: treatment.dosage,
-            date: treatment.date,
-          );
-          await SchedulerService(db).completeTreatment(treatment.id);
-        } catch (e) {
-          messenger.showSnackBar(
-            SnackBar(content: Text(l10n.saveFailed('$e'))),
-          );
-          return;
-        } finally {
-          _treatmentActionInFlight = false;
-        }
-
-        if (context.mounted) {
-          messenger.showSnackBar(
-            _confirmationSnackBar(context, l10n.dashboardMarkedDone(med.name)),
-          );
-        }
-        return;
-      }
-
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => AddInfusionPage(
-            initialMedicationId: treatment.medicationId,
-            initialDosage: treatment.dosage,
-            initialDate: treatment.date,
-          ),
-        ),
-      ).then((result) async {
-        if (result == true) {
-          await SchedulerService(db).completeTreatment(treatment.id);
-        }
-      });
-    }
 
     return _buildTreatmentRow(
       context: context,
       accentColor: Theme.of(context).colorScheme.primary,
       icon: isPill ? Icons.medication_rounded : Icons.vaccines_rounded,
       title: med.name,
-      subtitle: context.l10n.dashboardTreatmentSubtitle(
-        dateStr,
-        timeStr,
-        _dose(context, treatment.dosage),
-        med.unit,
-      ),
+      subtitle: _treatmentDetails(context, treatment, med),
       subtitleColor: Theme.of(context).colorScheme.onSurfaceVariant,
       buttonLabel: isPill
           ? context.l10n.actionDone
@@ -844,7 +988,8 @@ class _DashboardPageState extends State<DashboardPage> {
       buttonSemanticLabel: isPill
           ? context.l10n.dashboardMarkDoneFor(med.name)
           : context.l10n.dashboardLogInfusionFor(med.name),
-      onPressed: onAction,
+      onPressed: () => _confirmTreatment(db, treatment, med),
+      menu: _buildTreatmentMenu(context, db, treatment, med),
     );
   }
 
@@ -904,7 +1049,8 @@ class _DashboardPageState extends State<DashboardPage> {
     final formKey = GlobalKey<FormState>();
     Medication? selectedMed;
     DateTime selectedDate = DateTime.now().add(const Duration(days: 1));
-    final dosageController = TextEditingController(text: '1');
+    final dosageController = TextEditingController();
+    final usualDose = UsualDosePrefill(db, dosageController);
     var saving = false;
 
     await showDialog(
@@ -935,7 +1081,10 @@ class _DashboardPageState extends State<DashboardPage> {
                             ),
                           )
                           .toList(),
-                      onChanged: (val) => setState(() => selectedMed = val),
+                      onChanged: (val) {
+                        setState(() => selectedMed = val);
+                        if (val != null) unawaited(usualDose.select(val.id));
+                      },
                       validator: (val) =>
                           val == null ? context.l10n.validationPickOne : null,
                       autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -985,6 +1134,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       controller: dosageController,
                       decoration: InputDecoration(
                         labelText: context.l10n.fieldPlannedDose,
+                        suffixText: selectedMed?.unit,
                       ),
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
@@ -1068,6 +1218,7 @@ class _DashboardPageState extends State<DashboardPage> {
         );
       },
     );
+    usualDose.dispose();
     dosageController.dispose();
   }
 

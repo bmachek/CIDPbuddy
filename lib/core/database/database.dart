@@ -586,6 +586,61 @@ class AppDatabase extends _$AppDatabase {
       (update(plannedInfusions)..where((t) => t.id.equals(id))).write(
         const PlannedInfusionsCompanion(isCompleted: Value(true)),
       );
+
+  /// Marks an open intake as done without a diary entry, with [note] saying
+  /// why. One that is already done stays as it is.
+  Future<void> skipPlannedInfusion(int id, String note) =>
+      transaction(() async {
+        final intake = await (select(
+          plannedInfusions,
+        )..where((t) => t.id.equals(id))).getSingleOrNull();
+        if (intake == null || intake.isCompleted) return;
+        await updatePlannedInfusion(
+          intake.copyWith(
+            isCompleted: true,
+            notes: Value('${intake.notes ?? ''} $note'.trim()),
+          ),
+        );
+      });
+
+  /// The open intake of [medicationId] an infusion given at [date] most likely
+  /// belongs to: the nearest one of that day, otherwise the nearest one within
+  /// three days either way.
+  Future<PlannedInfusion?> findOpenIntakeNear(
+    int medicationId,
+    DateTime date,
+  ) async {
+    final open =
+        await (select(plannedInfusions)..where(
+              (t) =>
+                  t.medicationId.equals(medicationId) &
+                  t.isCompleted.equals(false) &
+                  t.date.isBetweenValues(
+                    DateTime(date.year, date.month, date.day - 3),
+                    DateTime(date.year, date.month, date.day + 4),
+                  ),
+            ))
+            .get();
+    bool sameDay(PlannedInfusion p) =>
+        p.date.year == date.year &&
+        p.date.month == date.month &&
+        p.date.day == date.day;
+    final today = open.where(sameDay).toList();
+    final candidates = today.isEmpty ? open : today;
+    if (candidates.isEmpty) return null;
+    Duration distance(PlannedInfusion p) => p.date.difference(date).abs();
+    return candidates.reduce((a, b) => distance(b) < distance(a) ? b : a);
+  }
+
+  /// The dose all active schedules of [medicationId] agree on, or null.
+  Future<double?> usualDose(int medicationId) async {
+    final doses = {
+      for (final schedule in await getAllActiveSchedules())
+        if (schedule.medicationId == medicationId) schedule.dosage,
+    };
+    return doses.length == 1 ? doses.single : null;
+  }
+
   Future deletePlannedInfusionsForSchedule(int scheduleId) =>
       (delete(plannedInfusions)..where(
             (t) =>
