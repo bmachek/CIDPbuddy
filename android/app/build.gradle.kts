@@ -25,7 +25,10 @@ if (project.hasProperty("requireReleaseSigning") && !keystorePropertiesFile.exis
 
 android {
     namespace = "de.fokuspunk.cidpbuddy"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 pulls in androidx.core 1.19, which must be
+    // compiled against API 37; Flutter 3.47 still defaults to 36. targetSdk stays
+    // with Flutter, so the runtime behaviour does not change.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
