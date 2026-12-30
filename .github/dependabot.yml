@@ -1,12 +1,14 @@
 version: 2
 
+# Monthly, because every PR opened here costs a CI run. Known vulnerabilities do
+# not wait for that: OSV-Scanner checks pubspec.lock every week.
+
 updates:
   # ─── GitHub Actions used by the workflows ──────────────────────────────────
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: '06:00'
       timezone: Europe/Berlin
     labels: [dependencies, ci]
@@ -17,13 +19,12 @@ updates:
         patterns: ['*']
 
   # ─── Dart / Flutter packages ───────────────────────────────────────────────
-  # Grouped so the weekly noise is one PR for the safe bumps and a separate
+  # Grouped so the monthly noise is one PR for the safe bumps and a separate
   # PR per major, which always needs a real look on a medical app.
   - package-ecosystem: pub
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: '06:00'
       timezone: Europe/Berlin
     open-pull-requests-limit: 5
