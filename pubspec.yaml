@@ -78,7 +78,7 @@ dependencies:
   flutter_timezone: ^5.1.1
   wakelock_plus: ^1.8.2
   saf_util: ^3.3.0
-  saf_stream: ^2.0.0
+  saf_stream: ^4.1.0
   workmanager: ^0.10.11
   url_launcher: ^6.3.3
   restart_app: ^1.11.0
